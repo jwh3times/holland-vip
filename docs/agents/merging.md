@@ -68,8 +68,11 @@ targeted bump should touch only its package's version, `resolved` and `integrity
 
 ## Dependabot catch-up
 
-`gh pr comment <n> --body "@dependabot rebase"`
+Which way a Dependabot PR catches up depends on whether anyone else has pushed to it
+([releases](releases.md#merging-into-main)):
 
-A Dependabot PR catches up only through Dependabot's own rebase
-([releases](releases.md#merging-into-main)); the merge commit `gh pr update-branch` pushes stops
-Dependabot from rebasing the branch later.
+- **Only Dependabot has pushed:** `gh pr comment <n> --body "@dependabot rebase"`. Don't run
+  `gh pr update-branch`: the merge commit it pushes stops Dependabot from rebasing the branch later.
+- **Someone pushed a fix:** `gh pr update-branch <n>`, never `@dependabot rebase`, which rebuilds the
+  branch from Dependabot's own commit and drops the fix. If it has gone red, the maintainer posts
+  `@dependabot recreate`, and the fix is pushed again onto the recreated branch.
