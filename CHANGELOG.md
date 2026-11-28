@@ -14,6 +14,15 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.46] - 2026-11-28
+
+### Fixed
+
+- `docs/agents/releases.md` and `docs/agents/merging.md` no longer say a Dependabot PR catches up
+  only through `@dependabot rebase` (#292). That holds while only Dependabot has pushed to it; once
+  someone pushes a fix, a rebase would drop it, so the PR catches up by updating its branch, and
+  the maintainer posts `@dependabot recreate` if it has gone red. No site behavior changes.
+
 ## [1.6.45] - 2026-11-28
 
 ### Added
