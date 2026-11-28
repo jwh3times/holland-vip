@@ -7,6 +7,19 @@ Traps on the development machine, mostly the maintainer's Windows checkout.
   `npx playwright test --project=chromium --project="Mobile Chrome"`, which matches CI, and say in a
   PR that Firefox and WebKit weren't run. Don't run `npx playwright install` unasked: it is a large
   download.
+- **A Playwright bump strands the installed Chromium.** Each Playwright release pins its own browser
+  revision, and the browsers live in a per-machine cache, so after a bump (a Dependabot PR or any
+  `@playwright/test` change in the lockfile) the Chromium-only run above also fails with
+  `Executable doesn't exist`. `npx playwright install chromium` fixes it: both local projects run on
+  Playwright's `chromium` browser, and it brings the headless shell with it. It is the same large
+  download, so ask first; the guard asks too. CI never sees this, because every workflow installs
+  its browser before running.
+- **A unit-test timeout under load is not a red.** A full `npm run test:unit:coverage` can fail a
+  test with only Vitest's `Test timed out in 5000ms` (the default `testTimeout`, which
+  `vitest.config.ts` leaves alone) while other agents, worktrees or heavy jobs share the machine.
+  Before calling it red, run that file alone (`npx vitest run <file>`), then the full suite again
+  once the machine is quiet, and say in the PR which run counted. Any other error, or a timeout that
+  comes back on a quiet machine, is a real failure.
 - **There is no `shellcheck`.** Shell scripts get `bash -n` only; say so rather than implying they
   were linted.
 - **Never print a credential helper's output.** `git credential fill` returned a live GitHub token
