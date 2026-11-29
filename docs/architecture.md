@@ -14,6 +14,19 @@ Cloudflare Pages builds from `main` and publishes `out/`. Production headers liv
 `public/_headers`; a `headers()` block in Next config would not affect the exported site. Static
 assets live in `public/` and are referenced from application code with root paths.
 
+The application icons are generated, not drawn by hand. `scripts/generate-icons.mjs` holds the
+Terminal "Window" mark (a dark panel tile, a title bar of three dots, and the prompt `$_` in the
+dark green accent) as geometry on a 64-unit grid. It takes the `$` outline from the `geist`
+package's Geist Mono Bold TTF, so no icon depends on a font, and writes `public/icon.svg`,
+`favicon.ico` (16, 32 and 48 px), `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and
+`icon-maskable-512.png`, drawing the rasters in Playwright's Chromium. The tab icon (`icon.svg` and
+the ICO's 16 px image) drops the title bar, which is noise at that size; the Apple touch and
+maskable icons are opaque and full-bleed, and the maskable mark is scaled into the 80% safe zone.
+Run `node scripts/generate-icons.mjs` after changing the mark or the dark tokens it copies, with
+Playwright's Chromium installed (`npx playwright install chromium`), and commit what it writes;
+`tests/unit/icons.test.ts` holds the files' sizes, opacity and colours, the safe zone, and the
+manifest's colours to the viewport's dark `themeColor`.
+
 ## Page composition and content
 
 `app/page.tsx` composes the single-page portfolio. The four numbered sections — Hobby projects,
