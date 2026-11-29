@@ -149,6 +149,20 @@ describe("raster icons", () => {
     expect(foreign.slice(0, 5)).toEqual([]);
   });
 
+  it("runs the full-bleed icons' title-bar divider to both sides, as a window's title bar does", () => {
+    for (const name of ["icon-maskable-512.png", "apple-touch-icon.png"]) {
+      const { width, pixel } = decodePng(readFileSync(publicFile(name)));
+      const isEdge = (x: number, y: number) => {
+        const { r, g, b } = pixel(x, y);
+        return Math.abs(r - edge.r) <= 2 && Math.abs(g - edge.g) <= 2 && Math.abs(b - edge.b) <= 2;
+      };
+      const rows = Array.from({ length: width }, (_, y) => y).filter(
+        (y) => isEdge(0, y) && isEdge(width - 1, y)
+      );
+      expect(rows.length, `${name} has no divider row touching both sides`).toBeGreaterThan(0);
+    }
+  });
+
   it("draws the any-purpose manifest icons as the dark panel tile inside transparent corners", () => {
     for (const [name, size] of [
       ["icon-192.png", 192],
