@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
-    </linearGradient>
-  </defs>
-  <rect width="100" height="100" rx="20" fill="url(#grad)"/>
-  <text x="50" y="68" font-family="system-ui, -apple-system, sans-serif" font-size="50" font-weight="bold" text-anchor="middle" fill="white">JH</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="14" fill="#111317" stroke="#323438" stroke-width="2"/><path d="M19.29 53L19.29 49.1Q14.59 48.54 11.96 45.53Q9.33 42.52 9 37.45L15.48 37.12Q16.14 42.05 19.29 43.18L19.29 34.44Q14.68 33.32 12.22 31.08Q9.75 28.85 9.75 24.86Q9.75 20.87 12.22 18.31Q14.68 15.74 19.29 15.28L19.29 11L23.09 11L23.09 15.32Q27.51 15.84 30.02 18.61Q32.54 21.38 32.87 25.99L26.38 26.32Q26.15 24.3 25.4 23Q24.64 21.71 23.09 21.15L23.09 29.56Q26.95 30.54 29.15 31.91Q31.36 33.27 32.3 35.17Q33.24 37.07 33.24 39.66Q33.24 43.79 30.56 46.26Q27.89 48.72 23.09 49.15L23.09 53L19.29 53ZM15.86 24.58Q15.86 25.99 16.56 26.83Q17.27 27.68 19.29 28.43L19.29 20.96Q15.86 21.57 15.86 24.58ZM27.04 39.89Q27.04 38.39 26.24 37.38Q25.44 36.37 23.09 35.52L23.09 43.46Q27.04 42.99 27.04 39.89Z" fill="#61da92"/><rect x="36.54" y="42.22" width="19" height="6.5" rx="1" fill="#e9eaec"/></svg>

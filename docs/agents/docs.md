@@ -5,8 +5,8 @@
 - `README.md` — the human overview, setup, command index and deployment entry point. **When:** a
   prerequisite, setup step, npm script or deployment entry point changes.
 - `docs/architecture.md` — stable boundaries and non-obvious technical explanations. **When:** page
-  composition, content ownership, theme architecture, GitHub build data, test topology,
-  deployment, releases or agent artifact generation change.
+  composition, content ownership, theme architecture, the application icons or their generator,
+  GitHub build data, test topology, deployment, releases or agent artifact generation change.
 - `AGENTS.md` — the authoritative agent rules and context pointers; keep always-loaded guidance
   short. **When:** a rule every coding agent must follow changes, a verification command changes,
   or a CI, release or agent-artifact contract it summarizes changes.
