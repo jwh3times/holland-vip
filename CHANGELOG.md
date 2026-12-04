@@ -14,6 +14,16 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.51] - 2026-12-03
+
+### Changed
+
+- Local runs use this project's own ports, so it can run beside other local projects without a
+  port collision. `npm run dev` and Playwright's server now listen on 3100 instead of the Next.js
+  default 3000, and `npm run preview` serves the static export on 41800. The Playwright global
+  setup's "foreign server" error names the configured port. `docs/agents/local-runs.md` lists the
+  ports under a new Ports section. No site behavior changes.
+
 ## [1.6.50] - 2026-11-30
 
 ### Changed
