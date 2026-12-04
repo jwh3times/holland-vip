@@ -7,8 +7,8 @@ import { siteConfig } from "../lib/site-config";
  *
  * `playwright.config.ts` sets `reuseExistingServer` locally, which is what makes
  * iteration fast — but it accepts *any* server already listening on the port,
- * without checking what it is. Port 3000 is the Next.js default, so a second
- * project's dev server silently becomes the system under test. When that
+ * without checking what it is, so another project's server on that port
+ * silently becomes the system under test. When that
  * happened here, 20 of 72 tests failed with assertions that read like a
  * regression in this repo ("should display all main sections", "should have
  * Open Graph tags") and nothing in the output mentioned the port.
@@ -52,6 +52,7 @@ export default async function globalSetup(config: FullConfig) {
   if (missing.length === 0) return;
 
   const title = /<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? "(no <title>)";
+  const port = new URL(baseURL).port;
 
   throw new Error(
     [
@@ -65,8 +66,8 @@ export default async function globalSetup(config: FullConfig) {
       "run against that app and reported failures as if they were bugs in this repo.",
       "",
       "Fix: stop whatever is on that port, then re-run. To check what holds it:",
-      "  Windows  netstat -ano | findstr :3000",
-      "  macOS    lsof -i :3000",
+      `  Windows  netstat -ano | findstr :${port}`,
+      `  macOS    lsof -i :${port}`,
       "",
     ].join("\n")
   );

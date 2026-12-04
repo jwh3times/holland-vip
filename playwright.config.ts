@@ -10,9 +10,9 @@ export default defineConfig({
   testMatch: "**/*.spec.ts",
   /*
    * Refuses to run against a server that isn't this site. `reuseExistingServer`
-   * below accepts anything already on the port, and port 3000 is the Next.js
-   * default — so a second project's dev server can silently become the system
-   * under test. See tests/global-setup.ts.
+   * below accepts anything already on the port — so another project's server
+   * on 3100 can silently become the system under test. See
+   * tests/global-setup.ts.
    */
   globalSetup: "./tests/global-setup.ts",
   /* Run tests in files in parallel */
@@ -28,7 +28,7 @@ export default defineConfig({
   /* Shared settings for all the projects below */
   use: {
     /* Base URL for navigation actions */
-    baseURL: "http://localhost:3000",
+    baseURL: "http://localhost:3100",
     /* Collect trace when retrying the failed test */
     trace: "on-first-retry",
     /* Take screenshot on failure */
@@ -69,9 +69,9 @@ export default defineConfig({
   webServer: {
     command:
       process.env.CI || process.env.E2E_TARGET === "build"
-        ? "npx serve out --listen 3000 --no-clipboard"
+        ? "npx serve out --listen 3100 --no-clipboard"
         : "npm run dev",
-    url: "http://localhost:3000",
+    url: "http://localhost:3100",
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
   },

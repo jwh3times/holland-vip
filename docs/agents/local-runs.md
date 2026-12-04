@@ -45,5 +45,22 @@ Traps on the development machine, mostly the maintainer's Windows checkout.
 - **Recapturing a hobby-project screenshot** ([architecture](../architecture.md#page-composition-and-content)): the images are
   generated from each project's own sample data, rendered with Playwright's Chromium from this
   repository's `node_modules`. Nearcited's is captured in dark mode. Magic Agenda's and Nearcited's
-  local Supabase stacks use the same ports, so only one runs at a time. Show the maintainer the image
+  local Supabase stacks have separate port blocks, so both can run at once. Show the maintainer the image
   before committing.
+
+## Ports
+
+Every repository on the maintainer's machine has its own host ports so that any mix of them can run
+at once; the machine-wide map is `C:\dev\PORTS.md` there (other checkouts may not have it). This
+repository has no web-stack slot and no Supabase block. It owns the private block **41800–41899**:
+take any new port from it, the lowest unused first, and add it to this table.
+
+| Port  | Service                                                    | Set in                                                              |
+| ----- | ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| 3100  | `npm run dev` (`next dev -p 3100`); Playwright's `baseURL` | `package.json` `dev`; `playwright.config.ts` `baseURL`, `webServer` |
+| 3100  | Playwright's `serve out` in CI and with `E2E_TARGET=build` | `playwright.config.ts` `webServer.command`                          |
+| 41800 | `npm run preview` (`npx serve out -l 41800`)               | `package.json` `preview`                                            |
+| —     | Lighthouse CI serves `out/` on an ephemeral port           | `lighthouserc.cjs` `staticDistDir`                                  |
+
+`next dev -p` stops with an error when its port is taken. `serve` 14 does not: it silently moves to a
+random port (its `--no-port-switching` flag is a no-op), so check the URL it prints.
