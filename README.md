@@ -27,7 +27,8 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3100>. The local ports are listed in
+[Local runs](docs/agents/local-runs.md#ports).
 
 The public repository is self-contained. Maintainers restoring confidential workspace context can
 install the independent private companion with:

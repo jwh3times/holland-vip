@@ -3,9 +3,9 @@
   "version": "1.6.0",
   "description": "Personal portfolio website for holland.vip",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3100",
     "build": "next build",
-    "preview": "npx serve out",
+    "preview": "npx serve out -l 41800",
     "smoke:production": "node scripts/check-production-smoke.mjs",
     "smoke:production:browser": "node scripts/check-production-browser.mjs",
     "lint": "oxlint .",

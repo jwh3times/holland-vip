@@ -155,7 +155,8 @@ Unit/component tests live in `tests/unit/`. Coverage policy is defined only in
 Playwright specs live in `tests/`. Select by role, test ID, or ARIA state rather than Tailwind
 classes. Local runs cover five projects; CI downloads the build artifact and runs the Chromium
 projects against `out/`. `tests/global-setup.ts` rejects a foreign server already holding port
-3000—stop that server instead of weakening the check.
+3100—stop that server instead of weakening the check. Use only the ports in
+[Local runs](docs/agents/local-runs.md#ports).
 
 ## CI, releases, and deployment
 
