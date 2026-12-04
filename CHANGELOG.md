@@ -14,6 +14,18 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.50] - 2026-11-30
+
+### Changed
+
+- chore(deps-dev): bump the `minor-and-patch` group with 6 updates (#319)
+
+## [1.6.49] - 2026-11-30
+
+### Changed
+
+- Take the latest shared skills and scripts from `jwh3times/skills` (#318)
+
 ## [1.6.48] - 2026-11-28
 
 ### Changed
