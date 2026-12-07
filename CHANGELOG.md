@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.55] - 2026-12-07
+
+### Changed
+
+- chore: bump `actions/setup-node` from `7.1.0` to `7.2.0` in the actions-minor-and-patch group (#324)
+
 ## [1.6.54] - 2026-12-07
 
 ### Changed
