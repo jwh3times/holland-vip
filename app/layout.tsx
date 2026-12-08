@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Jerry Holland - Senior Software Engineer",
+        alt: "Jerry Holland, senior software engineer / tech lead, beside a terminal window mark and a terminal that runs whoami",
       },
     ],
   },

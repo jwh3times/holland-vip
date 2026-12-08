@@ -22,10 +22,18 @@ package's Geist Mono Bold TTF, so no icon depends on a font, and writes `public/
 `icon-maskable-512.png`, drawing the rasters in Playwright's Chromium. The tab icon (`icon.svg` and
 the ICO's 16 px image) drops the title bar, which is noise at that size; the Apple touch and
 maskable icons are opaque and full-bleed, and the maskable mark is scaled into the 80% safe zone.
-Run `node scripts/generate-icons.mjs` after changing the mark or the dark tokens it copies, with
-Playwright's Chromium installed (`npx playwright install chromium`), and commit what it writes;
-`tests/unit/icons.test.ts` holds the files' sizes, opacity and colours, the safe zone, and the
-manifest's colours to the viewport's dark `themeColor`.
+The same script draws the Open Graph image, `public/og-image.png` (1200×630, opaque), that the
+metadata's `openGraph` and `twitter` images point at: the window mark, the hero's name and role,
+and a terminal panel with the hero script's `whoami` command and output, in the same dark tokens.
+Its text is set in the `geist` package's TTFs, loaded into Chromium as web fonts, and the script
+fails if one lacks a glyph or anything comes within 60 px of an edge. Bare Node cannot import
+`content/hero.ts`, so the script copies those strings, and a test fails when they drift; the image
+carries no years of experience, which it could not keep current. Run
+`node scripts/generate-icons.mjs` after changing the mark, the dark tokens it copies or those hero
+lines, with Playwright's Chromium installed (`npx playwright install chromium`), and commit what it
+writes; `tests/unit/icons.test.ts` holds the files' sizes, opacity and colours, the safe zone, the
+Open Graph image's margin, text and metadata, and the manifest's colours to the viewport's dark
+`themeColor`.
 
 ## Page composition and content
 
