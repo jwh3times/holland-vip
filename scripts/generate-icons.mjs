@@ -4,9 +4,10 @@
 //   node scripts/generate-icons.mjs
 //
 // Writes public/icon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png and
-// icon-maskable-512.png. The `$` is Geist Mono Bold's own outline, read from the `geist` package's
-// TTF, so the SVG needs no font. Rasters are drawn by Playwright's Chromium (already a dev
-// dependency) and encoded here, so the opaque icons carry no alpha channel at all.
+// icon-maskable-512.png, and the Open Graph image og-image.png (#317). The `$` is Geist Mono Bold's
+// own outline, read from the `geist` package's TTF, so the SVG needs no font. Rasters are drawn by
+// Playwright's Chromium (already a dev dependency) and encoded here, so the opaque images carry no
+// alpha channel at all.
 //
 // Run it after changing anything below, and commit the regenerated files.
 
@@ -18,12 +19,14 @@ import { crc32, deflateSync } from "node:zlib";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Dark Terminal tokens from app/globals.css, as sRGB hex because raster tools mishandle oklch():
-// --bg, --panel, --fg, --dim and --a-green (oklch(0.8 0.15 155)). The edge is 14% white over the
-// panel, a little stronger than --line2 so it survives downscaling.
-const COLORS = {
+// --bg, --panel, --fg, --mute, --dim and --a-green (oklch(0.8 0.15 155)). The edge is 14% white
+// over the panel, a little stronger than --line2 so it survives downscaling. Only the Open Graph
+// image uses --mute, the colour of the hero terminal's output lines.
+export const COLORS = {
   bg: "#0b0c0e",
   panel: "#111317",
   fg: "#e9eaec",
+  mute: "#a0a6af",
   dim: "#7d838c",
   green: "#61da92",
   edge: "#323438",
@@ -120,10 +123,27 @@ function readGlyph(font, char) {
   return { contours, bounds, unitsPerEm: font.readUInt16BE(t.head + 18) };
 }
 
+/** A TTF from the `geist` package: `geist-mono/GeistMono-Bold.ttf`, `geist-sans/Geist-Bold.ttf`. */
+function loadGeistFont(file) {
+  return readFileSync(join(repoRoot, "node_modules", "geist", "dist", "fonts", file));
+}
+
 function loadGeistMonoBold() {
-  return readFileSync(
-    join(repoRoot, "node_modules", "geist", "dist", "fonts", "geist-mono", "GeistMono-Bold.ttf")
-  );
+  return loadGeistFont("geist-mono/GeistMono-Bold.ttf");
+}
+
+/** Throws unless the font maps every character of the text, so nothing falls back to a system font. */
+export function assertCovers(font, text, label) {
+  const t = tableOffsets(font);
+  for (const char of new Set(text)) {
+    let index = 0;
+    try {
+      index = glyphIndex(font, t, char);
+    } catch {
+      // no segment holds it
+    }
+    if (index === 0) throw new Error(`${label} has no glyph for ${JSON.stringify(char)}`);
+  }
 }
 
 const round2 = (n) => String(Math.round(n * 100) / 100);
@@ -361,61 +381,242 @@ function encodeIco(images) {
 }
 
 /** Draws each job's variant at its pixel size in Chromium and encodes it as a PNG. */
-async function rasterize(jobs, font) {
-  const { chromium } = await import("@playwright/test");
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
-    const rendered = [];
-    for (const job of jobs) {
-      const { size } = job;
-      const svg = markSvg(job.variant, font);
-      const pixels = await page.evaluate(
-        async ({ svg, size }) => {
-          const img = new Image(size, size);
-          img.src = `data:image/svg+xml;base64,${btoa(svg)}`;
-          await img.decode();
-          const canvas = new OffscreenCanvas(size, size);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, size, size);
-          return Array.from(ctx.getImageData(0, 0, size, size).data);
-        },
-        { svg, size }
-      );
-      rendered.push({ ...job, png: encodePng(Uint8Array.from(pixels), size, size, job) });
-    }
-    return rendered;
-  } finally {
-    await browser.close();
+async function rasterize(page, jobs, font) {
+  const rendered = [];
+  for (const job of jobs) {
+    const { size } = job;
+    const svg = markSvg(job.variant, font);
+    const pixels = await page.evaluate(
+      async ({ svg, size }) => {
+        const img = new Image(size, size);
+        img.src = `data:image/svg+xml;base64,${btoa(svg)}`;
+        await img.decode();
+        const canvas = new OffscreenCanvas(size, size);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, size, size);
+        return Array.from(ctx.getImageData(0, 0, size, size).data);
+      },
+      { svg, size }
+    );
+    rendered.push({ ...job, png: encodePng(Uint8Array.from(pixels), size, size, job) });
   }
+  return rendered;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The Open Graph image (#317): the link-share preview, in the same mark, tokens and rasteriser.
+//
+//   ┌──────────────────────────────────────────────┐
+//   │  ┌─────┐                                     │   the window mark, then the hero's name
+//   │  │ ··· │  Jerry Holland_                     │   (with its green `_`) and the role
+//   │  │ $_  │  senior software engineer / tech…   │
+//   │  └─────┘                                     │
+//   │  ┌─ ··· ──────────────────────────────────┐  │   a terminal panel typing the hero
+//   │  │ $ whoami                               │  │   script's `whoami` command and its
+//   │  │ jerry holland — senior software …      │  │   output, then a prompt and cursor
+//   │  │ $ █                                    │  │
+//   │  └────────────────────────────────────────┘  │
+//   └──────────────────────────────────────────────┘
+//
+// Text is set in the `geist` package's own TTFs, loaded into the page as web fonts, so no system
+// font is involved; the generator fails if a font lacks a glyph the text needs. Everything stays
+// inside `safeMargin` of bare background, which a preview's crop may cut.
+
+export const OG_IMAGE = { width: 1200, height: 630, safeMargin: 60 };
+
+// Copied from content/hero.ts, which bare Node cannot import through its `@/` alias; icons.test.ts
+// fails when these drift from it. The image has no years of experience: it cannot follow the
+// build-time count.
+const ROLE = "senior software engineer / tech lead";
+export const OG_TEXT = {
+  name: "Jerry Holland",
+  role: ROLE,
+  command: "$ whoami",
+  output: `jerry holland — ${ROLE}`,
+};
+
+/** Every element's place in pixels. Text positions are baselines. */
+const OG_LAYOUT = {
+  mark: { x: 96, y: 92, size: 220 },
+  name: { x: 356, y: 200, size: 84, tracking: -0.04 },
+  role: { x: 360, y: 258, size: 30 },
+  panel: { x: 96, y: 362, width: 1008, height: 176, radius: 14, edge: 2 },
+  titleBar: { height: 40, dots: [24, 44, 64], dotRadius: 6 },
+  lines: { x: 124, y: 446, step: 38, size: 26 },
+  cursor: { width: 14, height: 26 },
+};
+
+/**
+ * Throws, naming each one, when any drawn box crosses the safe margin on any side.
+ * @param {{ name: string, x0: number, y0: number, x1: number, y1: number }[]} boxes
+ */
+export function assertInsideMargin(boxes, { width, height, safeMargin } = OG_IMAGE) {
+  const overflow = boxes.filter(
+    (b) =>
+      b.x0 < safeMargin ||
+      b.y0 < safeMargin ||
+      b.x1 > width - safeMargin ||
+      b.y1 > height - safeMargin
+  );
+  if (overflow.length > 0) {
+    throw new Error(`the Open Graph image runs into its margin: ${JSON.stringify(overflow)}`);
+  }
+}
+
+/** Draws the Open Graph image in Chromium and encodes it as an opaque PNG. */
+async function renderOgImage(page, markFont) {
+  const fonts = {
+    sans: loadGeistFont("geist-sans/Geist-Bold.ttf"),
+    mono: loadGeistFont("geist-mono/GeistMono-Regular.ttf"),
+  };
+  assertCovers(fonts.sans, `${OG_TEXT.name}_`, "Geist Bold");
+  assertCovers(fonts.mono, `${OG_TEXT.role}${OG_TEXT.command}${OG_TEXT.output}`, "Geist Mono");
+
+  const result = await page.evaluate(
+    async ({ image, markSvg, fonts, strings, layout, colors }) => {
+      const load = async (family, base64) => {
+        const face = new FontFace(family, `url(data:font/ttf;base64,${base64})`);
+        document.fonts.add(await face.load());
+      };
+      await load("OgSans", fonts.sans);
+      await load("OgMono", fonts.mono);
+
+      const mark = new Image(layout.mark.size, layout.mark.size);
+      mark.src = `data:image/svg+xml;base64,${btoa(markSvg)}`;
+      await mark.decode();
+
+      const { width, height } = image;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      const drawn = []; // every element's box, checked against the margin on all four sides
+      const box = (name, x0, y0, x1, y1) => drawn.push({ name, x0, y0, x1, y1 });
+      const text = (string, x, y, font, color, tracking = "0px") => {
+        ctx.font = font;
+        ctx.letterSpacing = tracking;
+        ctx.fillStyle = color;
+        ctx.fillText(string, x, y);
+        const m = ctx.measureText(string);
+        box(
+          string,
+          x - m.actualBoundingBoxLeft,
+          y - m.actualBoundingBoxAscent,
+          x + Math.max(m.width, m.actualBoundingBoxRight),
+          y + m.actualBoundingBoxDescent
+        );
+        return x + m.width;
+      };
+
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(0, 0, width, height);
+
+      const { x, y, size } = layout.mark;
+      ctx.drawImage(mark, x, y, size, size);
+      box("mark", x, y, x + size, y + size);
+
+      const { name, role } = layout;
+      const nameFont = `${name.size}px OgSans`;
+      const tracking = `${name.tracking * name.size}px`;
+      const nameEnd = text(strings.name, name.x, name.y, nameFont, colors.fg, tracking);
+      text("_", nameEnd, name.y, nameFont, colors.green, tracking);
+      text(strings.role, role.x, role.y, `${role.size}px OgMono`, colors.mute);
+
+      const { panel, titleBar } = layout;
+      const half = panel.edge / 2;
+      ctx.beginPath();
+      ctx.roundRect(panel.x, panel.y, panel.width, panel.height, panel.radius);
+      ctx.fillStyle = colors.panel;
+      ctx.fill();
+      ctx.lineWidth = panel.edge;
+      ctx.strokeStyle = colors.edge;
+      ctx.stroke();
+      box(
+        "panel",
+        panel.x - half,
+        panel.y - half,
+        panel.x + panel.width + half,
+        panel.y + panel.height + half
+      );
+      ctx.beginPath();
+      ctx.moveTo(panel.x, panel.y + titleBar.height);
+      ctx.lineTo(panel.x + panel.width, panel.y + titleBar.height);
+      ctx.stroke();
+      ctx.fillStyle = colors.dim;
+      for (const dx of titleBar.dots) {
+        ctx.beginPath();
+        ctx.arc(panel.x + dx, panel.y + titleBar.height / 2, titleBar.dotRadius, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      const { lines, cursor } = layout;
+      const mono = `${lines.size}px OgMono`;
+      const baseline = (row) => lines.y + row * lines.step;
+      text(strings.command, lines.x, baseline(0), mono, colors.fg);
+      text(strings.output, lines.x, baseline(1), mono, colors.mute);
+      const promptEnd = text("$ ", lines.x, baseline(2), mono, colors.fg);
+      const cursorTop = baseline(2) - cursor.height + 5;
+      ctx.fillStyle = colors.green;
+      ctx.fillRect(promptEnd, cursorTop, cursor.width, cursor.height);
+      box("cursor", promptEnd, cursorTop, promptEnd + cursor.width, cursorTop + cursor.height);
+
+      return { drawn, pixels: Array.from(ctx.getImageData(0, 0, width, height).data) };
+    },
+    {
+      image: OG_IMAGE,
+      markSvg: markSvg("window", markFont),
+      fonts: { sans: fonts.sans.toString("base64"), mono: fonts.mono.toString("base64") },
+      strings: OG_TEXT,
+      layout: OG_LAYOUT,
+      colors: COLORS,
+    }
+  );
+  assertInsideMargin(result.drawn);
+  return encodePng(Uint8Array.from(result.pixels), OG_IMAGE.width, OG_IMAGE.height, {
+    opaque: true,
+  });
 }
 
 async function main() {
   const font = loadGeistMonoBold();
   const publicPath = (name) => join(repoRoot, "public", name);
 
-  const pngs = await rasterize(
-    [
-      { name: "apple-touch-icon.png", variant: "touch", size: 180, opaque: true },
-      { name: "icon-192.png", variant: "window", size: 192 },
-      { name: "icon-512.png", variant: "window", size: 512 },
-      { name: "icon-maskable-512.png", variant: "maskable", size: 512, opaque: true },
-    ],
-    font
-  );
-  const icoImages = await rasterize(
-    [
-      { variant: "small", size: 16 },
-      { variant: "window", size: 32 },
-      { variant: "window", size: 48 },
-    ],
-    font
-  );
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch();
+  let pngs, icoImages, ogImage;
+  try {
+    const page = await browser.newPage();
+    pngs = await rasterize(
+      page,
+      [
+        { name: "apple-touch-icon.png", variant: "touch", size: 180, opaque: true },
+        { name: "icon-192.png", variant: "window", size: 192 },
+        { name: "icon-512.png", variant: "window", size: 512 },
+        { name: "icon-maskable-512.png", variant: "maskable", size: 512, opaque: true },
+      ],
+      font
+    );
+    icoImages = await rasterize(
+      page,
+      [
+        { variant: "small", size: 16 },
+        { variant: "window", size: 32 },
+        { variant: "window", size: 48 },
+      ],
+      font
+    );
+    ogImage = await renderOgImage(page, font);
+  } finally {
+    await browser.close();
+  }
 
   writeFileSync(publicPath("icon.svg"), markSvg("small", font));
   for (const { name, png } of pngs) writeFileSync(publicPath(name), png);
   writeFileSync(publicPath("favicon.ico"), encodeIco(icoImages));
-  console.log(`wrote icon.svg, favicon.ico and ${pngs.map((job) => job.name).join(", ")}`);
+  writeFileSync(publicPath("og-image.png"), ogImage);
+  console.log(
+    `wrote icon.svg, favicon.ico, ${pngs.map((job) => job.name).join(", ")} and og-image.png`
+  );
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
