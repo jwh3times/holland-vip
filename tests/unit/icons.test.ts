@@ -4,7 +4,15 @@ import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { metadata, viewport } from "@/app/layout";
 import { hero } from "@/content/hero";
-import { COLORS, GRID, OG_IMAGE, OG_TEXT, markBounds } from "@/scripts/generate-icons.mjs";
+import {
+  COLORS,
+  GRID,
+  OG_IMAGE,
+  OG_TEXT,
+  assertCovers,
+  assertInsideMargin,
+  markBounds,
+} from "@/scripts/generate-icons.mjs";
 
 // Vitest runs from the repository root; jsdom gives import.meta.url an http: scheme.
 const root = process.cwd();
@@ -280,6 +288,44 @@ describe("Open Graph image", () => {
   it("goes stale loudly: it still copies the --bg and --mute tokens, which the icons do not use", () => {
     expect(darkToken("bg")).toBe(bg);
     expect(darkToken("mute")).toBe(COLORS.mute);
+  });
+});
+
+describe("Open Graph image guards", () => {
+  const font = (file: string) =>
+    readFileSync(join(root, "node_modules", "geist", "dist", "fonts", file));
+
+  it("finds a glyph for every character the image sets, in the font it sets it in", () => {
+    expect(() =>
+      assertCovers(font("geist-sans/Geist-Bold.ttf"), `${OG_TEXT.name}_`, "Geist Bold")
+    ).not.toThrow();
+    const mono = font("geist-mono/GeistMono-Regular.ttf");
+    expect(() =>
+      assertCovers(mono, `${OG_TEXT.command}${OG_TEXT.output}`, "Geist Mono")
+    ).not.toThrow();
+  });
+
+  it("refuses text a font cannot set, rather than let Chromium fall back to a system font", () => {
+    const mono = font("geist-mono/GeistMono-Regular.ttf");
+    expect(() => assertCovers(mono, "ok \u{1F600}", "Geist Mono")).toThrow(
+      /Geist Mono has no glyph for "\u{1F600}"/u
+    );
+  });
+
+  it("accepts boxes that only touch the margin, and names each box that crosses it on any side", () => {
+    const { width, height, safeMargin: m } = OG_IMAGE;
+    const inside = { name: "inside", x0: m, y0: m, x1: width - m, y1: height - m };
+    expect(() => assertInsideMargin([inside])).not.toThrow();
+    for (const [side, box] of [
+      ["left", { ...inside, x0: m - 1 }],
+      ["top", { ...inside, y0: m - 1 }],
+      ["right", { ...inside, x1: width - m + 1 }],
+      ["bottom", { ...inside, y1: height - m + 1 }],
+    ] as const) {
+      expect(() => assertInsideMargin([inside, { ...box, name: side }]), side).toThrow(
+        new RegExp(`runs into its margin: \\[\\{"name":"${side}"`)
+      );
+    }
   });
 });
 

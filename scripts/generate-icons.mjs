@@ -133,7 +133,7 @@ function loadGeistMonoBold() {
 }
 
 /** Throws unless the font maps every character of the text, so nothing falls back to a system font. */
-function assertCovers(font, text, label) {
+export function assertCovers(font, text, label) {
   const t = tableOffsets(font);
   for (const char of new Set(text)) {
     let index = 0;
@@ -446,6 +446,23 @@ const OG_LAYOUT = {
   cursor: { width: 14, height: 26 },
 };
 
+/**
+ * Throws, naming each one, when any drawn box crosses the safe margin on any side.
+ * @param {{ name: string, x0: number, y0: number, x1: number, y1: number }[]} boxes
+ */
+export function assertInsideMargin(boxes, { width, height, safeMargin } = OG_IMAGE) {
+  const overflow = boxes.filter(
+    (b) =>
+      b.x0 < safeMargin ||
+      b.y0 < safeMargin ||
+      b.x1 > width - safeMargin ||
+      b.y1 > height - safeMargin
+  );
+  if (overflow.length > 0) {
+    throw new Error(`the Open Graph image runs into its margin: ${JSON.stringify(overflow)}`);
+  }
+}
+
 /** Draws the Open Graph image in Chromium and encodes it as an opaque PNG. */
 async function renderOgImage(page, markFont) {
   const fonts = {
@@ -468,7 +485,7 @@ async function renderOgImage(page, markFont) {
       mark.src = `data:image/svg+xml;base64,${btoa(markSvg)}`;
       await mark.decode();
 
-      const { width, height, safeMargin } = image;
+      const { width, height } = image;
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
@@ -543,17 +560,7 @@ async function renderOgImage(page, markFont) {
       ctx.fillRect(promptEnd, cursorTop, cursor.width, cursor.height);
       box("cursor", promptEnd, cursorTop, promptEnd + cursor.width, cursorTop + cursor.height);
 
-      const overflow = drawn.filter(
-        (d) =>
-          d.x0 < safeMargin ||
-          d.y0 < safeMargin ||
-          d.x1 > width - safeMargin ||
-          d.y1 > height - safeMargin
-      );
-      return {
-        overflow,
-        pixels: Array.from(ctx.getImageData(0, 0, width, height).data),
-      };
+      return { drawn, pixels: Array.from(ctx.getImageData(0, 0, width, height).data) };
     },
     {
       image: OG_IMAGE,
@@ -564,11 +571,7 @@ async function renderOgImage(page, markFont) {
       colors: COLORS,
     }
   );
-  if (result.overflow.length > 0) {
-    throw new Error(
-      `the Open Graph image runs into its margin: ${JSON.stringify(result.overflow)}`
-    );
-  }
+  assertInsideMargin(result.drawn);
   return encodePng(Uint8Array.from(result.pixels), OG_IMAGE.width, OG_IMAGE.height, {
     opaque: true,
   });

@@ -32,8 +32,8 @@ carries no years of experience, which it could not keep current. Run
 `node scripts/generate-icons.mjs` after changing the mark, the dark tokens it copies or those hero
 lines, with Playwright's Chromium installed (`npx playwright install chromium`), and commit what it
 writes; `tests/unit/icons.test.ts` holds the files' sizes, opacity and colours, the safe zone, the
-Open Graph image's margin, text and metadata, and the manifest's colours to the viewport's dark
-`themeColor`.
+Open Graph image's margin, text and metadata, the generator's glyph and margin guards, and the
+manifest's colours to the viewport's dark `themeColor`.
 
 ## Page composition and content
 
