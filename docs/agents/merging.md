@@ -73,6 +73,8 @@ Which way a Dependabot PR catches up depends on whether anyone else has pushed t
 
 - **Only Dependabot has pushed:** `gh pr comment <n> --body "@dependabot rebase"`. Don't run
   `gh pr update-branch`: the merge commit it pushes stops Dependabot from rebasing the branch later.
-- **Someone pushed a fix:** `gh pr update-branch <n>`, never `@dependabot rebase`, which rebuilds the
-  branch from Dependabot's own commit and drops the fix. If it has gone red, the maintainer posts
-  `@dependabot recreate`, and the fix is pushed again onto the recreated branch.
+- **Someone pushed a fix:** `gh pr update-branch <n>`, never `@dependabot rebase`: Dependabot stops
+  rebasing a PR once anyone else has committed to it. Updating the branch can't clear a conflict
+  (`gh pr update-branch` exits 1 with "Cannot update PR branch due to conflicts"). If the PR
+  conflicts or has gone red, the maintainer posts `@dependabot recreate`, which overwrites the fix,
+  and the fix is pushed again onto the recreated branch.
