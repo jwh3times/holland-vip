@@ -14,6 +14,17 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.62] - 2026-12-11
+
+### Fixed
+
+- The Dependabot catch-up guidance in `docs/agents/merging.md` and `docs/agents/releases.md` no
+  longer claims `@dependabot rebase` drops a fix someone pushed to the PR (#328). It now gives
+  GitHub's documented reason not to rebase such a PR: Dependabot stops rebasing once others commit
+  to it, and only `@dependabot recreate` overwrites their edits. It also notes that updating the
+  branch can't clear a conflict, so a conflicting PR goes to `@dependabot recreate` and the fix is
+  pushed again.
+
 ## [1.6.61] - 2026-12-11
 
 ### Changed
