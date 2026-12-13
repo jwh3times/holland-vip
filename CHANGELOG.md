@@ -14,6 +14,15 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.65] - 2026-12-13
+
+### Security
+
+- CI: the `Version` workflow's release job declares `environment: release`, and the release GitHub
+  App's private key is an environment secret of `release` instead of a repository secret, which a
+  workflow on any branch could read. The environment's deployment-branch policy admits only `main`.
+  The workflow header and `docs/agents/merging.md` say where the key lives.
+
 ## [1.6.64] - 2026-12-12
 
 ### Changed
