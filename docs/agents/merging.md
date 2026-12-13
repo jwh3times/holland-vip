@@ -32,6 +32,10 @@ gone wrong.
   now applies to `main`, such as classic branch protection or a ruleset that does not list the App:
   `main`'s protection lives only in rulesets
   ([architecture](../architecture.md#deployment-and-release-checks)).
+- **The App's private key is an environment secret of `release`**, and `version.yml`'s job declares
+  `environment: release`. The environment's deployment-branch policy admits only `main`, so a
+  workflow on another branch cannot read the key, as it could a repository secret. The environment,
+  its policy and the secret are set in repository settings, not in code.
 
 ## Reading CI
 
