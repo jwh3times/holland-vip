@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.67] - 2026-12-14
+
+### Changed
+
+- chore(deps): bump the `minor-and-patch` group with 6 updates (#337)
+
 ## [1.6.66] - 2026-12-13
 
 ### Changed
