@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.70] - 2026-12-16
+
+### Changed
+
+- chore(deps-dev): bump `jsdom` from `31.2.0` to `31.3.0` in the minor-and-patch group (#340)
+
 ## [1.6.69] - 2026-12-15
 
 ### Changed
