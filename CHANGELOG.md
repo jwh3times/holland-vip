@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.71] - 2026-12-17
+
+### Changed
+
+- chore(deps-dev): bump `vite` from `8.3.5` to `8.4.4` (#341)
+
 ## [1.6.70] - 2026-12-16
 
 ### Changed
