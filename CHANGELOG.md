@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.72] - 2026-12-18
+
+### Changed
+
+- chore(deps-dev): bump `prettier` from `3.10.2` to `3.10.3` in the minor-and-patch group (#342)
+
 ## [1.6.71] - 2026-12-17
 
 ### Changed
