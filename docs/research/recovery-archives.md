@@ -1,0 +1,19 @@
+# Durable recovery archives for two static sites
+
+**Conditional fit.** Use private R2 Standard as the primary archive only after validating access, availability, cost and restoration. This assessment uses public documentation. No live service, account, backup or recovery time was tested.
+
+## Access and availability
+
+[Public access is opt-in](https://developers.cloudflare.com/r2/buckets/public-buckets/). Leave public domains and development URLs disabled. [R2 credentials](https://developers.cloudflare.com/r2/api/tokens/) support bucket-specific read/write and read-only permissions. Isolate site writers in separate buckets where required. Use a read-only recovery identity, separate administrative control over retention and no preview access. Treat a prefix as a naming convention unless authorization tests prove otherwise. Keep confidential archives separate from public build automation. Confirm anonymous and wrong-site reads and writes fail.
+
+[Encryption](https://developers.cloudflare.com/r2/reference/data-security/) protects stored and in-transit data. [Durability](https://developers.cloudflare.com/r2/reference/durability/) does not establish service availability. Keep an independently accessible copy outside Cloudflare with separate credentials and recovery keys. A second R2 bucket alone cannot cover a provider outage. Prove that a restore can start without GitHub Actions. Recovering bytes independently does not by itself restore traffic if DNS or hosting is unavailable.
+
+## Retention and verification
+
+Use unique site/build keys. [Bucket locks](https://developers.cloudflare.com/r2/buckets/bucket-locks/) protect matching objects against overwrite and deletion for a duration or indefinitely. Require at least 90 days for production exports and recovery reports. Keep permanent migration evidence separately under indefinite retention. Keep each site's latest two verified exports in protected storage with no age-based expiration. Rotate only after a verified successor is present in both archives and minimum retention is met. Avoid blanket [lifecycle expiration](https://developers.cloudflare.com/r2/buckets/object-lifecycles/) on these paths. Test overwrite, deletion and expiry behavior on disposable data before relying on it.
+
+Check [object and upload limits](https://developers.cloudflare.com/r2/platform/limits/) for large Git bundles. Use multipart transfers for large archives and split anything exceeding the applicable limit. Prefer one portable archive per build with a separately protected manifest listing source, build ID, timestamp, byte length, SHA-256 checksum and restore procedure. Download and compare both copies after upload. Quarterly, restore each site from each provider in isolation, verify files, serve the export and check the live-equivalent identity and behavior. Time authorization through verified restoration including routing. Record retrieval, verification, deployment and routing times separately. Escalate missed 15-minute targets and do not approve on documentation alone.
+
+## Illustrative cost
+
+[Cloudflare pricing](https://developers.cloudflare.com/r2/pricing/) includes 10 GB-month of Standard storage, one million Class A requests and ten million Class B requests per month. For 30 GB-month combined and operations within the unused allowance, 20 billable GB-month cost $0.30 at $0.015 or $0.37 at $0.0185. The published transition applies the higher rate to new pay-as-you-go subscriptions from January 1, 2027 and existing ones from March 15, 2027. Standard operations above allowance list at $4.50 and $0.36 per million respectively, subject to billing increments. Direct R2 internet egress is free. Confirm actual subscription terms, shared allowance consumption, object growth, operations, independent storage and recovery costs privately. Budget for indefinite evidence growth and gaps longer than 90 days.
