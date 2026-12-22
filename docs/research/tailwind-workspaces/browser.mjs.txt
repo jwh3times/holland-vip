@@ -1,0 +1,57 @@
+import fs from 'node:fs';
+import {spawn,spawnSync} from 'node:child_process';
+import {once} from 'node:events';
+import {chromium} from 'playwright';
+import {setTimeout as delay} from 'node:timers/promises';
+import {createHash} from 'node:crypto';
+import path from 'node:path';
+const root=import.meta.dirname;
+process.chdir(root);
+const browser=await chromium.launch();
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const sites=['holland-vip','caitlyn-holland-vip'];
+for(const [i,site] of sites.entries())for(const variant of ['postcss','webpack']){
+ const id='3-'+site+'-'+variant;
+ if(process.argv[2]&&!id.match(process.argv[2]))continue;
+ const dir=path.join(root,id),port=3100+i*100,url='http://127.0.0.1:'+port;
+ const fd=fs.openSync(id+'.server.txt','w');
+ const server=spawn(process.execPath,['node_modules/serve/build/main.js',dir,'-l','tcp://127.0.0.1:'+port,'--no-clipboard','--no-port-switching'],{windowsHide:true,stdio:['ignore',fd,fd]});
+ fs.closeSync(fd);
+ try{
+  for(let j=0;j<100;j++){
+   try{if((await fetch(url)).ok)break}catch{}
+   await delay(100);
+  }
+  if(server.exitCode!==null || !Buffer.from(await (await fetch(url)).arrayBuffer()).equals(fs.readFileSync(dir+'/index.html')))throw Error('wrong server');
+  const shots={};
+  for(const width of [390,1440])for(const colorScheme of ['light','dark']){
+   const page=await browser.newPage({viewport:{width,height:width===390?844:900},colorScheme,reducedMotion:'reduce'});
+   const errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
+   if(process.argv[3]==='shots')await page.clock.setFixedTime(new Date('2026-12-21T19:00:00Z'));
+   await page.goto(url,{waitUntil:'networkidle'});
+   await page.evaluate(()=>document.fonts.ready);
+   const dark=()=>page.evaluate(()=>document.documentElement.classList.contains('dark'));
+   if(await dark()!==(colorScheme==='dark')){
+    await page.getByRole('button',{name:/Activate (dark|light) mode|^Theme:/}).first().click();
+    await page.waitForTimeout(400);
+   }
+   if(await dark()!==(colorScheme==='dark'))throw Error('wrong theme');
+   const file=id+'-'+width+'-'+colorScheme+'.png';
+   const png=await page.screenshot({fullPage:true,animations:'disabled',path:file});
+   shots[width+colorScheme]={png:sha(png),errors,height:png.readUInt32BE(20),overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)};
+   await page.close();
+  }
+  console.log(id,shots);
+  fs.writeFileSync(id+'.shots.json',JSON.stringify(shots));
+  if(process.argv[3]==='shots')continue;
+  const cwd=path.join(root,'apps',site);
+  fs.writeFileSync(path.join(cwd,'bench.config.ts'),'import cfg from "./playwright.config"; export default {...cfg,webServer:undefined,use:{...cfg.use,baseURL:"'+url+'"}};\n');
+  const log=fs.openSync(id+'.tests.txt','w');
+  const test=spawn(process.execPath,[path.join(root,'node_modules/@playwright/test/cli.js'),'test','-c','bench.config.ts','--project=chromium','--project=Mobile Chrome','--workers=4','--reporter=dot','--retries=0'],{cwd,windowsHide:true,stdio:['ignore',log,log]});
+  fs.closeSync(log);
+  console.log(id,await once(test,'exit'));
+ } finally{server.kill();await delay(400)}
+}
+await browser.close();

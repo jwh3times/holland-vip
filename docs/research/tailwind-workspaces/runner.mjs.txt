@@ -1,0 +1,96 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawn,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {once} from 'node:events';
+import {setTimeout as delay} from 'node:timers/promises';
+import {chromium} from 'playwright';
+import os from 'node:os';
+const root=import.meta.dirname;
+process.chdir(root);
+if (!fs.existsSync('package-lock.json')) throw Error('install incomplete');
+const read=f=>fs.readFileSync(f,'utf8'),write=fs.writeFileSync;
+const hash=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const sites=['holland-vip','caitlyn-holland-vip'], plugins=['postcss','webpack'];
+const next=path.resolve('node_modules/next/dist/bin/next');
+delete process.env.GITHUB_TOKEN;
+process.env.NEXT_TELEMETRY_DISABLED='1';
+const mode=process.argv[2]||'trials';
+const report=(o)=>{console.log(o);fs.appendFileSync(path.join(root,mode+'.jsonl'),JSON.stringify(o)+'\n')};
+const elapsed=t=>Math.round(performance.now()-t);
+function configure(i,v){
+ const site=sites[i];
+ process.chdir(path.join(root,'apps',site));
+ if(!i)write('app/fonts.ts',read('app/fonts.ts').replace('"../node_modules/geist','"../../../node_modules/geist'));
+ const src='../../'+site+'.config';
+ if(!fs.existsSync(src))fs.copyFileSync('next.config.ts',src);
+ if(!fs.existsSync('../../plugin.txt'))fs.copyFileSync('../holland-vip/postcss.config.mjs','../../plugin.txt');
+ const rule= v===1?'rules: {"*.css":{loaders:["@tailwindcss/webpack"],type:"css"}},':'';
+ write('next.config.ts',read(src).replace(/rules: \{[\s\S]*?\n    \},/,'').replace('root: path.resolve(__dirname),','root: path.resolve(__dirname,"../.."),'+rule));
+ if(v===0)fs.copyFileSync('../../plugin.txt','postcss.config.mjs');
+ else if(fs.existsSync('postcss.config.mjs'))fs.renameSync('postcss.config.mjs','../../'+site+'.disabled');
+ if(!i && !read('lib/github-fetch.ts').includes('offline benchmark')){
+  const file='lib/github-fetch.ts';
+  write(file,read(file).replace('res = await fetch(url, {','if (process.env.NEXT_TELEMETRY_DISABLED) throw new Error("offline benchmark");\n    res = await fetch(url, {'));
+ }
+}
+function cold(){
+ for(const f of ['.next','out'])if(fs.existsSync(f)) fs.renameSync(f,path.join(path.dirname(root),'hv359-'+path.basename(process.cwd())+'-'+Date.now()+'-'+f));
+}
+function run(cmd,args,log){
+ const fd=fs.openSync(path.join(root,log),'w');
+ const proc=spawn(process.execPath,[cmd,...args],{windowsHide:true,stdio:['ignore',fd,fd]});
+ fs.closeSync(fd);return proc;
+}
+async function stop(p){
+ if(p.exitCode===null)spawnSync('taskkill.exe',['/PID',String(p.pid),'/T','/F'],{windowsHide:true});
+ await delay(500);
+}
+async function ready(url,p){
+ const start=performance.now();
+ while(elapsed(start)<90000 && p.exitCode===null){
+  let res;try{res=await fetch(url,{signal:AbortSignal.timeout(45000)})}catch{await delay(50);continue}
+  await res.arrayBuffer();if(res.ok)return;throw Error('HTTP '+res.status);
+ } throw Error('startup timeout or exited');
+}
+async function dev(i,id){
+ cold();
+ const port=3100+100*i,url='http://127.0.0.1:'+port+'/';
+ const file='app/globals.css',original=read(file);
+ const browser=await chromium.launch();
+ const page=await browser.newPage();
+ const t=performance.now(),p=run(next,['dev','-H','127.0.0.1','-p',String(port)],id+'.dev.log');
+ try{
+  await ready(url,p); const devMs=elapsed(t);
+  await page.goto(url);await page.waitForTimeout(1500);
+  const start=performance.now();
+  write(file,original+'\n:root { --bench-change: applied; }\n');
+  await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--bench-change').trim()==='applied',undefined,{timeout:20000});
+  return {devMs,editMs:elapsed(start)};
+ }finally{await stop(p);write(file,original);await browser.close()}
+}
+async function build(i,id){
+ cold();
+ const t=performance.now(),p=run(next,['build'],id+'.build.log');
+ const [code]=await once(p,'exit');
+ const buildMs=elapsed(t);if(code)throw Error('build exit '+code);
+ const paths=fs.readdirSync('out',{recursive:true}).filter(f=>fs.statSync('out/'+f).isFile()).sort();
+ const css=paths.filter(f=>f.endsWith('.css'));
+ if(!css.length||!['index.html','404.html','_headers'].every(f=>paths.includes(f)))throw Error('incomplete export');
+ if(i&&spawnSync(process.execPath,['scripts/validate-export-headers.mjs']).status)throw Error('headers');
+ const totals={buildMs,css:css.map(f=>hash('out/'+f)),cssBytes:css.reduce((a,f)=>a+fs.statSync('out/'+f).size,0),files:paths.length,headers:hash('out/_headers')};
+ return totals;
+}
+console.log(os.cpus()[0].model,os.cpus().length,os.release(),process.version,hash('package-lock.json'));
+for(let r=0;r<4;r++)for(const i of [0,1])for(const v of [r%2,1-r%2]){
+ const id=[r,sites[i],plugins[v]].join('-');
+ if(process.argv[3]&&!id.match(process.argv[3]))continue;
+ configure(i,v);
+ const row={id};
+ try{
+  Object.assign(row,await build(i,id));
+  if(r===3)fs.cpSync('out','../../'+id,{recursive:true});
+  Object.assign(row,await dev(i,id));
+ }catch(e){report({...row,error:e.message});process.exit(1)}
+ report(row);
+}

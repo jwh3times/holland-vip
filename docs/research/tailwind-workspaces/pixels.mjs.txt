@@ -1,0 +1,18 @@
+import sharp from 'sharp';
+import fs from 'node:fs';
+process.chdir(import.meta.dirname);
+for(const site of ['holland-vip','caitlyn-holland-vip'])for(const width of [390,1440])for(const theme of ['light','dark']){
+ const img=v=>'3-'+site+'-'+v+'-'+width+'-'+theme+'.png';
+ if(!fs.existsSync(img('webpack')))continue;
+ const pixels=v=>sharp(img(v)).removeAlpha().raw().toBuffer();
+ const a=await pixels('postcss'),b=await pixels('webpack');
+ if(a.length!==b.length){console.log(site,width,theme,'geometry changed');continue}
+ let x0=width,y0=Infinity,x1=-1,y1=-1,count=0;
+ for(let j=0;j<a.length;j+=3){
+  if(a[j]===b[j]&&a[j+1]===b[j+1]&&a[j+2]===b[j+2])continue;
+  count++;
+  const x=(j/3)%width,y=Math.floor(j/3/width);
+  x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+ }
+ console.log(site,width,theme,count,100*count*3/a.length,count?[x0,y0,x1,y1]:'identical');
+}

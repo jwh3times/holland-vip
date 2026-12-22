@@ -1,0 +1,31 @@
+import fs from 'node:fs';
+import path from 'node:path';
+process.chdir(import.meta.dirname);
+for(const site of ['holland-vip','caitlyn-holland-vip']){
+ const normalize=v=>{
+  const root='3-'+site+'-'+v;
+  const buildId=fs.readdirSync(root+'/_next/static').find(n=>fs.existsSync(root+'/_next/static/'+n+'/_buildManifest.js'));
+  const files={};
+  for(const file of fs.readdirSync(root,{recursive:true})){
+   const f=path.join(root,file);
+   if(!fs.statSync(f).isFile())continue;
+   const raw=fs.readFileSync(f);
+   let content=raw;
+   if(/\.(txt|html|xml|js)$/.test(file)){
+    let s=raw.toString().replaceAll(buildId,'BUILD_ID');
+    if(file==='sitemap.xml')s=s.replace(/<lastmod>[^<]+<\/lastmod>/g,'<lastmod>TIME</lastmod>');
+    content=Buffer.from(s);
+   }
+   files[file.replaceAll(buildId,'BUILD_ID')]=content;
+  }
+  return files;
+ };
+ const a=normalize('postcss'),b=normalize('webpack');
+ console.log(site,Object.keys(a).length,Object.keys(b).length);
+ for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
+  if(a[key]?.equals(b[key]||Buffer.alloc(0)))continue;
+  const x=a[key]?.toString()||'',y=b[key]?.toString()||'';
+  let i=0;while(i<x.length&&x[i]===y[i])i++;
+  console.log(key,i,x.slice(i-22,i+40),y.slice(i-22,i+40));
+ }
+}

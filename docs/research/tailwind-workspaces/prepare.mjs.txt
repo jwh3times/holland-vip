@@ -1,0 +1,25 @@
+import fs from 'node:fs';
+import {execFileSync as run} from 'node:child_process';
+import path from 'node:path';
+process.chdir(import.meta.dirname);
+const sources={'holland-vip':'b754fb8fef1686c41dd09b1f5c27cf88d3d0bb46','caitlyn-holland-vip':'5825eea1739442fc16a032229a5fcc7886fd93dc'};
+const root={name:'tailwind-rehearsal',private:true,workspaces:['apps/*'],devDependencies:{}};
+for(const [site,sha] of Object.entries(sources)){
+ const dir='apps/'+site;
+ fs.mkdirSync(dir,{recursive:true});
+ run('git',['-C',path.join(process.argv[2],site),'archive','-o',path.resolve(site+'.tar'),sha]);
+ run('tar',['-xf',site+'.tar','-C',dir]);
+ const read=f=>JSON.parse(fs.readFileSync(dir+'/'+f));
+ const pkg=read('package.json'), lock=read('package-lock.json').packages;
+ if(pkg.overrides) root.overrides=pkg.overrides;
+ for(const block of ['dependencies','devDependencies']) for(const key in pkg[block]){
+  const v=lock['node_modules/'+key].version;
+  if(block==='devDependencies' && !key.startsWith('@tailwindcss/') && !['postcss','tailwindcss'].includes(key)){
+   root.devDependencies[key]=v; delete pkg[block][key];
+  }else pkg[block][key]=v;
+ }
+ Object.assign(pkg.devDependencies,{'@tailwindcss/postcss':'4.3.5','@tailwindcss/webpack':'4.3.5',tailwindcss:'4.3.5'});
+ fs.writeFileSync(dir+'/package.json',JSON.stringify(pkg,null,2));
+ fs.renameSync(dir+'/package-lock.json',site+'.original-lock.json');
+}
+fs.writeFileSync('package.json',JSON.stringify(root,null,2));

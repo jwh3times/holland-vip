@@ -1,0 +1,123 @@
+{
+  "lockSHA256": "2500587c1596f1753c84f3e1d2c0dcd5593189bb742f32213a7086330553cf0c",
+  "normalized": "holland-vip 43 43\ncaitlyn-holland-vip 48 48",
+  "pixels": "holland-vip 390 light 0 0 identical\nholland-vip 390 dark 0 0 identical\nholland-vip 1440 light 0 0 identical\nholland-vip 1440 dark 0 0 identical\ncaitlyn-holland-vip 390 light 0 0 identical\ncaitlyn-holland-vip 390 dark 0 0 identical\ncaitlyn-holland-vip 1440 light 0 0 identical\ncaitlyn-holland-vip 1440 dark 0 0 identical",
+  "variants": {
+    "3-holland-vip-webpack": {
+      "tests": "120 passed (17.4s)",
+      "shots": {
+        "390light": {
+          "png": "a4096672054ac70e28b7514f17ab06d9180deb5cccc7990da046a3e2e50b75e5",
+          "errors": [],
+          "height": 8614,
+          "overflow": false
+        },
+        "390dark": {
+          "png": "90890e79d3ff8e1705ee6d0eec55da9964d545d2cc6ae836f73de9018f67403b",
+          "errors": [],
+          "height": 8614,
+          "overflow": false
+        },
+        "1440light": {
+          "png": "4cdff6f88caca90be8dd51d5c3d589531747649cde8d2905e06936669ac0ac6e",
+          "errors": [],
+          "height": 7798,
+          "overflow": false
+        },
+        "1440dark": {
+          "png": "d23d08b18c96fb881ea474e1e7561cd73c3ae88c7aea2d90ac1e74c196685b1d",
+          "errors": [],
+          "height": 7798,
+          "overflow": false
+        }
+      }
+    },
+    "3-holland-vip-postcss": {
+      "tests": "120 passed (17.0s)",
+      "shots": {
+        "390light": {
+          "png": "a4096672054ac70e28b7514f17ab06d9180deb5cccc7990da046a3e2e50b75e5",
+          "errors": [],
+          "height": 8614,
+          "overflow": false
+        },
+        "390dark": {
+          "png": "90890e79d3ff8e1705ee6d0eec55da9964d545d2cc6ae836f73de9018f67403b",
+          "errors": [],
+          "height": 8614,
+          "overflow": false
+        },
+        "1440light": {
+          "png": "4cdff6f88caca90be8dd51d5c3d589531747649cde8d2905e06936669ac0ac6e",
+          "errors": [],
+          "height": 7798,
+          "overflow": false
+        },
+        "1440dark": {
+          "png": "d23d08b18c96fb881ea474e1e7561cd73c3ae88c7aea2d90ac1e74c196685b1d",
+          "errors": [],
+          "height": 7798,
+          "overflow": false
+        }
+      }
+    },
+    "3-caitlyn-holland-vip-webpack": {
+      "tests": "50 passed (7.5s)",
+      "shots": {
+        "390light": {
+          "png": "63c7613f5e0b4f93f77d14e0c0413d86f9f77e8292f4b39e2c930fdaf0af33b9",
+          "errors": [],
+          "height": 6537,
+          "overflow": false
+        },
+        "390dark": {
+          "png": "1c9734857b02faa13d564803e0f0814a02f95006ecf8837b23991d545fd6e726",
+          "errors": [],
+          "height": 6537,
+          "overflow": false
+        },
+        "1440light": {
+          "png": "e36ab959737556101b75e682e5c50d54e4cf55fa8f7b49c51bf17a6d32e55865",
+          "errors": [],
+          "height": 4367,
+          "overflow": false
+        },
+        "1440dark": {
+          "png": "9b7f3495cc7680719e4b320e15228cc28dc866328eb64533d76890a8e38f8496",
+          "errors": [],
+          "height": 4367,
+          "overflow": false
+        }
+      }
+    },
+    "3-caitlyn-holland-vip-postcss": {
+      "tests": "50 passed (7.6s)",
+      "shots": {
+        "390light": {
+          "png": "63c7613f5e0b4f93f77d14e0c0413d86f9f77e8292f4b39e2c930fdaf0af33b9",
+          "errors": [],
+          "height": 6537,
+          "overflow": false
+        },
+        "390dark": {
+          "png": "1c9734857b02faa13d564803e0f0814a02f95006ecf8837b23991d545fd6e726",
+          "errors": [],
+          "height": 6537,
+          "overflow": false
+        },
+        "1440light": {
+          "png": "e36ab959737556101b75e682e5c50d54e4cf55fa8f7b49c51bf17a6d32e55865",
+          "errors": [],
+          "height": 4367,
+          "overflow": false
+        },
+        "1440dark": {
+          "png": "9b7f3495cc7680719e4b320e15228cc28dc866328eb64533d76890a8e38f8496",
+          "errors": [],
+          "height": 4367,
+          "overflow": false
+        }
+      }
+    }
+  }
+}

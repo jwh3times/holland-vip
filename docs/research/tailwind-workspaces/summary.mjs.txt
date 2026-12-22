@@ -1,0 +1,31 @@
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+process.chdir(import.meta.dirname);
+const samples=fs.readFileSync('samples.jsonl','utf8').trim().split('\n').map(s=>JSON.parse(s));
+const summary={};
+for(const site of ['holland-vip','caitlyn-holland-vip']){
+ const base='3-'+site+'-';
+ const stats=summary[site]={};
+ for(const v of ['postcss','webpack']){
+  const rows=samples.filter(s=>s.id.slice(2)===site+'-'+v);
+  const row=stats[v]={};
+  for(const metric of ['buildMs','devMs','editMs']){
+   let a=rows.map(r=>r[metric]).sort((a,b)=>a-b);
+   row[metric]=[(a[1]+a[2])/2,a[0],a.at(-1)];
+  }
+  row.css=[...new Set(rows.flatMap(r=>r.css))];
+ }
+ if(!fs.existsSync(base+'postcss'))continue;
+ const files=v=>fs.readdirSync(base+v,{recursive:true}).filter(f=>fs.statSync(base+v+'/'+f).isFile()).sort();
+ const left=files('postcss'),right=files('webpack');
+ const bytes=(v,f)=>fs.readFileSync(base+v+'/'+f);
+ stats.namesChanged=left.filter(f=>!right.includes(f)).concat(right.filter(f=>!left.includes(f)));
+ stats.bytesChanged=left.filter(f=>right.includes(f)&&!bytes('webpack',f).equals(bytes('postcss',f)));
+ if(fs.existsSync(base+'webpack.shots.json')){
+  const shots=v=>JSON.parse(fs.readFileSync(base+v+'.shots.json'));
+  const a=shots('postcss'),b=shots('webpack');
+  stats.visual=Object.fromEntries(Object.keys(a).map(k=>[k,[a[k].png===b[k].png,a[k].height,b[k].height,a[k].errors,b[k].errors,a[k].overflow,b[k].overflow]]));
+ }
+}
+console.log(JSON.stringify(summary,null,1));
+
