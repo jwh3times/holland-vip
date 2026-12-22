@@ -38,12 +38,12 @@ another site. The two are `caitlyn` and `holland-vip`.
 
 ## What each result means
 
-| Severity   | Meaning                                                                                   |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| `BLOCK`    | A routing, content, security, SEO, analytics or browser regression, or missing evidence   |
-| `REVIEW`   | A caching, compression, header, layout, pixel or environment change a person must explain |
-| `ADVISORY` | A performance median at or past its threshold; never changes the verdict                  |
-| `SKIPPED`  | A check this kind of target cannot answer, with the reason                                |
+| Severity   | Meaning                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `BLOCK`    | A routing, content, security, SEO, analytics or browser regression, or missing evidence     |
+| `REVIEW`   | A caching, compression, header, layout, pixel, environment or GitHub data change to explain |
+| `ADVISORY` | A performance median at or past its threshold; never changes the verdict                    |
+| `SKIPPED`  | A check this kind of target cannot answer, with the reason                                  |
 
 Screenshots need review above 0.1% changed pixels, where a pixel counts once a channel moves by more
 than 8 of 255, or on any size change. Performance is flagged at a 5-point score drop, 10% LCP
@@ -60,24 +60,27 @@ manifest, is not captured.
 `holland.vip` bakes in the Hobby Projects' repository data and the Contribution Activity when it is
 built, so two builds of one commit can differ. The page text, the metadata and the screenshots mask
 those parts, and the ones that follow the build date: years of experience, the current role's
-duration and the copyright year. The capture reads the data itself into `http.githubData`, and `compare` judges it on its own as
-`github data`:
+duration and the copyright year. The screenshots still show the years of experience in the hero's
+terminal and the Biography. The capture reads the data itself into `http.githubData`, and `compare`
+judges it on its own as `github data`:
 
 - `BLOCK`: a card that is gone or has no repository line, a calendar that is empty, has a gap or
   covers less than a year, a total that disagrees with the calendar's days, no source marker, or a
   candidate whose data was not captured.
 - `REVIEW`: data that went backwards. The candidate was built from the committed snapshots, its
-  repositories or calendar are older, a repository has fewer stars, or it shows fewer contributions on the days both captures
-  cover. The last one points to a build that used another token or account.
+  repositories or calendar are older, a repository has fewer stars, or it shows fewer contributions
+  on the days both captures cover. In a build from live data, the last one points to another token or
+  account.
 - Newer data passes: later pushes, more stars, and more contributions.
 
 A baseline must come from live data, so a site serving the snapshots is refused as one.
 
 Browser checks cover what the masks hide. They record the heatmap's colour at each level and the
 timeline's colours in both themes, measure every timeline bar against the dates in the career log,
-and hold the years on the page to the build date in the sitemap. The screenshots differ from what a
-visitor sees in two ways: sections that skip painting while off screen are all painted, and the
-heatmap keeps one height, because a calendar that starts a new week gains a column and shrinks.
+and hold the years on the page to the build date in the sitemap. Besides the masks, the screenshots
+differ from what a visitor sees in two ways: sections that skip painting while off screen are all
+painted, and the heatmap keeps one height, because a calendar that starts a new week gains a column
+and shrinks.
 
 To see what the site serves while GitHub is down, build with every request to it failing, from a
 checkout with no `.next/cache`, then capture and compare the export. The verdict is `review`, and
