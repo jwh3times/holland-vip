@@ -43,6 +43,9 @@ scripts/guard.test.mjs
 # source, so the local Prettier config must not reformat them.
 .agents/skills/
 
+# Recorded evidence, kept byte for byte as scripts/site-parity.mjs wrote it.
+docs/baselines/
+
 # Agent scratch — untracked working files, not project source. Prettier does not read
 # nested .gitignore files, so without this /open-pr's format:check fails on them.
 .superpowers/

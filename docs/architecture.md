@@ -332,6 +332,10 @@ and missing RUM delivery. Cloudflare Pages owns the single Analytics injection; 
 does not embed a second beacon. This browser check covers edge transformations that are absent from
 the static build artifact and invisible to the HTTP-only smoke assertions.
 
+`scripts/site-parity.mjs` records what one deployment of a site serves and compares
+it with a recorded baseline, for the hosting migration. [Site parity](site-parity.md) covers its use,
+thresholds and the checks only the live domain can answer.
+
 ## Agent and private-workspace boundaries
 
 Agent skill and subagent artifacts follow [ADR 0002](adr/0002-agent-artifact-sync.md), and

@@ -1,0 +1,103 @@
+# Site parity
+
+`scripts/site-parity.mjs` records what a visitor, browser or crawler observes on one deployment of a
+site, and compares another deployment with it. It exists for the hosting migration
+([#363](https://github.com/jwh3times/holland-vip/issues/363)), under the checks and thresholds
+[#349](https://github.com/jwh3times/holland-vip/issues/349) set.
+
+## Use
+
+```bash
+# The live domain.
+node scripts/site-parity.mjs capture --site caitlyn --kind live --out <directory>
+
+# A Worker preview, or a rollback target such as a pinned Pages deployment.
+node scripts/site-parity.mjs capture --site caitlyn --kind preview --url <url> --out <directory>
+node scripts/site-parity.mjs capture --site caitlyn --kind rollback --url <url> --out <directory>
+
+# A static export, served locally with its own `_headers`.
+node scripts/site-parity.mjs capture --site caitlyn --kind export --export <out> --out <directory>
+
+node scripts/site-parity.mjs compare --baseline docs/baselines/caitlyn --candidate <directory>
+```
+
+`capture` exits 1 when a target of any kind disagrees with itself or fails a check. It still writes
+the capture, but `compare` rejects it as a baseline.
+
+`compare` exits 0 on a pass, 1 on a regression or an error and 2 when a difference needs a person,
+and writes the full result to `comparison.json` in the candidate's directory. Keep that file with
+the capture whenever the result decides something. The baseline must be the live site or its pinned
+Pages deployment, and its own capture must have passed every check.
+
+A capture takes about two minutes. Take it on a quiet machine: a game or another test suite running
+alongside slows the Lighthouse runs and can time out the browser checks.
+
+A site is a profile in `scripts/parity/sites/`: its routes, variants, files, masks and browser
+checks. Adding one there and to `SITES` covers another site.
+
+## What each result means
+
+| Severity   | Meaning                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `BLOCK`    | A routing, content, security, SEO, analytics or browser regression, or missing evidence   |
+| `REVIEW`   | A caching, compression, header, layout, pixel or environment change a person must explain |
+| `ADVISORY` | A performance median at or past its threshold; never changes the verdict                  |
+| `SKIPPED`  | A check this kind of target cannot answer, with the reason                                |
+
+Screenshots need review above 0.1% changed pixels, where a pixel counts once a channel moves by more
+than 8 of 255, or on any size change. Performance is flagged at a 5-point score drop, 10% LCP
+growth, 0.02 CLS, 20% TTFB growth or 5% transfer growth.
+
+Every HTML answer, error pages and URL variants included, is compared by its metadata, links and
+text. Build output is compared by type, because Next.js renames a chunk whenever its bytes change:
+every candidate asset must load with the baseline's headers, and the font files must be identical.
+Assets are found by following references, so a file that nothing references, such as a per-build
+manifest, is not captured.
+
+## Checks only the live domain can answer
+
+Cloudflare changes these on the custom domain and on no preview or `pages.dev` host, so another kind
+of target lists them as skipped. They must be checked on the live domain after a switch.
+
+- Plain HTTP redirecting to HTTPS.
+- The four-hour cache lifetime and byte ranges on static files. Elsewhere they must revalidate on
+  every request, and any other lifetime is reported.
+- Email obfuscation and the script-detection snippet in the HTML, and the managed crawler rules
+  ahead of the site's own `robots.txt`. The capture undoes the first and fingerprints the last
+  apart, so a page's links and text and the site's own rules still compare on every target. The
+  live domain also sends no `ETag` for what Cloudflare rewrites.
+- Delivery to Web Analytics. Pages also adds the beacon on `pages.dev`, so a rollback target must
+  carry it. An export or a preview must not, and a preview must answer `noindex`.
+- Whether the site is open to search, when the candidate is a rollback target: `pages.dev` adds its
+  own `noindex` to a pinned deployment.
+
+An export also skips performance, compression, `ETag` revalidation and headers only a host adds. A
+preview or a rollback target answers those.
+
+## Environment
+
+Pixels and timings only compare within one environment, so a capture records its platform, CPU and
+Chromium version and `compare` skips both when they differ. It also skips medians from different
+Lighthouse versions. Either difference needs review, so neither comparison can pass. To compare
+elsewhere, such as in CI, first recapture the baseline there from the pinned Pages deployment
+(`--kind rollback`). Its URL is in the private companion's `verification/` folder.
+
+## Proving the comparison
+
+`scripts/parity/mismatch-fixture.mjs create <export> <new directory>` copies an export and breaks one
+thing per kind of evidence. Capture the copy with `--kind export`, compare it, then run
+`mismatch-fixture.mjs check <comparison.json>`, which fails unless every fault was reported where it
+was made. The untouched export must pass the same comparison.
+
+## Baselines
+
+Each baseline is a `capture.json` and its screenshots in `docs/baselines/<site>/`. Its
+`comparisons/` folder holds the results that proved it: the intended export and the pinned
+deployment, which pass, and the mismatched copy, which fails. Keep all of it for at least 90 days
+after the site's cutover and through any longer rollback window. Replace a baseline only by
+recapturing the live site, never by hand.
+
+**Caitlyn, 22 December 2026.** Lighthouse measures the live page's LCP at either about 1.1 or about
+1.8 seconds, and this capture holds some of each. The recorded median, 1762 ms, is from the slower
+group. Read an LCP advisory, or its absence, against the `samples` of both captures
+and not the medians alone: a candidate that always takes 1.8 seconds would raise none.
