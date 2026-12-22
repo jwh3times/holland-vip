@@ -1,0 +1,208 @@
+{
+  "comparedAt": "2026-12-22T21:14:13.632Z",
+  "baseline": {
+    "site": "holland-vip",
+    "kind": "live",
+    "capturedAt": "2026-12-22T21:12:14.784Z",
+    "source": {
+      "repository": "jwh3times/holland-vip",
+      "commit": "c5c02b94f76f22e24cda3b4b0821846f6626d432",
+      "deployedAt": "2026-12-22T19:59:18Z",
+      "buildId": "WK4VhewVpqLZfh7vH9Pq5"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    },
+    "performance": {
+      "lighthouse": "13.9.0",
+      "runs": 5,
+      "medians": {
+        "score": 100,
+        "lcp": 1089,
+        "cls": 0.0005,
+        "ttfb": 66,
+        "transferBytes": 1257195
+      },
+      "samples": [
+        {
+          "score": 100,
+          "lcp": 1145,
+          "cls": 0.0005,
+          "ttfb": 71,
+          "transferBytes": 1273334
+        },
+        {
+          "score": 100,
+          "lcp": 1089,
+          "cls": 0.0005,
+          "ttfb": 56,
+          "transferBytes": 1257265
+        },
+        {
+          "score": 100,
+          "lcp": 1089,
+          "cls": 0.0005,
+          "ttfb": 70,
+          "transferBytes": 1257194
+        },
+        {
+          "score": 100,
+          "lcp": 1082,
+          "cls": 0.0005,
+          "ttfb": 66,
+          "transferBytes": 1257189
+        },
+        {
+          "score": 99,
+          "lcp": 1738,
+          "cls": 0.0005,
+          "ttfb": 56,
+          "transferBytes": 1257195
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "site": "holland-vip",
+    "kind": "rollback",
+    "capturedAt": "2026-12-22T21:13:04.908Z",
+    "source": {
+      "repository": "jwh3times/holland-vip",
+      "commit": null,
+      "deployedAt": null,
+      "buildId": "WK4VhewVpqLZfh7vH9Pq5"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    },
+    "performance": {
+      "lighthouse": "13.9.0",
+      "runs": 5,
+      "medians": {
+        "score": 99,
+        "lcp": 1719,
+        "cls": 0.0005,
+        "ttfb": 30,
+        "transferBytes": 1256458
+      },
+      "samples": [
+        {
+          "score": 100,
+          "lcp": 1070,
+          "cls": 0.0005,
+          "ttfb": 44,
+          "transferBytes": 1251412
+        },
+        {
+          "score": 100,
+          "lcp": 1064,
+          "cls": 0.0005,
+          "ttfb": 18,
+          "transferBytes": 1257147
+        },
+        {
+          "score": 99,
+          "lcp": 1719,
+          "cls": 0.0005,
+          "ttfb": 37,
+          "transferBytes": 1256448
+        },
+        {
+          "score": 99,
+          "lcp": 1729,
+          "cls": 0.0005,
+          "ttfb": 19,
+          "transferBytes": 1256508
+        },
+        {
+          "score": 99,
+          "lcp": 1721,
+          "cls": 0.0005,
+          "ttfb": 30,
+          "transferBytes": 1256458
+        }
+      ]
+    }
+  },
+  "verdict": "pass",
+  "findings": [
+    {
+      "severity": "advisory",
+      "check": "performance",
+      "subject": "lcp",
+      "message": "expected 1089, found 1719"
+    }
+  ],
+  "skipped": [
+    {
+      "check": "indexing",
+      "reason": "pages.dev adds noindex to a pinned deployment"
+    },
+    {
+      "check": "edge cache",
+      "reason": "the zone caches static files on the live domain only"
+    },
+    {
+      "check": "edge page edits",
+      "reason": "Cloudflare edits these responses on the live domain only"
+    },
+    {
+      "check": "http to https redirect",
+      "reason": "the zone redirects on the live domain only"
+    },
+    {
+      "check": "alias",
+      "reason": "the zone redirects other host names to the live domain only"
+    },
+    {
+      "check": "analytics delivery",
+      "reason": "it depends on the live domain"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "home-desktop-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "missing-desktop-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-desktop-dark",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "missing-desktop-dark",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "missing-mobile-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-dark",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "missing-mobile-dark",
+      "ratio": 0,
+      "sameSize": true
+    }
+  ]
+}

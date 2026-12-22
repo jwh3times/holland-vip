@@ -52,9 +52,13 @@ async function openPage(
   return { context, page, problems, violations };
 }
 
-/** Scroll the whole page so lazy images and on-scroll effects have run, then return to the top. */
+/**
+ * Scroll the whole page so lazy images and on-scroll effects have run, then return to the top.
+ * Sections that skip rendering off screen are rendered first: axe cannot judge what is not painted.
+ */
 async function settle(page) {
   await page.waitForLoadState("networkidle");
+  await page.addStyleTag({ content: "* { content-visibility: visible !important; }" });
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
       window.scrollTo(0, y);
@@ -62,6 +66,12 @@ async function settle(page) {
     }
     window.scrollTo(0, 0);
     await document.fonts.ready;
+    // The network was idle before the scroll, so waiting for it again waits for no lazy image.
+    const loaded = [...document.images].map((image) => image.decode().catch(() => undefined));
+    await Promise.race([
+      Promise.all(loaded),
+      new Promise((resolve) => setTimeout(resolve, 10_000)),
+    ]);
   });
   await page.waitForLoadState("networkidle");
 }
@@ -100,6 +110,7 @@ function pageCheck({ name, path, status, viewport, colorScheme }, { url, profile
         path: join(directory, `${name}.png`),
         fullPage: true,
         animations: "disabled",
+        style: profile.screenshotStyle,
         mask: profile.masks.map(({ selector }) => page.locator(selector)),
       });
       return { fonts: [...new Set(state.fonts)].sort() };

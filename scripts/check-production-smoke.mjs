@@ -166,7 +166,7 @@ export function parseSecurityTxt(text) {
  * expired document is the failure mode that arrives on its own, with no deploy
  * to notice it, which is why the expiry is checked rather than just its shape.
  */
-function requireSecurityTxt(text, now, label) {
+export function requireSecurityTxt(text, now, label) {
   const fields = parseSecurityTxt(text);
 
   const missing = REQUIRED_SECURITY_FIELDS.filter((name) => !fields.has(name));
