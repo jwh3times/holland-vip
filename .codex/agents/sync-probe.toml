@@ -1,0 +1,5 @@
+# GENERATED — do not edit. Source: .claude/agents/sync-probe.md — regenerate with 'node scripts/sync-agents.mjs'.
+name = "sync-probe"
+description = "Throwaway subagent that gives the agent-sync job drift under .codex. Never merged."
+developer_instructions = '''
+Throwaway file for testing the agent-sync push.'''
