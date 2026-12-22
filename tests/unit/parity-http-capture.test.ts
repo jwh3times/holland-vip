@@ -50,7 +50,8 @@ const EXPORT: Record<string, string> = {
   "index.html": HOME,
   "404.html": "<!doctype html><title>Missing</title><h1>404</h1>",
   "robots.txt": "User-agent: *\nAllow: /\n",
-  "sitemap.xml": "<urlset><url><lastmod>2026-12-22T00:00:00Z</lastmod></url></urlset>",
+  "sitemap.xml":
+    "<urlset><url><lastmod>2026-12-22T00:00:00Z</lastmod></url><url><lastmod>2026-12-22T00:00:00Z</lastmod></url></urlset>",
   "index.txt": "0:payload",
   "_next/static/chunks/abc123.css":
     "@font-face{src:url(../media/face-s.p.0a1b2c.woff2)} body{color:red}",
@@ -99,6 +100,14 @@ describe("captureHttpRedirect", () => {
     expect(await captureHttpRedirect(url)).toEqual({
       status: 301,
       location: "https://example.test/",
+    });
+  });
+
+  it("asks over plain HTTP when given the site's HTTPS address", async () => {
+    const url = await plainServer(301, { location: "https://example.test/" });
+
+    expect(await captureHttpRedirect(url.replace("http:", "https:"))).toMatchObject({
+      status: 301,
     });
   });
 
@@ -197,7 +206,7 @@ describe("captureHttp", () => {
   it("fingerprints a sitemap without its build date", async () => {
     const rebuilt = {
       ...EXPORT,
-      "sitemap.xml": EXPORT["sitemap.xml"].replace("2026-12-22", "2027-03-01"),
+      "sitemap.xml": EXPORT["sitemap.xml"].replaceAll("2026-12-22", "2027-03-01"),
     };
     const moved = { ...EXPORT, "sitemap.xml": "<urlset><url><loc>/moved</loc></url></urlset>" };
     const [first, second, third] = await Promise.all(
@@ -257,9 +266,26 @@ describe("captureHttp", () => {
     });
   });
 
-  it("serves a nested payload under its hosted name when Windows split it into a folder", async () => {
-    const files = { ...EXPORT, "_not-found/__next._not-found/__PAGE__.txt": "0:payload" };
-    const payload = "/_not-found/__next._not-found.__PAGE__.txt";
+  it("records an error answered as plain text without reading it as a page", async () => {
+    const url = await host((request, response) => {
+      const home = request.url === "/";
+      response.writeHead(home ? 200 : 404, { "content-type": home ? "text/html" : "text/plain" });
+      response.end(home ? HOME : "Not found");
+    });
+    const { responses, pages } = await captureHttp({
+      url,
+      profile: { ...ONLY_HOME, missing: ["/nope"] },
+    });
+
+    expect(responses["/nope"]).toMatchObject({ status: 404, contentType: "text/plain" });
+    expect(Object.keys(pages)).toEqual(["/"]);
+  });
+
+  it.each([
+    ["_not-found/__next._not-found/__PAGE__.txt", "/_not-found/__next._not-found.__PAGE__.txt"],
+    ["__next.about/__PAGE__.txt", "/__next.about.__PAGE__.txt"],
+  ])("serves %s, split into a folder by Windows, as %s", async (file, payload) => {
+    const files = { ...EXPORT, [file]: "0:payload" };
     const { responses } = await captureHttp({
       url: await site(files),
       profile: { ...ONLY_HOME, payloads: [payload] },

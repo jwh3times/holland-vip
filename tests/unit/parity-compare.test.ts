@@ -526,15 +526,16 @@ describe("compareCaptures", () => {
     expect(findings).toMatchObject([{ severity, check, subject: "/" }]);
   });
 
-  it("asks for review when a preview caches a file in a way the zone does not explain", () => {
+  it.each([
+    ["a file for a year", "/robots.txt", "public, max-age=31536000, immutable"],
+    ["a file for an hour", "/robots.txt", "public, max-age=3600, must-revalidate"],
+    ["a page as long as the zone caches files", "/", EDGE_CACHE],
+  ])("asks for review when a preview caches %s", (_name, subject, cacheControl) => {
     const { findings } = afterChange((c) => {
-      c.http.responses["/robots.txt"].headers["cache-control"] =
-        "public, max-age=31536000, immutable";
+      c.http.responses[subject].headers["cache-control"] = cacheControl;
     }, previewCapture);
 
-    expect(findings).toMatchObject([
-      { severity: "review", check: "cache-control", subject: "/robots.txt" },
-    ]);
+    expect(findings).toMatchObject([{ severity: "review", check: "cache-control", subject }]);
   });
 
   it("passes a matching rollback target and says its noindex proves nothing", () => {
@@ -542,6 +543,43 @@ describe("compareCaptures", () => {
 
     expect(findings).toEqual([]);
     expect(skipped.map(({ check }) => check)).toContain("indexing");
+  });
+
+  it.each<[string, (baseline: Capture) => void, string, string]>([
+    [
+      "a noindex the live site itself declared is gone",
+      (b) => (b.http.responses["/"].headers["x-robots-tag"] = "noindex"),
+      "block",
+      "indexing",
+    ],
+    [
+      "a live page stops revalidating between two live captures",
+      (b) => (b.http.responses["/"].revalidates = true),
+      "review",
+      "revalidation",
+    ],
+    [
+      "the baseline has too few performance runs",
+      (b) => (b.performance.runs = 4),
+      "block",
+      "performance",
+    ],
+  ])("reports when %s", (_name, change, severity, check) => {
+    const baseline = liveCapture();
+    change(baseline);
+
+    expect(compare(liveCapture(), SAME_PIXELS, baseline).findings).toMatchObject([
+      { severity, check },
+    ]);
+  });
+
+  it("asks for review when a page stops revalidating between two pinned deployments", () => {
+    const candidate = rollbackCapture();
+    candidate.http.responses["/"].revalidates = false;
+
+    expect(compare(candidate, SAME_PIXELS, rollbackCapture()).findings).toMatchObject([
+      { severity: "review", check: "revalidation", subject: "/" },
+    ]);
   });
 
   describe("with a baseline recaptured from the pinned deployment", () => {
@@ -566,6 +604,12 @@ describe("compareCaptures", () => {
         "plain HTTP redirects to plain HTTP",
         (c) => (c.http.httpRedirect = { status: 301, location: "http://example.test/" }),
         "http to https redirect",
+      ],
+      [
+        "a page is no longer compressed",
+        (c) => (c.http.responses["/"].compressed = false),
+        "compression",
+        "review",
       ],
       [
         "a file it does not rewrite stops revalidating",
