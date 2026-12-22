@@ -302,8 +302,9 @@ workflow allowance and add the Lighthouse job to the ruleset's required status c
 
 Cloudflare deployment is independent from GitHub Actions CI. The daily and manually dispatchable
 smoke workflow runs `npm run smoke:production` against the deployed site. That command checks the
-homepage identity, security headers, public metadata artifacts, RFC 9116 security.txt, 404 behavior,
-and www-to-apex redirect, with contract-specific diagnostics.
+homepage identity, public metadata artifacts, RFC 9116 security.txt, 404 behavior, and www-to-apex
+redirect, with contract-specific diagnostics. The homepage and the 404 must both carry the full
+security-header contract.
 
 The Content-Security-Policy is compared directive by directive against the policy declared in
 `public/_headers`, which stays the single source of truth: a missing directive, an undeclared one,

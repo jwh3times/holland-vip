@@ -15,6 +15,16 @@ const PRODUCTION_WWW_URL = "https://www.holland.vip/";
  */
 const HEADERS_FILE = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "_headers");
 
+/** The headers other than the CSP that every response carries, and what each must contain. */
+const SECURITY_HEADERS = [
+  ["strict-transport-security", ["max-age=31536000", "includeSubDomains"]],
+  ["x-content-type-options", ["nosniff"]],
+  ["x-frame-options", ["SAMEORIGIN"]],
+  ["x-dns-prefetch-control", ["on"]],
+  ["referrer-policy", ["strict-origin-when-cross-origin"]],
+  ["permissions-policy", ["camera=()", "microphone=()", "geolocation=()"]],
+];
+
 /** Security.txt fields RFC 9116 requires us to keep answerable. */
 const REQUIRED_SECURITY_FIELDS = ["contact", "canonical", "policy", "expires"];
 
@@ -41,12 +51,12 @@ function requireText(text, expected, label) {
   }
 }
 
-function requireHeader(response, name, expectedParts = []) {
+function requireHeader(response, name, expectedParts, label) {
   const value = response.headers.get(name);
-  if (!value) throw new Error(`Homepage is missing security header ${name}`);
+  if (!value) throw new Error(`${label} is missing security header ${name}`);
   for (const expected of expectedParts) {
     if (!value.toLowerCase().includes(expected.toLowerCase())) {
-      throw new Error(`Security header ${name} did not contain ${expected}`);
+      throw new Error(`${label} security header ${name} did not contain ${expected}`);
     }
   }
 }
@@ -119,6 +129,14 @@ function requireCspMatches(response, intended, label) {
     throw new Error(
       `${label} Content-Security-Policy does not match public/_headers: ${problems.join("; ")}`
     );
+  }
+}
+
+/** Fail unless the response carries the intended CSP and every other security header. */
+function requireSecurityHeaders(response, intendedCsp, label) {
+  requireCspMatches(response, intendedCsp, label);
+  for (const [name, expectedParts] of SECURITY_HEADERS) {
+    requireHeader(response, name, expectedParts, label);
   }
 }
 
@@ -206,18 +224,7 @@ export async function runProductionSmoke({
     "Homepage",
     "Jerry Holland"
   );
-  requireCspMatches(homepage, expectedCsp, "Homepage");
-  const expectedHeaders = [
-    ["strict-transport-security", ["max-age=31536000", "includeSubDomains"]],
-    ["x-content-type-options", ["nosniff"]],
-    ["x-frame-options", ["SAMEORIGIN"]],
-    ["x-dns-prefetch-control", ["on"]],
-    ["referrer-policy", ["strict-origin-when-cross-origin"]],
-    ["permissions-policy", ["camera=()", "microphone=()", "geolocation=()"]],
-  ];
-  for (const [name, expectedParts] of expectedHeaders) {
-    requireHeader(homepage, name, expectedParts);
-  }
+  requireSecurityHeaders(homepage, expectedCsp, "Homepage");
   logger("Homepage content, exact CSP match, and security-header contract OK");
 
   const { response: robots } = await requirePage(
@@ -278,7 +285,8 @@ export async function runProductionSmoke({
     redirect: "manual",
   });
   requireStatus(notFound, 404, "Unknown route");
-  logger("404 behavior OK");
+  requireSecurityHeaders(notFound, expectedCsp, "Unknown route");
+  logger("404 behavior, exact CSP match, and security-header contract OK");
 
   const redirect = await request(new URL(wwwUrl).href, { redirect: "manual" });
   if (![301, 302, 307, 308].includes(redirect.status)) {
