@@ -33,7 +33,8 @@ A capture takes about two minutes. Take it on a quiet machine: a game or another
 alongside slows the Lighthouse runs and can time out the browser checks.
 
 A site is a profile in `scripts/parity/sites/`: its routes, variants, files, masks and browser
-checks. Adding one there and to `SITES` covers another site.
+checks, plus any other addresses that must redirect to it. Adding one there and to `SITES` covers
+another site. The two are `caitlyn` and `holland-vip`.
 
 ## What each result means
 
@@ -54,12 +55,38 @@ every candidate asset must load with the baseline's headers, and the font files 
 Assets are found by following references, so a file that nothing references, such as a per-build
 manifest, is not captured.
 
+## GitHub data
+
+`holland.vip` bakes in the Hobby Projects' repository data and the Contribution Activity when it is
+built, so two builds of one commit can differ. The page text and the screenshots mask those parts.
+The capture reads the data itself into `http.githubData`, and `compare` judges it on its own as
+`github data`:
+
+- `BLOCK`: a card without its repository line, an empty calendar or one with a gap, a total that
+  disagrees with the calendar's days, or no source marker.
+- `REVIEW`: data that went backwards. The candidate was built from the committed snapshots, its
+  repositories or calendar are older, or it shows fewer contributions on the days both captures
+  cover. The last one points to a build that used another token or account.
+- Newer data passes: later pushes, more stars, and more contributions.
+
+A baseline must come from live data, so a site serving the snapshots is refused as one. The masks
+also hide how the heatmap is drawn, so browser checks record its colour at each level in both themes.
+
+To see what the site serves while GitHub is down, build with every request to it failing, from a
+checkout with no `.next/cache`, then capture and compare the export. The verdict is `review`, and
+`github data` is the only check that reports anything:
+
+```bash
+NODE_OPTIONS="--import=./scripts/parity/github-outage.mjs" npm run build
+```
+
 ## Checks only the live domain can answer
 
 Cloudflare changes these on the custom domain and on no preview or `pages.dev` host, so another kind
 of target lists them as skipped. They must be checked on the live domain after a switch.
 
-- Plain HTTP redirecting to HTTPS.
+- Plain HTTP redirecting to HTTPS, and `www.holland.vip` redirecting to the same path on
+  `holland.vip`.
 - The four-hour cache lifetime and byte ranges on static files. Elsewhere they must revalidate on
   every request, and any other lifetime is reported.
 - Email obfuscation and the script-detection snippet in the HTML, and the managed crawler rules
@@ -84,8 +111,8 @@ elsewhere, such as in CI, first recapture the baseline there from the pinned Pag
 
 ## Proving the comparison
 
-`scripts/parity/mismatch-fixture.mjs create <export> <new directory>` copies an export and breaks one
-thing per kind of evidence. Capture the copy with `--kind export`, compare it, then run
+`scripts/parity/mismatch-fixture.mjs create <site> <export> <new directory>` copies an export and
+breaks one thing per kind of evidence. Capture the copy with `--kind export`, compare it, then run
 `mismatch-fixture.mjs check <comparison.json>`, which fails unless every fault was reported where it
 was made. The untouched export must pass the same comparison.
 
@@ -93,7 +120,8 @@ was made. The untouched export must pass the same comparison.
 
 Each baseline is a `capture.json` and its screenshots in `docs/baselines/<site>/`. Its
 `comparisons/` folder holds the results that proved it: the intended export and the pinned
-deployment, which pass, and the mismatched copy, which fails. Keep all of it for at least 90 days
+deployment, which pass, and the mismatched copy, which fails. `holland-vip` also has `outage.json`,
+the same commit built with GitHub unreachable, which needs review. Keep all of it for at least 90 days
 after the site's cutover and through any longer rollback window. Replace a baseline only by
 recapturing the live site, never by hand.
 
@@ -101,3 +129,9 @@ recapturing the live site, never by hand.
 1.8 seconds, and this capture holds some of each. The recorded median, 1762 ms, is from the slower
 group. Read an LCP advisory, or its absence, against the `samples` of both captures
 and not the medians alone: a candidate that always takes 1.8 seconds would raise none.
+
+**Holland.VIP, 22 December 2026.** All 55 responses send the policy `public/_headers` declares, so
+no cached file still carried an earlier one. The live LCP falls into the same two groups here: a
+capture seven minutes earlier had a median of 1136 ms with all five runs near 1.1 seconds, and this
+one records 1749 ms with four of five in the slower group. Read it against the `samples` too. The
+pinned deployment measured 1065 ms.

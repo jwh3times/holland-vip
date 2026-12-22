@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readGithubData } from "./github-data.mjs";
 import { readPage } from "./page-content.mjs";
 import { mapLimited } from "./pool.mjs";
 
@@ -91,19 +92,25 @@ function fingerprint(body, contentType) {
   return { sha256: digest(own), edgeManaged: digest(managed) };
 }
 
-async function captureResponse(origin, path) {
+/** Follows redirects by hand, so that every hop is recorded. */
+async function follow(address) {
   const redirects = [];
-  let url = new URL(path, origin);
+  let url = address;
   let response = await request(url);
   while (response.status >= 300 && response.status < 400 && response.headers.has("location")) {
     const location = response.headers.get("location");
     redirects.push({ status: response.status, location: localLocation(location, url) });
     if (redirects.length > MAX_REDIRECTS)
-      throw new Error(`${path} redirects more than ${MAX_REDIRECTS} times`);
+      throw new Error(`${address.href} redirects more than ${MAX_REDIRECTS} times`);
     await response.body?.cancel();
     url = new URL(location, url);
     response = await request(url);
   }
+  return { url, response, redirects };
+}
+
+async function captureResponse(origin, path) {
+  const { url, response, redirects } = await follow(new URL(path, origin));
   const body = Buffer.from(await response.arrayBuffer());
   const headers = {};
   for (const [name, value] of response.headers) {
@@ -150,7 +157,9 @@ function referencedAssets(text, path) {
  * @returns {Promise<{
  *   responses: Record<string, ResponseRecord>,
  *   pages: Record<string, ReturnType<typeof readPage>>,
- * }>} `pages` holds the content of every HTML answer, error pages included
+ *   githubData?: import("./github-data.mjs").GithubData,
+ * }>} `pages` holds the content of every HTML answer, error pages included; `githubData` what the
+ *   home page was built from, for a site whose profile says it bakes in GitHub data
  */
 export async function captureHttp({ url, profile }) {
   const bodies = new Map();
@@ -190,7 +199,30 @@ export async function captureHttp({ url, profile }) {
   const responses = Object.fromEntries(
     [...records].sort(([left], [right]) => (left < right ? -1 : 1))
   );
-  return { responses, pages };
+  return {
+    responses,
+    pages,
+    ...(profile.githubData && { githubData: readGithubData(bodies.get("/") ?? "") }),
+  };
+}
+
+/**
+ * Where the site's other addresses, such as its `www` host, lead a visitor.
+ *
+ * @returns {Promise<Record<string, {
+ *   status: number,
+ *   redirects: Array<{ status: number, location: string }>,
+ *   destination: string,
+ * }>>} `destination` is a path when it is on the captured origin, and a full URL anywhere else
+ */
+export async function captureAliases(url, aliases) {
+  const records = await mapLimited(aliases, CONCURRENCY, async (alias) => {
+    const { url: end, response, redirects } = await follow(new URL(alias));
+    await response.body?.cancel();
+    const destination = localLocation(end, url);
+    return [alias, { status: response.status, redirects, destination }];
+  });
+  return Object.fromEntries(records);
 }
 
 /** Where the plain-HTTP origin sends a visitor, or null when it answers over HTTP. */

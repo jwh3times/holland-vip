@@ -79,7 +79,8 @@ function liveCapture() {
           metadata: { lang: "en", title: "Not found", canonical: null, meta: {} },
           links: ["/"],
           text: "Page Not Found",
-          edge: { analyticsBeacons: 1, emailObfuscation: false, scriptDetection: true },
+          // Cloudflare adds no beacon to an error page.
+          edge: { analyticsBeacons: 0, emailObfuscation: false, scriptDetection: true },
         },
       } as Record<string, Page>,
       httpRedirect: { status: 301, location: "https://example.test/" } as {
@@ -136,7 +137,7 @@ function previewCapture() {
 function rollbackCapture() {
   const capture = previewCapture();
   capture.kind = "rollback";
-  for (const page of Object.values(capture.http.pages)) page.edge.analyticsBeacons = 1;
+  capture.http.pages["/"].edge.analyticsBeacons = 1;
   return capture;
 }
 
@@ -649,7 +650,231 @@ describe("compareCaptures", () => {
   });
 });
 
+/** What a page was built from: three days of history, a third of them quiet. */
+const githubData = () => ({
+  source: "live" as string | null,
+  repositories: {
+    Press: { stars: 2, pushed: "2026-12-20" },
+    causet: { stars: 0, pushed: "2026-12-19" },
+  } as Record<string, { stars: number; pushed: string } | null>,
+  contributions: {
+    shown: {
+      "12-month stat": 15,
+      "30-day stat": 15,
+      "heatmap total": 15,
+      "heatmap summary": 15,
+    } as Record<string, number | null>,
+    days: { "2026-12-20": 12, "2026-12-21": 0, "2026-12-22": 3 } as Record<string, number>,
+  },
+});
+type GithubData = ReturnType<typeof githubData>;
+
+describe("compareCaptures on a site built from GitHub data", () => {
+  const withData = (change: (data: GithubData) => void = () => {}) => {
+    const capture = liveCapture();
+    const data = githubData();
+    change(data);
+    return { ...capture, http: { ...capture.http, githubData: data } };
+  };
+  const against = (change: (data: GithubData) => void) =>
+    compare(withData(change), SAME_PIXELS, withData());
+
+  it("passes a later build of the same commit, with newer data", () => {
+    const { verdict, findings } = against((data) => {
+      data.repositories.Press = { stars: 5, pushed: "2026-12-29" };
+      // A year on GitHub drops its oldest days, and merged work can still add to recent ones.
+      data.contributions.days = { "2026-12-21": 1, "2026-12-22": 14, "2026-12-23": 5 };
+      for (const place of Object.keys(data.contributions.shown)) {
+        data.contributions.shown[place] = 20;
+      }
+    });
+
+    expect(findings).toEqual([]);
+    expect(verdict).toBe("pass");
+  });
+
+  it.each<[string, (data: GithubData) => void, string]>([
+    [
+      "a card without its repository line",
+      (data) => (data.repositories.Press = null),
+      "Press shows no repository data",
+    ],
+    ["a card that is gone", (data) => delete data.repositories.causet, "causet"],
+    ["an empty calendar", (data) => (data.contributions.days = {}), "no contribution calendar"],
+    [
+      "a hero stat from other data than the heatmap",
+      (data) => (data.contributions.shown["12-month stat"] = 99),
+      "12-month stat",
+    ],
+    [
+      "a 30-day stat that is not the last 30 days",
+      (data) => (data.contributions.shown["30-day stat"] = null),
+      "30-day stat",
+    ],
+    [
+      "a day missing from the calendar",
+      (data) => {
+        delete data.contributions.days["2026-12-21"];
+      },
+      "2026-12-21",
+    ],
+    ["no source marker", (data) => (data.source = null), "source"],
+  ])("fails on %s", (_name, change, message) => {
+    const { verdict, findings } = against(change);
+
+    expect(verdict).toBe("fail");
+    expect(findings).toMatchObject([{ severity: "block", check: "github data", subject: "/" }]);
+    expect(findings[0].message).toContain(message);
+  });
+
+  it("counts the 30-day stat over the calendar's last 30 days only", () => {
+    const days = Object.fromEntries(
+      Array.from({ length: 31 }, (_, day) => [`2026-10-${String(day + 1).padStart(2, "0")}`, 1])
+    );
+    const month = (shown: number) => (data: GithubData) => {
+      data.contributions.days = days;
+      for (const place of Object.keys(data.contributions.shown)) {
+        data.contributions.shown[place] = 31;
+      }
+      data.contributions.shown["30-day stat"] = shown;
+    };
+    const verdict = (shown: number) =>
+      compare(withData(month(shown)), SAME_PIXELS, withData(month(30))).verdict;
+
+    expect(verdict(30)).toBe("pass");
+    expect(verdict(31)).toBe("fail");
+  });
+
+  it.each<[string, (data: GithubData) => void, string]>([
+    ["the reviewed fallback data", (data) => (data.source = "fallback"), "fallback"],
+    [
+      "an older repository push",
+      (data) => (data.repositories.Press = { stars: 2, pushed: "2026-12-01" }),
+      "2026-12-01",
+    ],
+    [
+      "a calendar that ends earlier",
+      (data) => {
+        data.contributions.days = { "2026-12-19": 0, "2026-12-20": 15, "2026-12-21": 0 };
+      },
+      "2026-12-21",
+    ],
+    [
+      "less history on the days both cover, as a token that sees less would give",
+      (data) => {
+        data.contributions.days = { "2026-12-21": 0, "2026-12-22": 2, "2026-12-23": 13 };
+      },
+      "2 contributions",
+    ],
+  ])("asks for review on %s", (_name, change, message) => {
+    const { verdict, findings } = against(change);
+
+    expect(verdict).toBe("review");
+    expect(findings).toMatchObject([{ severity: "review", check: "github data", subject: "/" }]);
+    expect(findings[0].message).toContain(message);
+  });
+
+  it("fails when the candidate's data was not captured", () => {
+    const { verdict, findings } = compare(liveCapture(), SAME_PIXELS, withData());
+
+    expect(verdict).toBe("fail");
+    expect(findings).toMatchObject([{ severity: "block", check: "github data" }]);
+  });
+
+  it("refuses a baseline built from fallback data, but not a fallback export of its own", () => {
+    const fallback = withData((data) => (data.source = "fallback"));
+
+    expect(findInconsistencies(fallback)).toEqual([expect.stringContaining("fallback")]);
+    expect(findInconsistencies({ ...fallback, kind: "rollback" })).toHaveLength(1);
+    const { githubData: data } = fallback.http;
+    const exported = exportCapture();
+    expect(
+      findInconsistencies({ ...exported, http: { ...exported.http, githubData: data } })
+    ).toEqual([]);
+  });
+
+  it("refuses a baseline that shows no repositories", () => {
+    const capture = withData((data) => (data.repositories = {}));
+
+    expect(findInconsistencies(capture)).toEqual(["no repository data"]);
+  });
+
+  it("refuses a baseline whose totals disagree", () => {
+    const capture = withData((data) => (data.contributions.shown["heatmap total"] = 1));
+
+    expect(findInconsistencies(capture)).toEqual([expect.stringContaining("heatmap total")]);
+  });
+});
+
+describe("compareCaptures on a site with other addresses", () => {
+  const WWW = "https://www.example.test/about?from=www";
+  const redirected = () => ({
+    status: 200,
+    redirects: [{ status: 301, location: "https://example.test/about?from=www" }],
+    destination: "/about?from=www",
+  });
+  const withAlias = (alias: object = redirected(), make = liveCapture) => {
+    const capture = make();
+    return { ...capture, http: { ...capture.http, aliases: { [WWW]: alias } } };
+  };
+
+  it("passes a live site whose alias still leads to the same page", () => {
+    expect(compare(withAlias(), SAME_PIXELS, withAlias()).findings).toEqual([]);
+  });
+
+  it.each([
+    ["leads to the home page instead", { ...redirected(), destination: "/" }],
+    ["serves a second copy of the site", { ...redirected(), redirects: [], destination: WWW }],
+    ["answers with an error", { ...redirected(), status: 522 }],
+  ])("fails when an alias %s", (_name, alias) => {
+    const { findings } = compare(withAlias(alias), SAME_PIXELS, withAlias());
+
+    expect(findings).toMatchObject([{ severity: "block", check: "alias", subject: WWW }]);
+    expect(findInconsistencies(withAlias(alias))).toEqual([expect.stringContaining(WWW)]);
+  });
+
+  it("fails when a live candidate's alias was not captured or takes another route", () => {
+    const temporary = redirected();
+    temporary.redirects[0].status = 302;
+
+    for (const candidate of [liveCapture(), withAlias(temporary)]) {
+      expect(compare(candidate, SAME_PIXELS, withAlias()).findings).toMatchObject([
+        { severity: "block", check: "alias", subject: WWW },
+      ]);
+    }
+  });
+
+  it("leaves aliases to the live domain", () => {
+    const { findings, skipped } = compare(previewCapture(), SAME_PIXELS, withAlias());
+
+    expect(findings).toEqual([]);
+    expect(skipped.map(({ check }) => check)).toContain("alias");
+  });
+
+  it("still checks a live site's aliases against a baseline from its pinned deployment", () => {
+    const lost = withAlias({ ...redirected(), destination: "/" });
+
+    expect(compare(withAlias(), SAME_PIXELS, rollbackCapture()).findings).toEqual([]);
+    expect(compare(lost, SAME_PIXELS, rollbackCapture()).findings).toMatchObject([
+      { severity: "block", check: "alias", subject: WWW },
+    ]);
+  });
+});
+
 describe("findInconsistencies", () => {
+  it.each([0, 2])("names a live page that loads %i analytics beacons", (count) => {
+    const capture = liveCapture();
+    capture.http.pages["/"].edge.analyticsBeacons = count;
+
+    expect(findInconsistencies(capture)).toEqual([
+      `/ loads ${count} analytics beacons, not exactly 1`,
+    ]);
+  });
+
+  it("expects no beacon where Cloudflare adds none", () => {
+    expect(findInconsistencies(previewCapture())).toEqual([]);
+  });
+
   it("accepts a deployment that answers with one policy and one build", () => {
     expect(findInconsistencies(liveCapture())).toEqual([]);
   });
@@ -678,6 +903,7 @@ describe("findInconsistencies", () => {
     const capture = liveCapture();
     capture.http.responses["/"].status = 500;
     capture.http.responses["/nope"].status = 200;
+    capture.http.pages["/nope"].edge.analyticsBeacons = 1;
     capture.browser.checks["content security policy is enforced"].ok = false;
 
     expect(findInconsistencies(capture)).toEqual([

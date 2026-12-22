@@ -6,14 +6,15 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { captureBrowser } from "./parity/browser-capture.mjs";
 import { compareCaptures, findInconsistencies } from "./parity/compare.mjs";
-import { captureHttp, captureHttpRedirect } from "./parity/http-capture.mjs";
+import { captureAliases, captureHttp, captureHttpRedirect } from "./parity/http-capture.mjs";
 import { identifyDeployment } from "./parity/identify.mjs";
 import { capturePerformance } from "./parity/performance-capture.mjs";
 import { compareScreenshotFiles } from "./parity/pixels.mjs";
 import { serveExport } from "./parity/serve-export.mjs";
 import { caitlyn } from "./parity/sites/caitlyn.mjs";
+import { hollandVip } from "./parity/sites/holland-vip.mjs";
 
-const SITES = { caitlyn };
+const SITES = { caitlyn, "holland-vip": hollandVip };
 const KINDS = ["live", "preview", "rollback", "export"];
 const EXIT_CODES = { pass: 0, fail: 1, review: 2 };
 const USAGE = `Usage:
@@ -84,7 +85,12 @@ async function capture({ site, kind, url, export: exportRoot, out }) {
         chromium: browser.version(),
       },
       masks: { screenshots: profile.masks, text: profile.dynamicText },
-      http: { ...http, httpRedirect: kind === "live" ? await captureHttpRedirect(target) : null },
+      http: {
+        ...http,
+        httpRedirect: kind === "live" ? await captureHttpRedirect(target) : null,
+        ...(kind === "live" &&
+          profile.aliases && { aliases: await captureAliases(target, profile.aliases) }),
+      },
       browser: { checks },
       performance,
       screenshots,

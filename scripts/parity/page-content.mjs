@@ -8,23 +8,29 @@ function decodeEmail(hex) {
   return Buffer.from(bytes.map((byte) => byte ^ key)).toString("utf8");
 }
 
-function visibleText(document, dynamicText) {
+/** Replaces what follows the build rather than the content, so two builds read the same. */
+function maskDynamic(text, dynamicText) {
+  let masked = text;
+  for (const { name, pattern } of dynamicText) {
+    masked = masked.replace(new RegExp(pattern, "g"), `[${name}]`);
+  }
+  return masked;
+}
+
+function visibleText(document) {
   const parts = [];
   const walker = document.createTreeWalker(document.body, 4 /* NodeFilter.SHOW_TEXT */);
   while (walker.nextNode()) parts.push(walker.currentNode.nodeValue);
-  let text = parts.join(" ").replace(/\s+/g, " ").trim();
-  for (const { name, pattern } of dynamicText) {
-    text = text.replace(new RegExp(pattern, "g"), `[${name}]`);
-  }
-  return text;
+  return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
-function readMetadata(document) {
+function readMetadata(document, dynamicText) {
   const meta = {};
   for (const element of document.querySelectorAll("meta[name], meta[property]")) {
     const name = element.getAttribute("name") ?? element.getAttribute("property");
     const media = element.getAttribute("media");
-    meta[media ? `${name} ${media}` : name] = element.getAttribute("content");
+    const content = element.getAttribute("content");
+    meta[media ? `${name} ${media}` : name] = content && maskDynamic(content, dynamicText);
   }
   return {
     lang: document.documentElement.getAttribute("lang"),
@@ -69,14 +75,15 @@ export function readPage(html, { dynamicText = [] } = {}) {
       const encoded = element.getAttribute("data-cfemail");
       if (encoded) element.textContent = decodeEmail(encoded);
     }
-    const metadata = readMetadata(document);
+    const metadata = readMetadata(document, dynamicText);
     // Next.js puts its per-build ID in the inline flight payload, where its quotes are escaped.
     const buildId = /\\?"b\\?":\\?"([\w-]+)\\?"/.exec(html)?.[1] ?? null;
     const links = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
     for (const element of document.querySelectorAll("script, style, noscript, template")) {
       element.remove();
     }
-    return { buildId, metadata, links, text: visibleText(document, dynamicText), edge };
+    const text = maskDynamic(visibleText(document), dynamicText);
+    return { buildId, metadata, links, text, edge };
   } finally {
     dom.window.close();
   }

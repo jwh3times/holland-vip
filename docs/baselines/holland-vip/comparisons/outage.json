@@ -1,0 +1,152 @@
+{
+  "comparedAt": "2026-12-22T20:50:08.256Z",
+  "baseline": {
+    "site": "holland-vip",
+    "kind": "live",
+    "capturedAt": "2026-12-22T20:48:27.370Z",
+    "source": {
+      "repository": "jwh3times/holland-vip",
+      "commit": "c5c02b94f76f22e24cda3b4b0821846f6626d432",
+      "deployedAt": "2026-12-22T19:59:18Z",
+      "buildId": "WK4VhewVpqLZfh7vH9Pq5"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    }
+  },
+  "candidate": {
+    "site": "holland-vip",
+    "kind": "export",
+    "capturedAt": "2026-12-22T20:45:40.752Z",
+    "source": {
+      "repository": "jwh3times/holland-vip",
+      "commit": null,
+      "deployedAt": null,
+      "buildId": "8uQEZx9zzinO2gsdRvt0a"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    }
+  },
+  "verdict": "review",
+  "findings": [
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "built from fallback data, the baseline from live"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "Nearcited was pushed 2026-11-16, in the baseline 2026-12-22"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "causet was pushed 2026-11-16, in the baseline 2026-12-22"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "Magic Agenda was pushed 2026-11-16, in the baseline 2026-12-22"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "Press was pushed 2026-11-16, in the baseline 2026-12-22"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "the calendar ends on 2026-09-02, in the baseline on 2026-12-22"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "4665 contributions on the 256 days both cover, in the baseline 5675"
+    }
+  ],
+  "skipped": [
+    {
+      "check": "hosting behaviour",
+      "reason": "a locally served export has no host cache, compression or added headers"
+    },
+    {
+      "check": "edge cache",
+      "reason": "the zone caches static files on the live domain only"
+    },
+    {
+      "check": "edge page edits",
+      "reason": "Cloudflare edits these responses on the live domain only"
+    },
+    {
+      "check": "http to https redirect",
+      "reason": "the zone redirects on the live domain only"
+    },
+    {
+      "check": "alias",
+      "reason": "the zone redirects other host names to the live domain only"
+    },
+    {
+      "check": "analytics delivery",
+      "reason": "it depends on the live domain"
+    },
+    {
+      "check": "performance",
+      "reason": "a loopback server says nothing about hosted timings"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "home-desktop-light",
+      "ratio": 0.0002733233554272682,
+      "sameSize": true
+    },
+    {
+      "name": "missing-desktop-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-desktop-dark",
+      "ratio": 0.0002733233554272682,
+      "sameSize": true
+    },
+    {
+      "name": "missing-desktop-dark",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-light",
+      "ratio": 0.0005241100904876756,
+      "sameSize": true
+    },
+    {
+      "name": "missing-mobile-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-dark",
+      "ratio": 0.0005241100904876756,
+      "sameSize": true
+    },
+    {
+      "name": "missing-mobile-dark",
+      "ratio": 0,
+      "sameSize": true
+    }
+  ]
+}

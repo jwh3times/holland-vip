@@ -4,7 +4,11 @@ import { createServer, type RequestListener } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { captureHttp, captureHttpRedirect } from "@/scripts/parity/http-capture.mjs";
+import {
+  captureAliases,
+  captureHttp,
+  captureHttpRedirect,
+} from "@/scripts/parity/http-capture.mjs";
 import { serveExport } from "@/scripts/parity/serve-export.mjs";
 
 const cleanups: Array<() => Promise<void>> = [];
@@ -113,6 +117,37 @@ describe("captureHttpRedirect", () => {
 
   it("records that plain HTTP is served rather than redirected", async () => {
     expect(await captureHttpRedirect(await plainServer(200, {}))).toBeNull();
+  });
+});
+
+describe("captureAliases", () => {
+  it("records every hop from another address of the site, and where a visitor ends up", async () => {
+    const apex = await site();
+    const secure = await host((request, response) =>
+      response.writeHead(301, { location: `${apex}${request.url}` }).end()
+    );
+    const plain = await host((request, response) =>
+      response.writeHead(302, { location: `${secure}${request.url}` }).end()
+    );
+
+    expect(await captureAliases(apex, [`${plain}/robots.txt?from=www`])).toEqual({
+      [`${plain}/robots.txt?from=www`]: {
+        status: 200,
+        redirects: [
+          { status: 302, location: `${secure}/robots.txt?from=www` },
+          { status: 301, location: `${apex}/robots.txt?from=www` },
+        ],
+        destination: "/robots.txt?from=www",
+      },
+    });
+  });
+
+  it("names the whole address when an alias serves the site itself instead of redirecting", async () => {
+    const [apex, alias] = [await site(), await site()];
+
+    expect(await captureAliases(apex, [`${alias}/`])).toEqual({
+      [`${alias}/`]: { status: 200, redirects: [], destination: `${alias}/` },
+    });
   });
 });
 
@@ -327,5 +362,65 @@ describe("captureHttp", () => {
     });
     expect(live.pages["/"].links).toEqual(plain.pages["/"].links);
     expect(live.pages["/"].text).toBe(plain.pages["/"].text);
+  });
+});
+
+/** A page that bakes in GitHub data, as the Portfolio does: two cards, one without its line. */
+const PORTFOLIO = `<!doctype html><html lang="en"><head><title>Example</title>
+<meta name="description" content="An engineer with 13 years of experience"><meta name="bare"></head><body>
+<main data-github-data-source="live"><section id="top">
+<div><div>13<span>y</span></div><div>in production</div></div>
+<div><div>1,203</div><div>contributions / 12mo</div></div>
+<div><div>3</div><div>contributions / 30d</div></div></section>
+<section id="projects">
+<article><h3>Press</h3><p>pushed further</p><span>★ 1,002 · pushed 2026-12-20</span></article>
+<article><h3>causet</h3><span>pushed 2026-12-19</span></article>
+<article><h3>Quiet</h3></article></section>
+<section id="career"><span>1,203 contributions</span>
+<div role="img" aria-label="1,203 contributions in the last 12 months on GitHub">
+<div data-level="4" title="1,200 on 2026-12-20"></div><div data-level="0" title="0 on 2026-12-21"></div>
+<div data-level="1" title="3 on 2026-12-22"></div></div></section></main></body></html>`;
+
+describe("captureHttp on a page built from GitHub data", () => {
+  it("masks what follows the build date in the metadata as well as in the text", async () => {
+    const url = await site({ ...EXPORT, "index.html": PORTFOLIO });
+    const dynamicText = [{ name: "years of experience", pattern: "\\d+ years" }];
+    const { pages } = await captureHttp({ url, profile: { ...ONLY_HOME, dynamicText } });
+
+    expect(pages["/"].metadata.meta).toEqual({
+      description: "An engineer with [years of experience] of experience",
+      bare: null,
+    });
+  });
+
+  it("records no GitHub data for a site that has none", async () => {
+    const capture = await captureHttp({ url: await site(), profile: ONLY_HOME });
+
+    expect(capture).not.toHaveProperty("githubData");
+  });
+
+  const profile = { ...ONLY_HOME, githubData: true };
+
+  it("records the repositories, the contribution calendar and the source behind them", async () => {
+    const url = await site({ ...EXPORT, "index.html": PORTFOLIO });
+    const { githubData } = await captureHttp({ url, profile });
+
+    expect(githubData).toEqual({
+      source: "live",
+      repositories: {
+        Press: { stars: 1002, pushed: "2026-12-20" },
+        causet: { stars: 0, pushed: "2026-12-19" },
+        Quiet: null,
+      },
+      contributions: {
+        shown: {
+          "12-month stat": 1203,
+          "30-day stat": 3,
+          "heatmap total": 1203,
+          "heatmap summary": 1203,
+        },
+        days: { "2026-12-20": 1200, "2026-12-21": 0, "2026-12-22": 3 },
+      },
+    });
   });
 });

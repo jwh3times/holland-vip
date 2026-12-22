@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { parseCsp, SECURITY_HEADERS } from "../check-production-smoke.mjs";
+import { findDataProblems, findOlderData } from "./github-data.mjs";
 
 /** The review thresholds agreed in #349 and restated in #363. */
 const THRESHOLDS = {
@@ -181,6 +182,50 @@ function compareHttpRedirect(report, baseline, candidate) {
   }
 }
 
+/** Why another address of the site does not lead to the same path on it, or undefined. */
+function aliasProblem(alias, record) {
+  if (!record) return "not captured";
+  const { pathname, search } = new URL(alias);
+  const { status, destination } = record;
+  return status === 200 && destination === `${pathname}${search}`
+    ? undefined
+    : `leads to ${destination} with ${status}, not to ${pathname}${search} with 200`;
+}
+
+/** The zone also redirects the site's other host names, such as `www`. */
+function compareAliases(report, baseline, candidate) {
+  const check = "alias";
+  const [before, after] = [baseline.http.aliases ?? {}, candidate.http.aliases ?? {}];
+  const aliases = new Set([...Object.keys(before), ...Object.keys(after)]);
+  if (aliases.size > 0 && !TRAITS[candidate.kind].liveDomain) {
+    report.skip({ check, reason: "the zone redirects other host names to the live domain only" });
+    return;
+  }
+  for (const alias of aliases) {
+    const problem = aliasProblem(alias, after[alias]);
+    if (problem) {
+      report.add("block", check, alias, problem);
+    } else if (before[alias] && !isDeepStrictEqual(before[alias], after[alias])) {
+      report.differ("block", check, alias, before[alias], after[alias]);
+    }
+  }
+}
+
+/** GitHub data changes with every build, so its text is masked and it is judged on its own. */
+function compareGithubData(report, { githubData: before }, { githubData: after }) {
+  if (!before) return;
+  const [check, subject] = ["github data", "/"];
+  if (!after) {
+    report.add("block", check, subject, "no GitHub data was captured");
+    return;
+  }
+  const gone = Object.keys(before.repositories).filter((name) => !(name in after.repositories));
+  const problems = [...findDataProblems(after), ...gone.map((name) => `${name} is not shown`)];
+  for (const problem of problems) report.add("block", check, subject, problem);
+  if (problems.length > 0) return;
+  for (const change of findOlderData(before, after)) report.add("review", check, subject, change);
+}
+
 /** Build output is renamed whenever its bytes change, so it is compared by type, not by path. */
 function compareAssets(report, before, after, captures) {
   const types = new Set(Object.keys(before).map(extension));
@@ -283,6 +328,8 @@ function compareHttp(report, captures) {
   compareAssets(report, before.assets, after.assets, captures);
   comparePages(report, baseline.http.pages, candidate.http.pages, captures);
   compareHttpRedirect(report, baseline, candidate);
+  compareAliases(report, baseline, candidate);
+  compareGithubData(report, baseline.http, candidate.http);
 }
 
 function compareBrowser(report, baseline, candidate) {
@@ -411,7 +458,7 @@ export function compareCaptures(baseline, candidate, { visual = [] } = {}) {
  * Why one capture cannot serve as a baseline: a deployment that disagrees with itself, such as an
  * edge cache still holding an earlier policy, or one that is broken outright.
  */
-export function findInconsistencies({ http, browser }) {
+export function findInconsistencies({ kind, http, browser }) {
   const problems = [];
   const entries = Object.entries(http.responses);
 
@@ -431,6 +478,25 @@ export function findInconsistencies({ http, browser }) {
   for (const [path, { role, status }] of entries) {
     const expected = role === "missing" ? 404 : 200;
     if (status !== expected) problems.push(`${path} answered ${status}, not ${expected}`);
+  }
+
+  if (TRAITS[kind].beacon) {
+    for (const [path, { edge }] of Object.entries(http.pages)) {
+      if (http.responses[path]?.status !== 200 || edge.analyticsBeacons === 1) continue;
+      problems.push(`${path} loads ${edge.analyticsBeacons} analytics beacons, not exactly 1`);
+    }
+  }
+
+  for (const [alias, record] of Object.entries(http.aliases ?? {})) {
+    const problem = aliasProblem(alias, record);
+    if (problem) problems.push(`${alias} ${problem}`);
+  }
+
+  if (http.githubData) {
+    problems.push(...findDataProblems(http.githubData));
+    if (TRAITS[kind].baseline && http.githubData.source === "fallback") {
+      problems.push("the page was built from fallback GitHub data");
+    }
   }
 
   const builds = new Set(Object.values(http.pages).map(({ buildId }) => buildId));
