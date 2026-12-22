@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.77] - 2026-12-22
+
+### Changed
+
+- chore: bump `actions/create-github-app-token` from `3.4.0` to `3.5.0` in the actions-minor-and-patch group (#362)
+
 ## [1.6.76] - 2026-12-21
 
 ### Changed
