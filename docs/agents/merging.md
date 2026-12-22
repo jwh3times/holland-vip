@@ -52,8 +52,10 @@ gone wrong.
   one batch on a laptop is too noisy. CI's `lighthouse-report` artifact has each run's long tasks.
   An issue's acceptance criteria require fixing a miss, not waiving it as advisory.
 - **A green agent-sync job may have tested nothing.** `sync-agents.yml` pushes only when the mirror
-  has drift, so on an in-sync PR it passes without exercising its push path; that hid a push that had
-  never worked. To verify the workflow, open a PR that deliberately leaves drift.
+  has drift, so on an in-sync PR it passes without exercising its push path.
+  `tests/unit/sync-agents-workflow.test.ts` runs that step's script against a local bare `origin`, so
+  it covers what the step stages, commits and pushes, but not `SYNC_PAT`, GitHub accepting the push,
+  or the checks the push should start. To verify those, open a PR that deliberately leaves drift.
 
 ## Reviewing a dependency change
 
