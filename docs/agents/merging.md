@@ -73,6 +73,13 @@ targeted bump should touch only its package's version, `resolved` and `integrity
 - **A live check can read the previous deployment** just after the `Cloudflare Pages` check succeeds,
   because the edge may still serve it (seen on another site with the same hosting). When a failure
   shows the old value, run the check again a little later before treating it as real.
+- **Cached static files keep their old headers after a `public/_headers` change deploys.** Pages send
+  the new ones, but Cloudflare's zone cache can revalidate an unchanged file and still serve the
+  headers stored with it, so don't count on waiting. The smoke check misses this: it reads the
+  security headers only on the homepage and the 404. Only the owner can clear it, in the Cloudflare
+  dashboard: zone `holland.vip`, **Caching > Configuration > Purge Everything**, which covers
+  Caitlyn's site too and redeploys nothing. Then check a static file's headers, such as
+  `/robots.txt`, on each site whose headers changed.
 - **Closing an issue doesn't always move its board `Status` to Done.** Re-query the board and set it
   with the mutation ([issue tracker](issue-tracker.md#project-board)) if it is still stale.
 - **A published security advisory keeps `closed_at: null` forever**, and that is correct: `closed` is
