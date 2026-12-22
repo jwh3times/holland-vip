@@ -1,0 +1,730 @@
+{
+  "comparedAt": "2026-12-22T18:55:16.349Z",
+  "baseline": {
+    "site": "caitlyn",
+    "kind": "live",
+    "capturedAt": "2026-12-22T18:53:08.968Z",
+    "source": {
+      "repository": "jwh3times/caitlyn-holland-vip",
+      "commit": "30e83bdd2f7519224ac88a492e27754c5adfda65",
+      "deployedAt": "2026-12-22T17:07:34Z",
+      "buildId": "6mhdh4et2G5bKV-OUVb_0"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    }
+  },
+  "candidate": {
+    "site": "caitlyn",
+    "kind": "export",
+    "capturedAt": "2026-12-22T18:55:01.187Z",
+    "source": {
+      "repository": "jwh3times/caitlyn-holland-vip",
+      "commit": null,
+      "deployedAt": null,
+      "buildId": "b4f22menoCknbIHL0gY-J"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    }
+  },
+  "verdict": "fail",
+  "findings": [
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/404",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/404.html",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/404/",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/?utm_source=parity",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/__next.__PAGE__.txt",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/__next._tree.txt",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/__parity-missing__",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/__parity-missing__.html",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/__parity-missing__.png",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/__parity-missing__/",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_headers",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/__parity-missing__.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_not-found",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_not-found.html",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_not-found.txt",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_not-found/",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_not-found/__next._not-found.__PAGE__.txt",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_not-found/__next._tree.txt",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/apple-touch-icon.png",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/favicon.ico",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/icon-192.png",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/icon-512.png",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/icon-maskable-512.png",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "status",
+      "subject": "/icon.svg",
+      "message": "expected 200, found 404"
+    },
+    {
+      "severity": "block",
+      "check": "content",
+      "subject": "/icon.svg",
+      "message": "the file's bytes changed"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/index",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/index.html",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/index.txt",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/index/",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/manifest.json",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/nested/__parity-missing__",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/og-image.png",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/robots.txt",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content",
+      "subject": "/robots.txt",
+      "message": "the file's bytes changed"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/sitemap.xml",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/1w998bag4a2ul.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/2-ue40fbvxqhl.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/29kciqofl-83-.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/2mq-pu4_mzyzw.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/2pi3war9dm_0a.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/2rtu9hr-o_zq9.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "status",
+      "subject": "/_next/static/chunks/3b2e2hlmp0878.js",
+      "message": "expected 200, found 404"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/3k3pb09jgqhm_.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/3nnrt5yd5iqw7.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/3socswk8ncek3.css",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/1b6340a83cf1ecee-s.3ji57o093q1kd.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/22a701959b157a82-s.p.2o7m9ogm38dql.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/599675dea67dcb8d-s.0ynx40_3oa9rk.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/6b03eec1455ee465-s.2pmchuqrur59h.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/6bafae418e8a1b08-s.p.3o_v2fun1jzxk.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/78eb2d37ccba2007-s.p.2csanl8cs02r-.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/b3db9f750640a943-s.0dguglgc-iz4q.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/caca667fe0173549-s.p.3j1d02j7z3ha3.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/cdf6f527ee34c972-s.1975l3y3401x_.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/d89abe7e263475e6-s.19xuq3td7fwu_.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/ec6f25a9e2f4d4fd-s.1669nxjwa2fmv.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "content-security-policy",
+      "subject": "/_next/static/media/f481973ac44530ba-s.02c_tpiirca6-.woff2",
+      "message": "expected default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none', found default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    },
+    {
+      "severity": "block",
+      "check": "metadata: title",
+      "subject": "/",
+      "message": "expected Caitlyn Holland, found Mismatched Caitlyn Holland"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/404",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/404.html",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/404/",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "metadata: title",
+      "subject": "/?utm_source=parity",
+      "message": "expected Caitlyn Holland, found Mismatched Caitlyn Holland"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/__parity-missing__",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/__parity-missing__.html",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/__parity-missing__.png",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/__parity-missing__/",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/_headers",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/_next/static/chunks/__parity-missing__.js",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "metadata: title",
+      "subject": "/index",
+      "message": "expected Caitlyn Holland, found Mismatched Caitlyn Holland"
+    },
+    {
+      "severity": "block",
+      "check": "metadata: title",
+      "subject": "/index.html",
+      "message": "expected Caitlyn Holland, found Mismatched Caitlyn Holland"
+    },
+    {
+      "severity": "block",
+      "check": "metadata: title",
+      "subject": "/index/",
+      "message": "expected Caitlyn Holland, found Mismatched Caitlyn Holland"
+    },
+    {
+      "severity": "block",
+      "check": "text",
+      "subject": "/nested/__parity-missing__",
+      "message": "expected to main content 404 Page Not Found Sorry, the page you're looking for doesn't ex, found to main content 404 mismatched Page Not Found Sorry, the page you're looking for"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "home-desktop-light renders cleanly",
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js); console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') i"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "missing-desktop-light renders cleanly",
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:59702/__parity-missing__)"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "home-desktop-dark renders cleanly",
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js); console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') i"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "missing-desktop-dark renders cleanly",
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:59702/__parity-missing__)"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "home-mobile-light renders cleanly",
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js); console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') i"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "missing-mobile-light renders cleanly",
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:59702/__parity-missing__)"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "home-mobile-dark renders cleanly",
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js); console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') i"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "missing-mobile-dark renders cleanly",
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:59702/__parity-missing__)"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "content security policy is enforced",
+      "message": "failed: page.waitForFunction: Timeout 5000ms exceeded."
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "navigation reaches every section on desktop",
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js); console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') i"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "navigation reaches every section on mobile",
+      "message": "failed: locator.click: Timeout 10000ms exceeded. Call log: - waiting for getByRole('navigation').getByRole('link', { name: 'About', exact: true }) "
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "a light visitor's dark choice survives a reload",
+      "message": "failed: locator.click: Timeout 10000ms exceeded. Call log: - waiting for getByRole('button', { name: 'Activate dark mode' }) "
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "a dark visitor's light choice survives a reload",
+      "message": "failed: locator.click: Timeout 10000ms exceeded. Call log: - waiting for getByRole('button', { name: 'Activate light mode' }) "
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "contact topics address the email",
+      "message": "failed: expect(locator).toHaveAttribute(expected) failed Locator: getByRole('link', { name: 'Send Me an Email' }) Expected: \"mailto:caitlyn@holland.vip?subject=Women%20in%20tech\" Received: \"mailto:caitlyn@holland.vip?subject=Just%20saying%20hi\" Timeout: 5000ms Call log: - Expect \"toHaveAttribute\" getByRole("
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "the hero word and fun facts step through every entry",
+      "message": "failed: expect(received).toBe(expected) // Object.is equality Expected: 7 Received: 1"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "the experience timeline shows one role or all of them",
+      "message": "failed: expect(received).toBe(expected) // Object.is equality Expected: 4 Received: 1"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "leadership filters show the entries they count",
+      "message": "failed: expect(locator).toHaveAttribute(expected) failed Locator: locator('#leadership').getByRole('group', { name: 'Filter leadership' }).getByRole('button').nth(1) Expected: \"true\" Received: \"false\" Timeout: 5000ms Call log: - Expect \"toHaveAttribute\" locator('#leadership').getByRole('group', { name: 'Fil"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "strengths flip and leadership practices explain themselves",
+      "message": "failed: expect(locator).toHaveAttribute(expected) failed Locator: getByRole('list', { name: 'CliftonStrengths' }).getByRole('button').first() Expected: \"true\" Received: \"false\" Timeout: 5000ms Call log: - Expect \"toHaveAttribute\" getByRole('list', { name: 'CliftonStrengths' }).getByRole('button').first() wi"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "back to top returns focus and scroll",
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js); console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') i"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "a missing page leads home",
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:59702/_next/static/chunks/3b2e2hlmp0878.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:59702/__parity-missing__); console: Refused to execute script from 'http:"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "the error page recovers from a crash",
+      "message": "failed: expect(locator).toBeVisible() failed Locator: getByRole('heading', { name: 'Something went wrong!' }) Expected: visible Timeout: 5000ms Error: element(s) not found Call log: - Expect \"toBeVisible\" getByRole('heading', { name: 'Something went wrong!' }) with timeout 5000ms - waiting for getByRole('he"
+    },
+    {
+      "severity": "review",
+      "check": "screenshot",
+      "subject": "home-desktop-light",
+      "message": "the page changed size"
+    },
+    {
+      "severity": "review",
+      "check": "screenshot",
+      "subject": "missing-desktop-light",
+      "message": "3.31% of pixels changed"
+    },
+    {
+      "severity": "review",
+      "check": "screenshot",
+      "subject": "home-desktop-dark",
+      "message": "the page changed size"
+    },
+    {
+      "severity": "review",
+      "check": "screenshot",
+      "subject": "missing-desktop-dark",
+      "message": "3.31% of pixels changed"
+    },
+    {
+      "severity": "review",
+      "check": "screenshot",
+      "subject": "home-mobile-light",
+      "message": "the page changed size"
+    },
+    {
+      "severity": "review",
+      "check": "screenshot",
+      "subject": "missing-mobile-light",
+      "message": "the page changed size"
+    },
+    {
+      "severity": "review",
+      "check": "screenshot",
+      "subject": "home-mobile-dark",
+      "message": "the page changed size"
+    },
+    {
+      "severity": "review",
+      "check": "screenshot",
+      "subject": "missing-mobile-dark",
+      "message": "the page changed size"
+    }
+  ],
+  "skipped": [
+    {
+      "check": "hosting behaviour",
+      "reason": "a locally served export has no host cache, compression or added headers"
+    },
+    {
+      "check": "edge cache",
+      "reason": "the zone caches static files on the live domain only"
+    },
+    {
+      "check": "edge page edits",
+      "reason": "Cloudflare edits these responses on the live domain only"
+    },
+    {
+      "check": "http to https redirect",
+      "reason": "the zone redirects on the live domain only"
+    },
+    {
+      "check": "analytics delivery",
+      "reason": "it depends on the live domain"
+    },
+    {
+      "check": "performance",
+      "reason": "a loopback server says nothing about hosted timings"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "home-desktop-light",
+      "ratio": 0.20769908386187455,
+      "sameSize": false
+    },
+    {
+      "name": "missing-desktop-light",
+      "ratio": 0.03305632716049383,
+      "sameSize": true
+    },
+    {
+      "name": "home-desktop-dark",
+      "ratio": 0.2340098927968907,
+      "sameSize": false
+    },
+    {
+      "name": "missing-desktop-dark",
+      "ratio": 0.03312885802469136,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-light",
+      "ratio": 0.2879886906502876,
+      "sameSize": false
+    },
+    {
+      "name": "missing-mobile-light",
+      "ratio": 0.19651841049945315,
+      "sameSize": false
+    },
+    {
+      "name": "home-mobile-dark",
+      "ratio": 0.33075790883959655,
+      "sameSize": false
+    },
+    {
+      "name": "missing-mobile-dark",
+      "ratio": 0.18785393121886013,
+      "sameSize": false
+    }
+  ]
+}

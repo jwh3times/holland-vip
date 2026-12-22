@@ -1,0 +1,3144 @@
+{
+  "site": "caitlyn",
+  "kind": "live",
+  "capturedAt": "2026-12-22T18:53:08.968Z",
+  "source": {
+    "repository": "jwh3times/caitlyn-holland-vip",
+    "commit": "30e83bdd2f7519224ac88a492e27754c5adfda65",
+    "deployedAt": "2026-12-22T17:07:34Z",
+    "buildId": "6mhdh4et2G5bKV-OUVb_0"
+  },
+  "environment": {
+    "platform": "win32",
+    "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "chromium": "161.0.8219.4"
+  },
+  "masks": {
+    "screenshots": [
+      {
+        "selector": "footer p:nth-of-type(2)",
+        "reason": "the copyright year follows the build date"
+      },
+      {
+        "selector": "#experience fieldset",
+        "reason": "the timeline is drawn to scale up to the build month"
+      }
+    ],
+    "text": [
+      {
+        "name": "copyright year",
+        "pattern": "© \\d{4}"
+      }
+    ]
+  },
+  "http": {
+    "responses": {
+      "/": {
+        "role": "page",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 94505,
+        "sha256": "deeeeecbf22f02278bc51d4c91c568fa10efbe74f78c4c19dd40266b807993c3",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/404": {
+        "role": "page",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17332,
+        "sha256": "9c7e0834f8fa3418a071d44db303058ed12a2b73861f7690363a41a6b280e976",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/404.html": {
+        "role": "variant",
+        "status": 200,
+        "redirects": [
+          {
+            "status": 308,
+            "location": "/404"
+          }
+        ],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17332,
+        "sha256": "1ce34410f8687caf8187f63ccb57d986d0280504d30244f0846bbcc2f0a34371",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/404/": {
+        "role": "variant",
+        "status": 200,
+        "redirects": [
+          {
+            "status": 308,
+            "location": "/404"
+          }
+        ],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17332,
+        "sha256": "29f3a9bbde4d661cd302546df10d10bf119891ee21f66ec731afb929c4d2212a",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/?utm_source=parity": {
+        "role": "variant",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 94505,
+        "sha256": "cae49b7284ba5a0ae2811bebdfa1a88187eceaa2e1c99102013cb9fe31607c10",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/__next.__PAGE__.txt": {
+        "role": "payload",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/plain; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 31369,
+        "sha256": "267ce84df92403a534b34f11c5d91f2a36f42dec898efef500775b038dfac7d2",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "DYNAMIC"
+      },
+      "/__next._tree.txt": {
+        "role": "payload",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/plain; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 620,
+        "sha256": "4cdc4b44a6a4e6f87aa43b76f348724d6bd9213e9628b23f01f25f89c6e2c05c",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "DYNAMIC"
+      },
+      "/__parity-missing__": {
+        "role": "missing",
+        "status": 404,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17118,
+        "sha256": "07e9093f992e033a16bc8e9df7e2174f68ca3aac29914d018a461cf68204114a",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/__parity-missing__.html": {
+        "role": "missing",
+        "status": 404,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17118,
+        "sha256": "fc21a6c3297c43c22407eaf0e6e3506ee66e6d4c8cde819e6ee09d09bd2b4674",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/__parity-missing__.png": {
+        "role": "missing",
+        "status": 404,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 16004,
+        "sha256": "1f1d5b126371ba384a3002ec38453cf91ee1dfed66940e17d92707ebbd35ce2d",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "BYPASS"
+      },
+      "/__parity-missing__/": {
+        "role": "missing",
+        "status": 404,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17118,
+        "sha256": "cf62f4034fecfd0a8ac5b0d5c22ae32088a6cc04dec0dcc39b1bc40126569dbc",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/_headers": {
+        "role": "missing",
+        "status": 404,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17118,
+        "sha256": "dddfb05adda9474957a1c4129a6f23483b55291279d400405265eac578f17f1b",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/_next/static/chunks/0cz1d0mv5g_q7.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 112594,
+        "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/1w998bag4a2ul.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 229533,
+        "sha256": "989c48e83987ab77b87d999b5b3408923f680dd405927dcd1cded9c398e515a3",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/2-ue40fbvxqhl.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 7871,
+        "sha256": "c2e05901d2b919c3cd93350dc1a26dceefa057f016cb94f23e9b6b261a5febf2",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/29kciqofl-83-.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 25312,
+        "sha256": "0a86fb26f85fa32f71bfd49ab3e9e60ed55885563bc8ee4935388dc8b8407f57",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/2mq-pu4_mzyzw.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 28724,
+        "sha256": "e15d115cb7de53d119aa26981efd334c10e925bb2a57a2b9ed1688a8d3aa6435",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/2pi3war9dm_0a.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 32230,
+        "sha256": "aef037c8a0f1499461ce81ec4eebe0e6a77cbe0e806e435e8a5e1bb0206eda3e",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/2rtu9hr-o_zq9.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 9141,
+        "sha256": "e18a2edb1bf9a1e18e6b39c567a77668bb6f9763ab5a1bf1ebc69c9edc029f8b",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/3_dwt5_pbye_9.css": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/css; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 42149,
+        "sha256": "4ce48b885f45c1af00aeb737aeb51608476a73f688a32ea44d1e24555cc49adb",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/3b2e2hlmp0878.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 5361,
+        "sha256": "035975d46758e2d7e5652cdf665565a0fd9656b40e35012da76be4c077308a93",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/3k3pb09jgqhm_.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17342,
+        "sha256": "f5809c8d28e8374d0d5925ab78ab67a26f5a9fc10c17b946eb1082920cf96045",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/3nnrt5yd5iqw7.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 171386,
+        "sha256": "b5180adc31442d1b1fc4800d008dec236bef2b1a0ad7c2423cdf7734512adc38",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/chunks/__parity-missing__.js": {
+        "role": "missing",
+        "status": 404,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 16004,
+        "sha256": "1f1d5b126371ba384a3002ec38453cf91ee1dfed66940e17d92707ebbd35ce2d",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "BYPASS"
+      },
+      "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/javascript",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 10548,
+        "sha256": "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/1b6340a83cf1ecee-s.3ji57o093q1kd.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 39384,
+        "sha256": "6d8ef422be4d827037f6f2d5766a0808018876fa5e9aa9a92787fad9d1f17938",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/22a701959b157a82-s.p.2o7m9ogm38dql.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 7740,
+        "sha256": "289e0afc8be731a86822349e54557296f145926496bd2138db1bac0db77f77a2",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/599675dea67dcb8d-s.0ynx40_3oa9rk.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 39160,
+        "sha256": "9c8c47ee0aeaa2d378f4e5d5719ecbf05a601a35c285d0d48b888106bb15cf49",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/6b03eec1455ee465-s.2pmchuqrur59h.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 11564,
+        "sha256": "3e6baafded4fda1909e5e407e9818c3e5096a05ebd7bf6e4f927d39402ad70c9",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/6bafae418e8a1b08-s.p.3o_v2fun1jzxk.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 7992,
+        "sha256": "872e862918591a9e824dc03ed92f05729435ffbb8ebbb10eff7eda26592b1798",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/78eb2d37ccba2007-s.p.2csanl8cs02r-.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 26588,
+        "sha256": "235d8f8964bfdf105fc0c3e4c77b5e70f31bee1dad611d59318b5f2a5cb64d90",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/b3db9f750640a943-s.0dguglgc-iz4q.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17204,
+        "sha256": "b2a539cd1f2bbf123e66bafa988bbd32249a7ba3335aec377a9fc1b37734b1ed",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/caca667fe0173549-s.p.3j1d02j7z3ha3.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 31564,
+        "sha256": "e3e3d810e85d4add197a3bb7a6d581445fe2d3e2a46adf14744682631cede8de",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/cdf6f527ee34c972-s.1975l3y3401x_.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 5496,
+        "sha256": "f8f0c28661c88edbcee022a4a80657619e8931af8c2a47c28e230307e2af30e5",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/d89abe7e263475e6-s.19xuq3td7fwu_.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 5552,
+        "sha256": "72efc6a32cfd37c557108628cffa01153c480c3d4cde556744406e50b9d8e9f7",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/ec6f25a9e2f4d4fd-s.1669nxjwa2fmv.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 10140,
+        "sha256": "184c3af415cddd52af31cf70166bf351adb70b09e64fdb1948109192a26c2c0d",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_next/static/media/f481973ac44530ba-s.02c_tpiirca6-.woff2": {
+        "role": "asset",
+        "status": 200,
+        "redirects": [],
+        "contentType": "font/woff2",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 6428,
+        "sha256": "f4d2fc5a20aea46512a69f8dc6886f226d5267ab4b965163780b2e8b100908ed",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/_not-found": {
+        "role": "page",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17332,
+        "sha256": "ef0b473cbfb2e27436ee6c4cc6021aab39b6b5d6b718d3eb15cf149f0827ee03",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/_not-found.html": {
+        "role": "variant",
+        "status": 200,
+        "redirects": [
+          {
+            "status": 308,
+            "location": "/_not-found"
+          }
+        ],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17332,
+        "sha256": "76c5da47dabbb3f63b02679bd9218229616e9eeac07be12d4bee3692f6511c34",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/_not-found.txt": {
+        "role": "payload",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/plain; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 8668,
+        "sha256": "4676e86bff13e78d16f167693229fb8839d9d512feab2e8e90af698b511b1f7d",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "DYNAMIC"
+      },
+      "/_not-found/": {
+        "role": "variant",
+        "status": 200,
+        "redirects": [
+          {
+            "status": 308,
+            "location": "/_not-found"
+          }
+        ],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17332,
+        "sha256": "f25ce429da08cb357b1558618e46773666f79db45a40221d5432feb5ef1d239c",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/_not-found/__next._not-found.__PAGE__.txt": {
+        "role": "payload",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/plain; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 8100,
+        "sha256": "edfb66578d57b71f4d6b960fa8248e2672f8d41c4a8a10b0ed4d6613534f126a",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "DYNAMIC"
+      },
+      "/_not-found/__next._tree.txt": {
+        "role": "payload",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/plain; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 218,
+        "sha256": "bc95c6654c3cbac6e27b6f72d0599c718b7bfc6e5eaa69f1cfb3c40299867a2d",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "DYNAMIC"
+      },
+      "/apple-touch-icon.png": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "image/png",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 4407,
+        "sha256": "0a84e70c788e826e8042f22c253a773d887803e742c9c43972433fab92b60a37",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/favicon.ico": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "image/vnd.microsoft.icon",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 1888,
+        "sha256": "5a75321ee83ccfba3c7415aa9f81e1d38cd5669021225e6fc520e4a3c4e22dfd",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/icon-192.png": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "image/png",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 6852,
+        "sha256": "dbb1f909eab47c4bf3ad72b7c371d00d1b0739feb095f956a6619ed84b4db586",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/icon-512.png": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "image/png",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 21275,
+        "sha256": "de11479f640413ab5314169b52065e2f4bb14b198bad23f5d86e9c647fcd66ee",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/icon-maskable-512.png": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "image/png",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 14302,
+        "sha256": "c0af434d4ab56a38c57a95118f60c436db697a52bca4be24d580cfbd16089c6f",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/icon.svg": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "image/svg+xml",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 560,
+        "sha256": "b794cdf13a2459f011256d4ca18db740f56cb3eba495be2178bd1c2d0e27dd0e",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/index": {
+        "role": "variant",
+        "status": 200,
+        "redirects": [
+          {
+            "status": 308,
+            "location": "/"
+          }
+        ],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 94505,
+        "sha256": "3d9cc0ad186b9047ed0b1ad498518f8d232a3f448e47cc51032be4e9837c6f36",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/index.html": {
+        "role": "variant",
+        "status": 200,
+        "redirects": [
+          {
+            "status": 308,
+            "location": "/"
+          }
+        ],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 94505,
+        "sha256": "09f44ec6426ac64abfc6ffb6ea297daf780e7f4f2c8dea3a9805a59d1d4c08cd",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/index.txt": {
+        "role": "payload",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/plain; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 32497,
+        "sha256": "069ff798f7c1ce1fd73ecd17062d441d70b01c6fce72effb8824a759294532e0",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "DYNAMIC"
+      },
+      "/index/": {
+        "role": "variant",
+        "status": 200,
+        "redirects": [
+          {
+            "status": 308,
+            "location": "/"
+          }
+        ],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 94505,
+        "sha256": "5d8cdf84176293082c85d538e8e265038f3528204a1068fbb1a7991378901fcd",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/manifest.json": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/json",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 827,
+        "sha256": "0a59617006687ef23224e9eef964f3f4647a803f6147be0f2bc7230c0ffb9f40",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "DYNAMIC"
+      },
+      "/nested/__parity-missing__": {
+        "role": "missing",
+        "status": 404,
+        "redirects": [],
+        "contentType": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 17118,
+        "sha256": "7aaafc37038569b1e8f09d2425bf860e046177e76343f6869f165d4b2f4bdfe8",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "DYNAMIC"
+      },
+      "/og-image.png": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "image/png",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 30034,
+        "sha256": "321c548a9e04a4c5155fe8d57f4b8f18be506474be3c57f3bebed12206ffd7e8",
+        "edgeManaged": null,
+        "compressed": false,
+        "revalidates": true,
+        "edgeCache": "REVALIDATED"
+      },
+      "/robots.txt": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "text/plain; charset=utf-8",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=14400, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 2792,
+        "sha256": "74d9710958e601b37f8ae515598d5613e2057ac2db890a666bd121100e19b84f",
+        "edgeManaged": "74cfd1bcd1dede6d233fe5b6005c0f13a339ec087363379a35f5f9d57ed5e42b",
+        "compressed": true,
+        "revalidates": false,
+        "edgeCache": "REVALIDATED"
+      },
+      "/sitemap.xml": {
+        "role": "file",
+        "status": 200,
+        "redirects": [],
+        "contentType": "application/xml",
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "strict-transport-security": "max-age=31536000; includeSubDomains",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "on",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 262,
+        "sha256": "d321517f35d3838810558835b6882139a5aca859e3ae4a12c287264dd6fd3976",
+        "edgeManaged": null,
+        "compressed": true,
+        "revalidates": true,
+        "edgeCache": "DYNAMIC"
+      }
+    },
+    "pages": {
+      "/": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "next-size-adjust": "",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "robots": "index, follow",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "#about",
+          "#skills",
+          "#experience",
+          "#leadership",
+          "#contact",
+          "#about",
+          "#contact",
+          "mailto:caitlyn@holland.vip?subject=Just%20saying%20hi",
+          "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/",
+          "#top"
+        ],
+        "text": "Skip to main content Caitlyn Holland About Skills Experience Leadership Contact Hello, I’m Caitlyn Holland Software Engineering Manager at SAS I help engineering teams ship with less friction and grow the leaders behind them. I’m also a coach · community builder · bookworm · maker · Disney devotee · people person · lifelong learner coach Next word About Me Get in Touch CH Years at SAS 13+ Years leading teams 5+ Leadership roles 9 Hello, friend I lead an Engineering Enablement team in the Applications division at SAS. We reduce software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. In 13+ years at SAS I've grown from test engineer to engineering leader, and what I enjoy most is helping people take on hard problems and grow into leaders themselves. Education Meredith College B.S. in Mathematics & Computer Science 2014 · Magna Cum Laude How I lead Collaboration Trust building Coaching Vision Strategy I bring the people who use a tool into the conversation before we decide what to build. Collaboration I bring the people who use a tool into the conversation before we decide what to build. Trust building I follow through on what I promise and speak up early when a plan needs to change. Coaching I ask questions first so people have room to find their own answers. Vision I ask the team to picture a better day for an engineer and describe what would be different. Strategy I look for the problem that slows down several teams and start with one small change we can test. CliftonStrengths 1 Learner I try out a new idea by putting it to work. Learner I try out a new idea by putting it to work. 2 Developer I notice small signs of growth and name them out loud. Developer I notice small signs of growth and name them out loud. 3 Empathy I listen for what’s hard to say. Empathy I listen for what’s hard to say. 4 Achiever I like ending the day with something finished. Achiever I like ending the day with something finished. 5 Belief I let my values guide the choices I make. Belief I let my values guide the choices I make. Toolbox Leadership Coaching Strategy Vision Trust Building Collaboration Developing Leaders Public Speaking Technical Test Automation Quality Engineering Python Playwright Selenium REST API Testing Gherkin CI/CD Pipelines Jenkins Cloud Cost Optimization Experience at SAS Thirteen years, one company Roles at SAS by start year 2024 Manager, Software Development 2021 Manager, SDET 2018 Team Lead & SDET 2014 Test Engineer Show all roles Manager, Software Development Applications Division · Nov 2024 – Present Lead a growing team that reduces software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. Set strategy and multi-quarter priorities for Engineering Enablement initiatives projected to return thousands of engineering hours a year across the division. Established quarterly cloud governance reviews across departments, driving ownership, cleanup, best practices and cost reduction. Grow division-wide visibility through an Engineering Enablement community of practice, newsletters, town halls and leadership briefings. Manager, SDET Visualization Division · Apr 2021 – Nov 2024 Led a distributed DevOps and integrated quality team, developing engineers from interns to senior engineers through coaching, delegation and career development. Owned sprint planning, prioritization and capacity, balancing hotfixes, product requests and strategic projects while keeping the workload sustainable. Created a Python and Playwright UI automation framework adopted across divisions, with shared coding standards and testing practices. Co-founded the cross-divisional Automation Tips & Tricks community to scale automation practices beyond the team. Team Lead & SDET Customer Intelligence · May 2018 – Apr 2021 Designed and led reusable REST API, UI, email-verification and regression automation using Python, Selenium, Gherkin and the page-object pattern. Developed quality strategies, closed coverage gaps, and communicated progress and risks to management. Led the prioritization and delivery of summer and year-round intern projects. Test Engineer Customer Intelligence · May 2014 – Apr 2018 Designed and implemented automated testing to improve product and release confidence. Reduced manual testing effort by expanding automation coverage and improving test execution efficiency. Partnered with product management and development to validate functionality, usability and customer requirements. Where I raise my hand All 9 Communities 3 Programs 4 Meredith College 2 Communities Women's Initiatives Network (WIN) Steering Committee Member, 2024–present · Global Conversations Leader, 2026 Communities SAS Managers Circle Leader 2025–2026 Communities Automation Tips & Tricks Community Co-founder and leader, 2021–2026 Meredith College Meredith College Fundraising Advisory Board 2023–present Programs SAS Leader of Leaders Program 2024 Programs SAS Rising Stars Program 2024 Programs Cornell Leadership Essentials 2018 Programs SAS Emerging Leaders Program 2016–2017 Meredith College Meredith College Young Alumni Board 2014–2018 · Chair, 2017–2018 Off the clock The rest of my story Avid reader I love the moment a book pulls me in and I forget I’m turning pages. Maker & crafter I like turning an idea into something I can hold. Figuring out how to make it is half the fun. Parks & Potions I love Disney and Harry Potter. I’m always up for a conversation about the little details in those stories. People person I want to hear what you’re excited about. That’s where my favorite conversations start. Tell me something fun I’m a “just one more chapter” kind of reader. I’m a “just one more chapter” kind of reader. I get as much joy from making things as I do from finishing them. I’d happily talk Disney and Harry Potter in the same conversation. I love asking people what they could talk about for hours. Get In Touch I’d love to hear from you. Pick a topic to fill in your email subject. Mentoring Speaking Women in tech Engineering enablement Just saying hi Send Me an Email LinkedIn xo, Caitlyn [copyright year] Caitlyn Holland . All rights reserved. Back to top",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": true,
+          "scriptDetection": true
+        }
+      },
+      "/404": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/404.html": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/404/": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/?utm_source=parity": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "next-size-adjust": "",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "robots": "index, follow",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "#about",
+          "#skills",
+          "#experience",
+          "#leadership",
+          "#contact",
+          "#about",
+          "#contact",
+          "mailto:caitlyn@holland.vip?subject=Just%20saying%20hi",
+          "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/",
+          "#top"
+        ],
+        "text": "Skip to main content Caitlyn Holland About Skills Experience Leadership Contact Hello, I’m Caitlyn Holland Software Engineering Manager at SAS I help engineering teams ship with less friction and grow the leaders behind them. I’m also a coach · community builder · bookworm · maker · Disney devotee · people person · lifelong learner coach Next word About Me Get in Touch CH Years at SAS 13+ Years leading teams 5+ Leadership roles 9 Hello, friend I lead an Engineering Enablement team in the Applications division at SAS. We reduce software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. In 13+ years at SAS I've grown from test engineer to engineering leader, and what I enjoy most is helping people take on hard problems and grow into leaders themselves. Education Meredith College B.S. in Mathematics & Computer Science 2014 · Magna Cum Laude How I lead Collaboration Trust building Coaching Vision Strategy I bring the people who use a tool into the conversation before we decide what to build. Collaboration I bring the people who use a tool into the conversation before we decide what to build. Trust building I follow through on what I promise and speak up early when a plan needs to change. Coaching I ask questions first so people have room to find their own answers. Vision I ask the team to picture a better day for an engineer and describe what would be different. Strategy I look for the problem that slows down several teams and start with one small change we can test. CliftonStrengths 1 Learner I try out a new idea by putting it to work. Learner I try out a new idea by putting it to work. 2 Developer I notice small signs of growth and name them out loud. Developer I notice small signs of growth and name them out loud. 3 Empathy I listen for what’s hard to say. Empathy I listen for what’s hard to say. 4 Achiever I like ending the day with something finished. Achiever I like ending the day with something finished. 5 Belief I let my values guide the choices I make. Belief I let my values guide the choices I make. Toolbox Leadership Coaching Strategy Vision Trust Building Collaboration Developing Leaders Public Speaking Technical Test Automation Quality Engineering Python Playwright Selenium REST API Testing Gherkin CI/CD Pipelines Jenkins Cloud Cost Optimization Experience at SAS Thirteen years, one company Roles at SAS by start year 2024 Manager, Software Development 2021 Manager, SDET 2018 Team Lead & SDET 2014 Test Engineer Show all roles Manager, Software Development Applications Division · Nov 2024 – Present Lead a growing team that reduces software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. Set strategy and multi-quarter priorities for Engineering Enablement initiatives projected to return thousands of engineering hours a year across the division. Established quarterly cloud governance reviews across departments, driving ownership, cleanup, best practices and cost reduction. Grow division-wide visibility through an Engineering Enablement community of practice, newsletters, town halls and leadership briefings. Manager, SDET Visualization Division · Apr 2021 – Nov 2024 Led a distributed DevOps and integrated quality team, developing engineers from interns to senior engineers through coaching, delegation and career development. Owned sprint planning, prioritization and capacity, balancing hotfixes, product requests and strategic projects while keeping the workload sustainable. Created a Python and Playwright UI automation framework adopted across divisions, with shared coding standards and testing practices. Co-founded the cross-divisional Automation Tips & Tricks community to scale automation practices beyond the team. Team Lead & SDET Customer Intelligence · May 2018 – Apr 2021 Designed and led reusable REST API, UI, email-verification and regression automation using Python, Selenium, Gherkin and the page-object pattern. Developed quality strategies, closed coverage gaps, and communicated progress and risks to management. Led the prioritization and delivery of summer and year-round intern projects. Test Engineer Customer Intelligence · May 2014 – Apr 2018 Designed and implemented automated testing to improve product and release confidence. Reduced manual testing effort by expanding automation coverage and improving test execution efficiency. Partnered with product management and development to validate functionality, usability and customer requirements. Where I raise my hand All 9 Communities 3 Programs 4 Meredith College 2 Communities Women's Initiatives Network (WIN) Steering Committee Member, 2024–present · Global Conversations Leader, 2026 Communities SAS Managers Circle Leader 2025–2026 Communities Automation Tips & Tricks Community Co-founder and leader, 2021–2026 Meredith College Meredith College Fundraising Advisory Board 2023–present Programs SAS Leader of Leaders Program 2024 Programs SAS Rising Stars Program 2024 Programs Cornell Leadership Essentials 2018 Programs SAS Emerging Leaders Program 2016–2017 Meredith College Meredith College Young Alumni Board 2014–2018 · Chair, 2017–2018 Off the clock The rest of my story Avid reader I love the moment a book pulls me in and I forget I’m turning pages. Maker & crafter I like turning an idea into something I can hold. Figuring out how to make it is half the fun. Parks & Potions I love Disney and Harry Potter. I’m always up for a conversation about the little details in those stories. People person I want to hear what you’re excited about. That’s where my favorite conversations start. Tell me something fun I’m a “just one more chapter” kind of reader. I’m a “just one more chapter” kind of reader. I get as much joy from making things as I do from finishing them. I’d happily talk Disney and Harry Potter in the same conversation. I love asking people what they could talk about for hours. Get In Touch I’d love to hear from you. Pick a topic to fill in your email subject. Mentoring Speaking Women in tech Engineering enablement Just saying hi Send Me an Email LinkedIn xo, Caitlyn [copyright year] Caitlyn Holland . All rights reserved. Back to top",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": true,
+          "scriptDetection": true
+        }
+      },
+      "/__parity-missing__": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 0,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/__parity-missing__.html": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 0,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/__parity-missing__.png": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 0,
+          "emailObfuscation": false,
+          "scriptDetection": false
+        }
+      },
+      "/__parity-missing__/": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 0,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/_headers": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 0,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/_next/static/chunks/__parity-missing__.js": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 0,
+          "emailObfuscation": false,
+          "scriptDetection": false
+        }
+      },
+      "/_not-found": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/_not-found.html": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/_not-found/": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      },
+      "/index": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "next-size-adjust": "",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "robots": "index, follow",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "#about",
+          "#skills",
+          "#experience",
+          "#leadership",
+          "#contact",
+          "#about",
+          "#contact",
+          "mailto:caitlyn@holland.vip?subject=Just%20saying%20hi",
+          "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/",
+          "#top"
+        ],
+        "text": "Skip to main content Caitlyn Holland About Skills Experience Leadership Contact Hello, I’m Caitlyn Holland Software Engineering Manager at SAS I help engineering teams ship with less friction and grow the leaders behind them. I’m also a coach · community builder · bookworm · maker · Disney devotee · people person · lifelong learner coach Next word About Me Get in Touch CH Years at SAS 13+ Years leading teams 5+ Leadership roles 9 Hello, friend I lead an Engineering Enablement team in the Applications division at SAS. We reduce software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. In 13+ years at SAS I've grown from test engineer to engineering leader, and what I enjoy most is helping people take on hard problems and grow into leaders themselves. Education Meredith College B.S. in Mathematics & Computer Science 2014 · Magna Cum Laude How I lead Collaboration Trust building Coaching Vision Strategy I bring the people who use a tool into the conversation before we decide what to build. Collaboration I bring the people who use a tool into the conversation before we decide what to build. Trust building I follow through on what I promise and speak up early when a plan needs to change. Coaching I ask questions first so people have room to find their own answers. Vision I ask the team to picture a better day for an engineer and describe what would be different. Strategy I look for the problem that slows down several teams and start with one small change we can test. CliftonStrengths 1 Learner I try out a new idea by putting it to work. Learner I try out a new idea by putting it to work. 2 Developer I notice small signs of growth and name them out loud. Developer I notice small signs of growth and name them out loud. 3 Empathy I listen for what’s hard to say. Empathy I listen for what’s hard to say. 4 Achiever I like ending the day with something finished. Achiever I like ending the day with something finished. 5 Belief I let my values guide the choices I make. Belief I let my values guide the choices I make. Toolbox Leadership Coaching Strategy Vision Trust Building Collaboration Developing Leaders Public Speaking Technical Test Automation Quality Engineering Python Playwright Selenium REST API Testing Gherkin CI/CD Pipelines Jenkins Cloud Cost Optimization Experience at SAS Thirteen years, one company Roles at SAS by start year 2024 Manager, Software Development 2021 Manager, SDET 2018 Team Lead & SDET 2014 Test Engineer Show all roles Manager, Software Development Applications Division · Nov 2024 – Present Lead a growing team that reduces software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. Set strategy and multi-quarter priorities for Engineering Enablement initiatives projected to return thousands of engineering hours a year across the division. Established quarterly cloud governance reviews across departments, driving ownership, cleanup, best practices and cost reduction. Grow division-wide visibility through an Engineering Enablement community of practice, newsletters, town halls and leadership briefings. Manager, SDET Visualization Division · Apr 2021 – Nov 2024 Led a distributed DevOps and integrated quality team, developing engineers from interns to senior engineers through coaching, delegation and career development. Owned sprint planning, prioritization and capacity, balancing hotfixes, product requests and strategic projects while keeping the workload sustainable. Created a Python and Playwright UI automation framework adopted across divisions, with shared coding standards and testing practices. Co-founded the cross-divisional Automation Tips & Tricks community to scale automation practices beyond the team. Team Lead & SDET Customer Intelligence · May 2018 – Apr 2021 Designed and led reusable REST API, UI, email-verification and regression automation using Python, Selenium, Gherkin and the page-object pattern. Developed quality strategies, closed coverage gaps, and communicated progress and risks to management. Led the prioritization and delivery of summer and year-round intern projects. Test Engineer Customer Intelligence · May 2014 – Apr 2018 Designed and implemented automated testing to improve product and release confidence. Reduced manual testing effort by expanding automation coverage and improving test execution efficiency. Partnered with product management and development to validate functionality, usability and customer requirements. Where I raise my hand All 9 Communities 3 Programs 4 Meredith College 2 Communities Women's Initiatives Network (WIN) Steering Committee Member, 2024–present · Global Conversations Leader, 2026 Communities SAS Managers Circle Leader 2025–2026 Communities Automation Tips & Tricks Community Co-founder and leader, 2021–2026 Meredith College Meredith College Fundraising Advisory Board 2023–present Programs SAS Leader of Leaders Program 2024 Programs SAS Rising Stars Program 2024 Programs Cornell Leadership Essentials 2018 Programs SAS Emerging Leaders Program 2016–2017 Meredith College Meredith College Young Alumni Board 2014–2018 · Chair, 2017–2018 Off the clock The rest of my story Avid reader I love the moment a book pulls me in and I forget I’m turning pages. Maker & crafter I like turning an idea into something I can hold. Figuring out how to make it is half the fun. Parks & Potions I love Disney and Harry Potter. I’m always up for a conversation about the little details in those stories. People person I want to hear what you’re excited about. That’s where my favorite conversations start. Tell me something fun I’m a “just one more chapter” kind of reader. I’m a “just one more chapter” kind of reader. I get as much joy from making things as I do from finishing them. I’d happily talk Disney and Harry Potter in the same conversation. I love asking people what they could talk about for hours. Get In Touch I’d love to hear from you. Pick a topic to fill in your email subject. Mentoring Speaking Women in tech Engineering enablement Just saying hi Send Me an Email LinkedIn xo, Caitlyn [copyright year] Caitlyn Holland . All rights reserved. Back to top",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": true,
+          "scriptDetection": true
+        }
+      },
+      "/index.html": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "next-size-adjust": "",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "robots": "index, follow",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "#about",
+          "#skills",
+          "#experience",
+          "#leadership",
+          "#contact",
+          "#about",
+          "#contact",
+          "mailto:caitlyn@holland.vip?subject=Just%20saying%20hi",
+          "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/",
+          "#top"
+        ],
+        "text": "Skip to main content Caitlyn Holland About Skills Experience Leadership Contact Hello, I’m Caitlyn Holland Software Engineering Manager at SAS I help engineering teams ship with less friction and grow the leaders behind them. I’m also a coach · community builder · bookworm · maker · Disney devotee · people person · lifelong learner coach Next word About Me Get in Touch CH Years at SAS 13+ Years leading teams 5+ Leadership roles 9 Hello, friend I lead an Engineering Enablement team in the Applications division at SAS. We reduce software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. In 13+ years at SAS I've grown from test engineer to engineering leader, and what I enjoy most is helping people take on hard problems and grow into leaders themselves. Education Meredith College B.S. in Mathematics & Computer Science 2014 · Magna Cum Laude How I lead Collaboration Trust building Coaching Vision Strategy I bring the people who use a tool into the conversation before we decide what to build. Collaboration I bring the people who use a tool into the conversation before we decide what to build. Trust building I follow through on what I promise and speak up early when a plan needs to change. Coaching I ask questions first so people have room to find their own answers. Vision I ask the team to picture a better day for an engineer and describe what would be different. Strategy I look for the problem that slows down several teams and start with one small change we can test. CliftonStrengths 1 Learner I try out a new idea by putting it to work. Learner I try out a new idea by putting it to work. 2 Developer I notice small signs of growth and name them out loud. Developer I notice small signs of growth and name them out loud. 3 Empathy I listen for what’s hard to say. Empathy I listen for what’s hard to say. 4 Achiever I like ending the day with something finished. Achiever I like ending the day with something finished. 5 Belief I let my values guide the choices I make. Belief I let my values guide the choices I make. Toolbox Leadership Coaching Strategy Vision Trust Building Collaboration Developing Leaders Public Speaking Technical Test Automation Quality Engineering Python Playwright Selenium REST API Testing Gherkin CI/CD Pipelines Jenkins Cloud Cost Optimization Experience at SAS Thirteen years, one company Roles at SAS by start year 2024 Manager, Software Development 2021 Manager, SDET 2018 Team Lead & SDET 2014 Test Engineer Show all roles Manager, Software Development Applications Division · Nov 2024 – Present Lead a growing team that reduces software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. Set strategy and multi-quarter priorities for Engineering Enablement initiatives projected to return thousands of engineering hours a year across the division. Established quarterly cloud governance reviews across departments, driving ownership, cleanup, best practices and cost reduction. Grow division-wide visibility through an Engineering Enablement community of practice, newsletters, town halls and leadership briefings. Manager, SDET Visualization Division · Apr 2021 – Nov 2024 Led a distributed DevOps and integrated quality team, developing engineers from interns to senior engineers through coaching, delegation and career development. Owned sprint planning, prioritization and capacity, balancing hotfixes, product requests and strategic projects while keeping the workload sustainable. Created a Python and Playwright UI automation framework adopted across divisions, with shared coding standards and testing practices. Co-founded the cross-divisional Automation Tips & Tricks community to scale automation practices beyond the team. Team Lead & SDET Customer Intelligence · May 2018 – Apr 2021 Designed and led reusable REST API, UI, email-verification and regression automation using Python, Selenium, Gherkin and the page-object pattern. Developed quality strategies, closed coverage gaps, and communicated progress and risks to management. Led the prioritization and delivery of summer and year-round intern projects. Test Engineer Customer Intelligence · May 2014 – Apr 2018 Designed and implemented automated testing to improve product and release confidence. Reduced manual testing effort by expanding automation coverage and improving test execution efficiency. Partnered with product management and development to validate functionality, usability and customer requirements. Where I raise my hand All 9 Communities 3 Programs 4 Meredith College 2 Communities Women's Initiatives Network (WIN) Steering Committee Member, 2024–present · Global Conversations Leader, 2026 Communities SAS Managers Circle Leader 2025–2026 Communities Automation Tips & Tricks Community Co-founder and leader, 2021–2026 Meredith College Meredith College Fundraising Advisory Board 2023–present Programs SAS Leader of Leaders Program 2024 Programs SAS Rising Stars Program 2024 Programs Cornell Leadership Essentials 2018 Programs SAS Emerging Leaders Program 2016–2017 Meredith College Meredith College Young Alumni Board 2014–2018 · Chair, 2017–2018 Off the clock The rest of my story Avid reader I love the moment a book pulls me in and I forget I’m turning pages. Maker & crafter I like turning an idea into something I can hold. Figuring out how to make it is half the fun. Parks & Potions I love Disney and Harry Potter. I’m always up for a conversation about the little details in those stories. People person I want to hear what you’re excited about. That’s where my favorite conversations start. Tell me something fun I’m a “just one more chapter” kind of reader. I’m a “just one more chapter” kind of reader. I get as much joy from making things as I do from finishing them. I’d happily talk Disney and Harry Potter in the same conversation. I love asking people what they could talk about for hours. Get In Touch I’d love to hear from you. Pick a topic to fill in your email subject. Mentoring Speaking Women in tech Engineering enablement Just saying hi Send Me an Email LinkedIn xo, Caitlyn [copyright year] Caitlyn Holland . All rights reserved. Back to top",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": true,
+          "scriptDetection": true
+        }
+      },
+      "/index/": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "next-size-adjust": "",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "robots": "index, follow",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "#about",
+          "#skills",
+          "#experience",
+          "#leadership",
+          "#contact",
+          "#about",
+          "#contact",
+          "mailto:caitlyn@holland.vip?subject=Just%20saying%20hi",
+          "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/",
+          "#top"
+        ],
+        "text": "Skip to main content Caitlyn Holland About Skills Experience Leadership Contact Hello, I’m Caitlyn Holland Software Engineering Manager at SAS I help engineering teams ship with less friction and grow the leaders behind them. I’m also a coach · community builder · bookworm · maker · Disney devotee · people person · lifelong learner coach Next word About Me Get in Touch CH Years at SAS 13+ Years leading teams 5+ Leadership roles 9 Hello, friend I lead an Engineering Enablement team in the Applications division at SAS. We reduce software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. In 13+ years at SAS I've grown from test engineer to engineering leader, and what I enjoy most is helping people take on hard problems and grow into leaders themselves. Education Meredith College B.S. in Mathematics & Computer Science 2014 · Magna Cum Laude How I lead Collaboration Trust building Coaching Vision Strategy I bring the people who use a tool into the conversation before we decide what to build. Collaboration I bring the people who use a tool into the conversation before we decide what to build. Trust building I follow through on what I promise and speak up early when a plan needs to change. Coaching I ask questions first so people have room to find their own answers. Vision I ask the team to picture a better day for an engineer and describe what would be different. Strategy I look for the problem that slows down several teams and start with one small change we can test. CliftonStrengths 1 Learner I try out a new idea by putting it to work. Learner I try out a new idea by putting it to work. 2 Developer I notice small signs of growth and name them out loud. Developer I notice small signs of growth and name them out loud. 3 Empathy I listen for what’s hard to say. Empathy I listen for what’s hard to say. 4 Achiever I like ending the day with something finished. Achiever I like ending the day with something finished. 5 Belief I let my values guide the choices I make. Belief I let my values guide the choices I make. Toolbox Leadership Coaching Strategy Vision Trust Building Collaboration Developing Leaders Public Speaking Technical Test Automation Quality Engineering Python Playwright Selenium REST API Testing Gherkin CI/CD Pipelines Jenkins Cloud Cost Optimization Experience at SAS Thirteen years, one company Roles at SAS by start year 2024 Manager, Software Development 2021 Manager, SDET 2018 Team Lead & SDET 2014 Test Engineer Show all roles Manager, Software Development Applications Division · Nov 2024 – Present Lead a growing team that reduces software delivery friction through reusable tooling, automation, reporting, cloud optimization and quality engineering. Set strategy and multi-quarter priorities for Engineering Enablement initiatives projected to return thousands of engineering hours a year across the division. Established quarterly cloud governance reviews across departments, driving ownership, cleanup, best practices and cost reduction. Grow division-wide visibility through an Engineering Enablement community of practice, newsletters, town halls and leadership briefings. Manager, SDET Visualization Division · Apr 2021 – Nov 2024 Led a distributed DevOps and integrated quality team, developing engineers from interns to senior engineers through coaching, delegation and career development. Owned sprint planning, prioritization and capacity, balancing hotfixes, product requests and strategic projects while keeping the workload sustainable. Created a Python and Playwright UI automation framework adopted across divisions, with shared coding standards and testing practices. Co-founded the cross-divisional Automation Tips & Tricks community to scale automation practices beyond the team. Team Lead & SDET Customer Intelligence · May 2018 – Apr 2021 Designed and led reusable REST API, UI, email-verification and regression automation using Python, Selenium, Gherkin and the page-object pattern. Developed quality strategies, closed coverage gaps, and communicated progress and risks to management. Led the prioritization and delivery of summer and year-round intern projects. Test Engineer Customer Intelligence · May 2014 – Apr 2018 Designed and implemented automated testing to improve product and release confidence. Reduced manual testing effort by expanding automation coverage and improving test execution efficiency. Partnered with product management and development to validate functionality, usability and customer requirements. Where I raise my hand All 9 Communities 3 Programs 4 Meredith College 2 Communities Women's Initiatives Network (WIN) Steering Committee Member, 2024–present · Global Conversations Leader, 2026 Communities SAS Managers Circle Leader 2025–2026 Communities Automation Tips & Tricks Community Co-founder and leader, 2021–2026 Meredith College Meredith College Fundraising Advisory Board 2023–present Programs SAS Leader of Leaders Program 2024 Programs SAS Rising Stars Program 2024 Programs Cornell Leadership Essentials 2018 Programs SAS Emerging Leaders Program 2016–2017 Meredith College Meredith College Young Alumni Board 2014–2018 · Chair, 2017–2018 Off the clock The rest of my story Avid reader I love the moment a book pulls me in and I forget I’m turning pages. Maker & crafter I like turning an idea into something I can hold. Figuring out how to make it is half the fun. Parks & Potions I love Disney and Harry Potter. I’m always up for a conversation about the little details in those stories. People person I want to hear what you’re excited about. That’s where my favorite conversations start. Tell me something fun I’m a “just one more chapter” kind of reader. I’m a “just one more chapter” kind of reader. I get as much joy from making things as I do from finishing them. I’d happily talk Disney and Harry Potter in the same conversation. I love asking people what they could talk about for hours. Get In Touch I’d love to hear from you. Pick a topic to fill in your email subject. Mentoring Speaking Women in tech Engineering enablement Just saying hi Send Me an Email LinkedIn xo, Caitlyn [copyright year] Caitlyn Holland . All rights reserved. Back to top",
+        "edge": {
+          "analyticsBeacons": 1,
+          "emailObfuscation": true,
+          "scriptDetection": true
+        }
+      },
+      "/nested/__parity-missing__": {
+        "buildId": "6mhdh4et2G5bKV-OUVb_0",
+        "metadata": {
+          "lang": "en",
+          "title": "Caitlyn Holland",
+          "canonical": null,
+          "manifest": "/manifest.json",
+          "meta": {
+            "viewport": "width=device-width, initial-scale=1",
+            "robots": "index, follow",
+            "theme-color (prefers-color-scheme: light)": "#faf7fd",
+            "theme-color (prefers-color-scheme: dark)": "#150e1f",
+            "next-size-adjust": "",
+            "description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "author": "Caitlyn Holland",
+            "keywords": "Caitlyn Holland,Software Engineering Manager,SAS,Engineering Enablement,Engineering Leadership,Test Automation,Quality Engineering,CI/CD",
+            "creator": "Caitlyn Holland",
+            "googlebot": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            "og:title": "Caitlyn Holland",
+            "og:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "og:url": "https://caitlyn.holland.vip",
+            "og:site_name": "Caitlyn Holland",
+            "og:locale": "en_US",
+            "og:image": "https://caitlyn.holland.vip/og-image.png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "og:image:alt": "Caitlyn Holland",
+            "og:type": "website",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Caitlyn Holland",
+            "twitter:description": "Caitlyn Holland is a Software Engineering Manager at SAS, leading engineering enablement through automation, quality engineering and developing leaders.",
+            "twitter:image": "https://caitlyn.holland.vip/og-image.png"
+          },
+          "icons": [
+            {
+              "rel": "icon",
+              "href": "/favicon.ico",
+              "sizes": "32x32"
+            },
+            {
+              "rel": "icon",
+              "href": "/icon.svg",
+              "type": "image/svg+xml"
+            },
+            {
+              "rel": "apple-touch-icon",
+              "href": "/apple-touch-icon.png"
+            }
+          ],
+          "structuredData": [
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Caitlyn Holland",
+              "url": "https://caitlyn.holland.vip",
+              "jobTitle": "Software Engineering Manager",
+              "worksFor": {
+                "@type": "Organization",
+                "name": "SAS"
+              },
+              "alumniOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Meredith College"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/caitlyn-holland-debona-93140678/"
+              ]
+            }
+          ]
+        },
+        "links": [
+          "#main-content",
+          "/"
+        ],
+        "text": "Skip to main content 404 Page Not Found Sorry, the page you're looking for doesn't exist or has been moved. Back to Home",
+        "edge": {
+          "analyticsBeacons": 0,
+          "emailObfuscation": false,
+          "scriptDetection": true
+        }
+      }
+    },
+    "httpRedirect": {
+      "status": 301,
+      "location": "https://caitlyn.holland.vip/"
+    }
+  },
+  "browser": {
+    "checks": {
+      "home-desktop-light renders cleanly": {
+        "ok": true,
+        "detail": {
+          "fonts": [
+            "Jost 100 900",
+            "Playball 400",
+            "Poppins 500",
+            "Poppins 600"
+          ]
+        }
+      },
+      "missing-desktop-light renders cleanly": {
+        "ok": true,
+        "detail": {
+          "fonts": [
+            "Jost 100 900",
+            "Poppins 600"
+          ]
+        }
+      },
+      "home-desktop-dark renders cleanly": {
+        "ok": true,
+        "detail": {
+          "fonts": [
+            "Jost 100 900",
+            "Playball 400",
+            "Poppins 500",
+            "Poppins 600"
+          ]
+        }
+      },
+      "missing-desktop-dark renders cleanly": {
+        "ok": true,
+        "detail": {
+          "fonts": [
+            "Jost 100 900",
+            "Poppins 600"
+          ]
+        }
+      },
+      "home-mobile-light renders cleanly": {
+        "ok": true,
+        "detail": {
+          "fonts": [
+            "Jost 100 900",
+            "Playball 400",
+            "Poppins 500",
+            "Poppins 600"
+          ]
+        }
+      },
+      "missing-mobile-light renders cleanly": {
+        "ok": true,
+        "detail": {
+          "fonts": [
+            "Jost 100 900",
+            "Poppins 600"
+          ]
+        }
+      },
+      "home-mobile-dark renders cleanly": {
+        "ok": true,
+        "detail": {
+          "fonts": [
+            "Jost 100 900",
+            "Playball 400",
+            "Poppins 500",
+            "Poppins 600"
+          ]
+        }
+      },
+      "missing-mobile-dark renders cleanly": {
+        "ok": true,
+        "detail": {
+          "fonts": [
+            "Jost 100 900",
+            "Poppins 600"
+          ]
+        }
+      },
+      "content security policy is enforced": {
+        "ok": true,
+        "detail": {
+          "refused": [
+            "form-action",
+            "img-src",
+            "script-src-elem"
+          ]
+        }
+      },
+      "analytics delivery": {
+        "liveOnly": true,
+        "ok": true,
+        "detail": {
+          "status": 204
+        }
+      },
+      "navigation reaches every section on desktop": {
+        "ok": true,
+        "detail": null
+      },
+      "navigation reaches every section on mobile": {
+        "ok": true,
+        "detail": null
+      },
+      "a light visitor's dark choice survives a reload": {
+        "ok": true,
+        "detail": null
+      },
+      "a dark visitor's light choice survives a reload": {
+        "ok": true,
+        "detail": null
+      },
+      "contact topics address the email": {
+        "ok": true,
+        "detail": null
+      },
+      "the hero word and fun facts step through every entry": {
+        "ok": true,
+        "detail": null
+      },
+      "the experience timeline shows one role or all of them": {
+        "ok": true,
+        "detail": null
+      },
+      "leadership filters show the entries they count": {
+        "ok": true,
+        "detail": null
+      },
+      "strengths flip and leadership practices explain themselves": {
+        "ok": true,
+        "detail": null
+      },
+      "back to top returns focus and scroll": {
+        "ok": true,
+        "detail": null
+      },
+      "content is readable without JavaScript": {
+        "ok": true,
+        "detail": null
+      },
+      "a missing page leads home": {
+        "ok": true,
+        "detail": null
+      },
+      "the error page recovers from a crash": {
+        "ok": true,
+        "detail": null
+      }
+    }
+  },
+  "performance": {
+    "lighthouse": "13.9.0",
+    "runs": 5,
+    "medians": {
+      "score": 98,
+      "lcp": 1762,
+      "cls": 0,
+      "ttfb": 66,
+      "transferBytes": 294423
+    },
+    "samples": [
+      {
+        "score": 97,
+        "lcp": 1137,
+        "cls": 0,
+        "ttfb": 45,
+        "transferBytes": 309581
+      },
+      {
+        "score": 98,
+        "lcp": 1839,
+        "cls": 0,
+        "ttfb": 66,
+        "transferBytes": 294423
+      },
+      {
+        "score": 98,
+        "lcp": 1762,
+        "cls": 0,
+        "ttfb": 67,
+        "transferBytes": 294364
+      },
+      {
+        "score": 100,
+        "lcp": 1095,
+        "cls": 0,
+        "ttfb": 55,
+        "transferBytes": 294444
+      },
+      {
+        "score": 99,
+        "lcp": 1770,
+        "cls": 0,
+        "ttfb": 74,
+        "transferBytes": 294355
+      }
+    ]
+  },
+  "screenshots": [
+    "home-desktop-light",
+    "missing-desktop-light",
+    "home-desktop-dark",
+    "missing-desktop-dark",
+    "home-mobile-light",
+    "missing-mobile-light",
+    "home-mobile-dark",
+    "missing-mobile-dark"
+  ]
+}

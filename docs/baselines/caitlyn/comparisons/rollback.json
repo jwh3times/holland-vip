@@ -1,0 +1,101 @@
+{
+  "comparedAt": "2026-12-22T18:55:10.869Z",
+  "baseline": {
+    "site": "caitlyn",
+    "kind": "live",
+    "capturedAt": "2026-12-22T18:53:08.968Z",
+    "source": {
+      "repository": "jwh3times/caitlyn-holland-vip",
+      "commit": "30e83bdd2f7519224ac88a492e27754c5adfda65",
+      "deployedAt": "2026-12-22T17:07:34Z",
+      "buildId": "6mhdh4et2G5bKV-OUVb_0"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    }
+  },
+  "candidate": {
+    "site": "caitlyn",
+    "kind": "rollback",
+    "capturedAt": "2026-12-22T18:54:30.197Z",
+    "source": {
+      "repository": "jwh3times/caitlyn-holland-vip",
+      "commit": null,
+      "deployedAt": null,
+      "buildId": "6mhdh4et2G5bKV-OUVb_0"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    }
+  },
+  "verdict": "pass",
+  "findings": [],
+  "skipped": [
+    {
+      "check": "indexing",
+      "reason": "pages.dev adds noindex to a pinned deployment"
+    },
+    {
+      "check": "edge cache",
+      "reason": "the zone caches static files on the live domain only"
+    },
+    {
+      "check": "edge page edits",
+      "reason": "Cloudflare edits these responses on the live domain only"
+    },
+    {
+      "check": "http to https redirect",
+      "reason": "the zone redirects on the live domain only"
+    },
+    {
+      "check": "analytics delivery",
+      "reason": "it depends on the live domain"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "home-desktop-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "missing-desktop-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-desktop-dark",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "missing-desktop-dark",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "missing-mobile-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-dark",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "missing-mobile-dark",
+      "ratio": 0,
+      "sameSize": true
+    }
+  ]
+}

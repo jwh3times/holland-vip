@@ -85,6 +85,13 @@ was made. The untouched export must pass the same comparison.
 
 ## Baselines
 
-Each baseline is a `capture.json` and its screenshots in `docs/baselines/<site>/`. Keep them for at
-least 90 days after the site's cutover and through any longer rollback window. Replace one only by
+Each baseline is a `capture.json` and its screenshots in `docs/baselines/<site>/`. Its
+`comparisons/` folder holds the results that proved it: the intended export and the pinned
+deployment, which pass, and the mismatched copy, which fails. Keep all of it for at least 90 days
+after the site's cutover and through any longer rollback window. Replace a baseline only by
 recapturing the live site, never by hand.
+
+**Caitlyn, 22 December 2026.** Lighthouse measures the live page's LCP at either about 1.1 or about
+1.8 seconds, and every live capture that day held some of each. The recorded median, 1762 ms, is
+from the slower group. Read an LCP advisory, or its absence, against the `samples` of both captures
+and not the medians alone: a candidate that always takes 1.8 seconds would raise none.
