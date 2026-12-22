@@ -21,7 +21,8 @@ const BLOCKING_HEADERS = new Set([
 /**
  * What each kind of target can answer.
  *
- * `liveDomain`: Cloudflare edits the HTML, sets cache lifetimes and redirects plain HTTP.
+ * `liveDomain`: Cloudflare edits the HTML, sets cache lifetimes and redirects plain HTTP and other
+ * host names.
  * `beacon`: Cloudflare adds the Web Analytics beacon; anywhere else there must be none.
  * `noindex`: whether X-Robots-Tag is the site's own, added by the host, or required of the target.
  * `baseline`: whether a capture of it can stand for the production site.

@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { parseSecurityTxt, requireSecurityTxt } from "../../check-production-smoke.mjs";
+import { crashCheck } from "../crash-check.mjs";
 
-const CRASH = "PARITY_RENDER_CRASH";
 const SECTIONS = {
   "projects/": "projects",
   "career.log": "career",
@@ -52,72 +52,127 @@ async function chooseTheme({ page, url }, theme) {
   }
 }
 
+/** Lets a check read a colour as it is painted, whatever notation the stylesheet uses. */
+const exposePaint = (page) =>
+  page.addInitScript(() => {
+    window.parityPaint = (colour) => {
+      const context = new OffscreenCanvas(1, 1).getContext("2d");
+      context.fillStyle = colour;
+      context.fillRect(0, 0, 1, 1);
+      return [...context.getImageData(0, 0, 1, 1).data].join(" ");
+    };
+  });
+
 /**
  * The screenshots mask the heatmap, whose cells change daily, so its fills are recorded here: one
  * colour per level, and the empty level only on days without a contribution.
  */
 async function readHeatmap({ page, url }) {
+  await exposePaint(page);
   await page.goto(url);
   const region = page.getByRole("region", { name: "Contribution heatmap" });
   await region.scrollIntoViewIfNeeded();
   await expect(
     region.getByRole("img", { name: /contributions in the last 12 months/ })
   ).toBeVisible();
-  const cells = await region.locator("[data-level]").evaluateAll((elements) => {
-    const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
-    return elements.map((element) => {
-      context.clearRect(0, 0, 1, 1);
-      context.fillStyle = getComputedStyle(element).backgroundColor;
-      context.fillRect(0, 0, 1, 1);
-      return {
-        level: element.dataset.level,
-        quiet: element.title.startsWith("0 on "),
-        fill: [...context.getImageData(0, 0, 1, 1).data].join(" "),
-      };
-    });
-  });
+  const cells = await region.locator("[data-level]").evaluateAll((elements) =>
+    elements.map((element) => ({
+      level: element.dataset.level,
+      quiet: element.title.startsWith("0 on "),
+      fill: window.parityPaint(getComputedStyle(element).backgroundColor),
+    }))
+  );
   const fills = {};
   for (const { level, quiet, fill } of cells) {
     expect(quiet).toBe(level === "0");
     fills[level] ??= fill;
     expect(fill).toBe(fills[level]);
   }
-  expect(Object.keys(fills)).toEqual(["0", "1", "2", "3", "4"]);
+  expect(Object.keys(fills).sort()).toEqual(["0", "1", "2", "3", "4"]);
   expect(new Set(Object.values(fills)).size).toBe(5);
   return { fills };
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 /**
- * Crashes the hero's terminal while it renders, by patching one chunk for this page only, then
- * clears the fault and retries.
+ * The screenshots mask the timeline, which is drawn to scale up to the build month, so its drawing
+ * is checked here: against its own year labels, every bar must span the dates the log gives.
  */
-async function crashAndRecover({ page, url }) {
-  const property = '"data-testid":"hero-terminal"';
-  let patched = 0;
-  await page.addInitScript(() => {
-    window.parityCrash = true;
-  });
-  await page.route("**/_next/static/chunks/*.js", async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    if (!body.includes(property)) return route.fulfill({ response });
-    patched += 1;
-    return route.fulfill({
-      response,
-      body: body.replace(
-        property,
-        `"data-testid":(()=>{if(window.parityCrash)throw new Error("${CRASH}");return "hero-terminal"})()`
-      ),
-    });
-  });
+async function readTimeline({ page, url }) {
+  await exposePaint(page);
   await page.goto(url);
-  await expect(page.getByRole("heading", { name: "Something went wrong!" })).toBeVisible();
-  expect(patched).toBe(1);
-  await page.evaluate(() => {
-    window.parityCrash = false;
+  await hydrated(page);
+  await page.getByRole("list", { name: "Career timeline" }).scrollIntoViewIfNeeded();
+  const { labels, rows } = await page.evaluate(() => {
+    const list = document.querySelector('ul[aria-label="Career timeline"]');
+    const periods = document.querySelectorAll('ol[aria-label="Career log"] button');
+    const box = (element) => element.getBoundingClientRect();
+    return {
+      labels: [...list.nextElementSibling.querySelectorAll("span:not(:has(*))")]
+        .filter((label) => /^\d{4}$/.test(label.textContent))
+        .map((label) => ({
+          year: Number(label.textContent),
+          x: (box(label).left + box(label).right) / 2,
+        })),
+      rows: [...list.querySelectorAll("button")].map((button, index) => {
+        const lines = [...button.lastElementChild.children];
+        const bar = lines.pop();
+        const style = getComputedStyle(bar);
+        return {
+          company: button.querySelector("span > span").textContent,
+          period: periods[index].textContent,
+          left: box(bar).left,
+          right: box(bar).right,
+          height: box(bar).height,
+          end: box(button.lastElementChild).right,
+          gridlines: lines.map((line) => box(line).left),
+          fill: window.parityPaint(style.backgroundColor),
+          outline: window.parityPaint(style.borderTopColor),
+        };
+      }),
+    };
   });
-  await page.getByRole("button", { name: "Try Again" }).click();
-  await expect(page.getByTestId("hero-terminal")).toBeVisible();
+  const [first, last] = [labels[0], labels.at(-1)];
+  const at = (month, year) =>
+    first.x +
+    ((year + MONTHS.indexOf(month) / 12 - first.year) * (last.x - first.x)) /
+      (last.year - first.year);
+  /** Bars stop 2px short of their end date, and boxes land on fractions of a pixel. */
+  const near = (actual, expected) => expect(Math.abs(actual - expected)).toBeLessThan(4);
+
+  expect(rows).toHaveLength(4);
+  const colours = {};
+  for (const { company, period, left, right, height, end, gridlines, fill, outline } of rows) {
+    const [, from, fromYear, to, toYear] =
+      /([A-Z][a-z]{2}) (\d{4}) - (?:Present|([A-Z][a-z]{2}) (\d{4}))/.exec(period);
+    near(left, at(from, Number(fromYear)));
+    if (to) near(right, at(to, Number(toYear)));
+    else expect(right).toBeLessThan(end);
+    expect(right).toBeGreaterThan(left);
+    expect(height).toBe(20);
+    expect(gridlines).toHaveLength(labels.length);
+    for (const [index, line] of gridlines.entries()) near(line, labels[index].x);
+    colours[company] = { fill, outline };
+  }
+  return { colours };
+}
+
+/** The comparison masks the numbers that follow the build date, so they are checked against it. */
+async function agreeWithBuildDate({ page, url }) {
+  const sitemap = await (await page.request.get(`${url}/sitemap.xml`)).text();
+  const built = Number(/<lastmod>(\d{4})-/.exec(sitemap)[1]);
+  const experience = built - 2013;
+  await page.goto(url);
+  await expect(page.getByRole("contentinfo")).toContainText(`© ${built} Holland`);
+  await expect(page.locator("#top")).toContainText(`${experience}yin production`);
+  const metadata = await page
+    .locator("meta[content]")
+    .evaluateAll((elements) => elements.map(({ content }) => content));
+  for (const text of [metadata.join(" "), await page.locator("main").innerText()]) {
+    const years = text.match(/\b\d+ years\b/g) ?? [];
+    expect(new Set(years)).toEqual(new Set([`${experience} years`]));
+  }
 }
 
 /** What a baseline of holland.vip covers, and how to exercise the site in a browser. */
@@ -219,6 +274,12 @@ export const hollandVip = {
     },
   ],
 
+  /**
+   * A calendar needs one more column when its last week is a new one, and its square cells then make
+   * the heatmap shorter. A mask cannot hide that, so the masked box keeps one height.
+   */
+  screenshotStyle: '[aria-label="Contribution heatmap"] { height: 150px; }',
+
   checks: [
     { name: "navigation reaches every section on desktop", run: followNavigation },
     {
@@ -311,6 +372,13 @@ export const hollandVip = {
         await expect(log.first()).toHaveAttribute("aria-expanded", "false");
       },
     },
+    { name: "the career timeline is drawn to scale in the light theme", run: readTimeline },
+    {
+      name: "the career timeline is drawn to scale in the dark theme",
+      colorScheme: "dark",
+      run: readTimeline,
+    },
+    { name: "years follow the build date", run: agreeWithBuildDate },
     { name: "the contribution heatmap is filled by level in the light theme", run: readHeatmap },
     {
       name: "the contribution heatmap is filled by level in the dark theme",
@@ -372,10 +440,9 @@ export const hollandVip = {
         await expect(page.getByRole("heading", { level: 1 })).toContainText("Jerry Holland");
       },
     },
-    {
-      name: "the error page recovers from a crash",
-      allowProblems: new RegExp(CRASH),
-      run: crashAndRecover,
-    },
+    crashCheck({
+      expression: '"hero-terminal"',
+      recovered: (page) => page.getByTestId("hero-terminal"),
+    }),
   ],
 };

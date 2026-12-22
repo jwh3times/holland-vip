@@ -650,7 +650,18 @@ describe("compareCaptures", () => {
   });
 });
 
-/** What a page was built from: three days of history, a third of them quiet. */
+/** A calendar of `length` days that ends on the last day given, and is quiet on all the others. */
+function calendar(counts: Record<string, number>, length = 365) {
+  const last = Date.parse(Object.keys(counts).at(-1) ?? "");
+  const days: Record<string, number> = {};
+  for (let ago = length - 1; ago >= 0; ago -= 1) {
+    const date = new Date(last - ago * 86_400_000).toISOString().slice(0, 10);
+    days[date] = counts[date] ?? 0;
+  }
+  return days;
+}
+
+/** What a page was built from: a year of history, active only in its last days. */
 const githubData = () => ({
   source: "live" as string | null,
   repositories: {
@@ -664,7 +675,7 @@ const githubData = () => ({
       "heatmap total": 15,
       "heatmap summary": 15,
     } as Record<string, number | null>,
-    days: { "2026-12-20": 12, "2026-12-21": 0, "2026-12-22": 3 } as Record<string, number>,
+    days: calendar({ "2026-12-20": 12, "2026-12-22": 3 }),
   },
 });
 type GithubData = ReturnType<typeof githubData>;
@@ -683,7 +694,7 @@ describe("compareCaptures on a site built from GitHub data", () => {
     const { verdict, findings } = against((data) => {
       data.repositories.Press = { stars: 5, pushed: "2026-12-29" };
       // A year on GitHub drops its oldest days, and merged work can still add to recent ones.
-      data.contributions.days = { "2026-12-21": 1, "2026-12-22": 14, "2026-12-23": 5 };
+      data.contributions.days = calendar({ "2026-12-20": 12, "2026-12-22": 4, "2026-12-23": 4 });
       for (const place of Object.keys(data.contributions.shown)) {
         data.contributions.shown[place] = 20;
       }
@@ -714,9 +725,17 @@ describe("compareCaptures on a site built from GitHub data", () => {
     [
       "a day missing from the calendar",
       (data) => {
+        data.contributions.days = calendar({ "2026-12-20": 12, "2026-12-22": 3 }, 366);
         delete data.contributions.days["2026-12-21"];
       },
       "2026-12-21",
+    ],
+    [
+      "a calendar cut short, whatever its totals",
+      (data) => {
+        data.contributions.days = calendar({ "2026-12-20": 12, "2026-12-22": 3 }, 364);
+      },
+      "only 364 days",
     ],
     ["no source marker", (data) => (data.source = null), "source"],
   ])("fails on %s", (_name, change, message) => {
@@ -728,9 +747,8 @@ describe("compareCaptures on a site built from GitHub data", () => {
   });
 
   it("counts the 30-day stat over the calendar's last 30 days only", () => {
-    const days = Object.fromEntries(
-      Array.from({ length: 31 }, (_, day) => [`2026-10-${String(day + 1).padStart(2, "0")}`, 1])
-    );
+    const october = Array.from({ length: 31 }, (_, day) => String(day + 1).padStart(2, "0"));
+    const days = calendar(Object.fromEntries(october.map((day) => [`2026-10-${day}`, 1])));
     const month = (shown: number) => (data: GithubData) => {
       data.contributions.days = days;
       for (const place of Object.keys(data.contributions.shown)) {
@@ -753,16 +771,21 @@ describe("compareCaptures on a site built from GitHub data", () => {
       "2026-12-01",
     ],
     [
+      "fewer stars",
+      (data) => (data.repositories.Press = { stars: 1, pushed: "2026-12-20" }),
+      "1 stars",
+    ],
+    [
       "a calendar that ends earlier",
       (data) => {
-        data.contributions.days = { "2026-12-19": 0, "2026-12-20": 15, "2026-12-21": 0 };
+        data.contributions.days = calendar({ "2026-12-20": 15, "2026-12-21": 0 });
       },
       "2026-12-21",
     ],
     [
       "less history on the days both cover, as a token that sees less would give",
       (data) => {
-        data.contributions.days = { "2026-12-21": 0, "2026-12-22": 2, "2026-12-23": 13 };
+        data.contributions.days = calendar({ "2026-12-22": 2, "2026-12-23": 13 });
       },
       "2 contributions",
     ],

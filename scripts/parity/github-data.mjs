@@ -9,7 +9,9 @@ import { JSDOM } from "jsdom";
  *   every total the page shows, and the calendar's count for each date
  */
 
-const number = (text) => (/^[\d,]+$/.test(text ?? "") ? Number(text.replaceAll(",", "")) : null);
+/** A count as the page prints it, such as `1,203`, or null for anything else. */
+const parseCount = (text) =>
+  /^[\d,]+$/.test(text ?? "") ? Number(text.replaceAll(",", "")) : null;
 
 /** Reads the GitHub data back out of a page, where it is ordinary text and heatmap cells. */
 export function readGithubData(html) {
@@ -21,10 +23,10 @@ export function readGithubData(html) {
       text: element.textContent.trim(),
     }));
     const stat = (label) =>
-      number(
+      parseCount(
         texts.find(({ text }) => text === label)?.element.previousElementSibling?.textContent.trim()
       );
-    const totalOf = (text) => number(/^([\d,]+) contributions/.exec(text ?? "")?.[1]);
+    const totalOf = (text) => parseCount(/^([\d,]+) contributions/.exec(text ?? "")?.[1]);
 
     const repositories = {};
     for (const card of document.querySelectorAll("#projects article")) {
@@ -34,14 +36,14 @@ export function readGithubData(html) {
         )
         .find(Boolean);
       repositories[card.querySelector("h3").textContent.trim()] = line
-        ? { stars: number(line[1]) ?? 0, pushed: line[2] }
+        ? { stars: parseCount(line[1]) ?? 0, pushed: line[2] }
         : null;
     }
 
     const days = {};
     for (const cell of document.querySelectorAll("[data-level][title]")) {
       const [, count, date] = /^([\d,]+) on (\d{4}-\d{2}-\d{2})$/.exec(cell.title) ?? [];
-      if (date) days[date] = number(count);
+      if (date) days[date] = parseCount(count);
     }
 
     return {
@@ -72,6 +74,8 @@ export function readGithubData(html) {
 }
 
 const DAY = 24 * 60 * 60 * 1000;
+/** GitHub answers with the last year, and the days before it that complete its first week. */
+const CALENDAR_DAYS = 365;
 const sum = (counts) => counts.reduce((total, count) => total + count, 0);
 
 /** Why the data one page shows cannot be right, whatever GitHub answered: it is missing or split. */
@@ -87,6 +91,9 @@ export function findDataProblems({ source, repositories, contributions }) {
 
   const dates = Object.keys(contributions.days);
   if (dates.length === 0) return [...problems, "no contribution calendar"];
+  if (dates.length < CALENDAR_DAYS) {
+    problems.push(`the contribution calendar covers only ${dates.length} days`);
+  }
   for (const [index, date] of dates.entries()) {
     const next = new Date(Date.parse(date) + DAY).toISOString().slice(0, 10);
     if (index < dates.length - 1 && dates[index + 1] !== next) {
@@ -112,9 +119,14 @@ export function findOlderData(before, after) {
   if (before.source !== after.source) {
     changes.push(`built from ${after.source} data, the baseline from ${before.source}`);
   }
-  for (const [name, { pushed }] of Object.entries(after.repositories)) {
-    const known = before.repositories[name]?.pushed;
-    if (known > pushed) changes.push(`${name} was pushed ${pushed}, in the baseline ${known}`);
+  for (const [name, { stars, pushed }] of Object.entries(after.repositories)) {
+    const known = before.repositories[name];
+    if (known?.pushed > pushed) {
+      changes.push(`${name} was pushed ${pushed}, in the baseline ${known.pushed}`);
+    }
+    if (known?.stars > stars) {
+      changes.push(`${name} has ${stars} stars, in the baseline ${known.stars}`);
+    }
   }
   const [was, is] = [before.contributions.days, after.contributions.days];
   const [lastWas, lastIs] = [was, is].map((days) => Object.keys(days).at(-1));

@@ -58,19 +58,26 @@ manifest, is not captured.
 ## GitHub data
 
 `holland.vip` bakes in the Hobby Projects' repository data and the Contribution Activity when it is
-built, so two builds of one commit can differ. The page text and the screenshots mask those parts.
-The capture reads the data itself into `http.githubData`, and `compare` judges it on its own as
+built, so two builds of one commit can differ. The page text, the metadata and the screenshots mask
+those parts, and the ones that follow the build date: years of experience, the current role's
+duration and the copyright year. The capture reads the data itself into `http.githubData`, and `compare` judges it on its own as
 `github data`:
 
-- `BLOCK`: a card without its repository line, an empty calendar or one with a gap, a total that
-  disagrees with the calendar's days, or no source marker.
+- `BLOCK`: a card that is gone or has no repository line, a calendar that is empty, has a gap or
+  covers less than a year, a total that disagrees with the calendar's days, no source marker, or a
+  candidate whose data was not captured.
 - `REVIEW`: data that went backwards. The candidate was built from the committed snapshots, its
-  repositories or calendar are older, or it shows fewer contributions on the days both captures
+  repositories or calendar are older, a repository has fewer stars, or it shows fewer contributions on the days both captures
   cover. The last one points to a build that used another token or account.
 - Newer data passes: later pushes, more stars, and more contributions.
 
-A baseline must come from live data, so a site serving the snapshots is refused as one. The masks
-also hide how the heatmap is drawn, so browser checks record its colour at each level in both themes.
+A baseline must come from live data, so a site serving the snapshots is refused as one.
+
+Browser checks cover what the masks hide. They record the heatmap's colour at each level and the
+timeline's colours in both themes, measure every timeline bar against the dates in the career log,
+and hold the years on the page to the build date in the sitemap. The screenshots differ from what a
+visitor sees in two ways: sections that skip painting while off screen are all painted, and the
+heatmap keeps one height, because a calendar that starts a new week gains a column and shrinks.
 
 To see what the site serves while GitHub is down, build with every request to it failing, from a
 checkout with no `.next/cache`, then capture and compare the export. The verdict is `review`, and
@@ -94,7 +101,8 @@ of target lists them as skipped. They must be checked on the live domain after a
   apart, so a page's links and text and the site's own rules still compare on every target. The
   live domain also sends no `ETag` for what Cloudflare rewrites.
 - Delivery to Web Analytics. Pages also adds the beacon on `pages.dev`, so a rollback target must
-  carry it. An export or a preview must not, and a preview must answer `noindex`.
+  carry it. A live site or a rollback target with a page that does not load exactly one is refused as
+  a baseline. An export or a preview must not, and a preview must answer `noindex`.
 - Whether the site is open to search, when the candidate is a rollback target: `pages.dev` adds its
   own `noindex` to a pinned deployment.
 
@@ -131,7 +139,7 @@ group. Read an LCP advisory, or its absence, against the `samples` of both captu
 and not the medians alone: a candidate that always takes 1.8 seconds would raise none.
 
 **Holland.VIP, 22 December 2026.** All 55 responses send the policy `public/_headers` declares, so
-no cached file still carried an earlier one. The live LCP falls into the same two groups here: a
-capture seven minutes earlier had a median of 1136 ms with all five runs near 1.1 seconds, and this
-one records 1749 ms with four of five in the slower group. Read it against the `samples` too. The
-pinned deployment measured 1065 ms.
+no cached file still carried an earlier one. The live LCP falls into the same two groups here. This
+capture's median, 1089 ms, is from the faster group, with one run of five in the slower. The pinned
+deployment had three of five there, so its passing comparison carries an LCP advisory at 1719 ms.
+Read an advisory against the `samples` in both halves of the comparison.

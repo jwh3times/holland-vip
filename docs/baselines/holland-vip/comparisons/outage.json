@@ -1,9 +1,9 @@
 {
-  "comparedAt": "2026-12-22T20:50:08.256Z",
+  "comparedAt": "2026-12-22T21:14:13.698Z",
   "baseline": {
     "site": "holland-vip",
     "kind": "live",
-    "capturedAt": "2026-12-22T20:48:27.370Z",
+    "capturedAt": "2026-12-22T21:12:14.784Z",
     "source": {
       "repository": "jwh3times/holland-vip",
       "commit": "c5c02b94f76f22e24cda3b4b0821846f6626d432",
@@ -14,12 +14,60 @@
       "platform": "win32",
       "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
       "chromium": "161.0.8219.4"
+    },
+    "performance": {
+      "lighthouse": "13.9.0",
+      "runs": 5,
+      "medians": {
+        "score": 100,
+        "lcp": 1089,
+        "cls": 0.0005,
+        "ttfb": 66,
+        "transferBytes": 1257195
+      },
+      "samples": [
+        {
+          "score": 100,
+          "lcp": 1145,
+          "cls": 0.0005,
+          "ttfb": 71,
+          "transferBytes": 1273334
+        },
+        {
+          "score": 100,
+          "lcp": 1089,
+          "cls": 0.0005,
+          "ttfb": 56,
+          "transferBytes": 1257265
+        },
+        {
+          "score": 100,
+          "lcp": 1089,
+          "cls": 0.0005,
+          "ttfb": 70,
+          "transferBytes": 1257194
+        },
+        {
+          "score": 100,
+          "lcp": 1082,
+          "cls": 0.0005,
+          "ttfb": 66,
+          "transferBytes": 1257189
+        },
+        {
+          "score": 99,
+          "lcp": 1738,
+          "cls": 0.0005,
+          "ttfb": 56,
+          "transferBytes": 1257195
+        }
+      ]
     }
   },
   "candidate": {
     "site": "holland-vip",
     "kind": "export",
-    "capturedAt": "2026-12-22T20:45:40.752Z",
+    "capturedAt": "2026-12-22T21:14:06.014Z",
     "source": {
       "repository": "jwh3times/holland-vip",
       "commit": null,
@@ -50,7 +98,19 @@
       "severity": "review",
       "check": "github data",
       "subject": "/",
+      "message": "Nearcited has 0 stars, in the baseline 2"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
       "message": "causet was pushed 2026-11-16, in the baseline 2026-12-22"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "causet has 0 stars, in the baseline 2"
     },
     {
       "severity": "review",
@@ -62,7 +122,19 @@
       "severity": "review",
       "check": "github data",
       "subject": "/",
+      "message": "Magic Agenda has 0 stars, in the baseline 1"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
       "message": "Press was pushed 2026-11-16, in the baseline 2026-12-22"
+    },
+    {
+      "severity": "review",
+      "check": "github data",
+      "subject": "/",
+      "message": "Press has 0 stars, in the baseline 1"
     },
     {
       "severity": "review",
@@ -110,7 +182,7 @@
   "screenshots": [
     {
       "name": "home-desktop-light",
-      "ratio": 0.0002733233554272682,
+      "ratio": 0.00027311313364383483,
       "sameSize": true
     },
     {
@@ -120,7 +192,7 @@
     },
     {
       "name": "home-desktop-dark",
-      "ratio": 0.0002733233554272682,
+      "ratio": 0.00027311313364383483,
       "sameSize": true
     },
     {
@@ -130,7 +202,7 @@
     },
     {
       "name": "home-mobile-light",
-      "ratio": 0.0005241100904876756,
+      "ratio": 0.0005217432764251731,
       "sameSize": true
     },
     {
@@ -140,7 +212,7 @@
     },
     {
       "name": "home-mobile-dark",
-      "ratio": 0.0005241100904876756,
+      "ratio": 0.0005217432764251731,
       "sameSize": true
     },
     {

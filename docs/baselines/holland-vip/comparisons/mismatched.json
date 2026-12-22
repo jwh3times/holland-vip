@@ -1,9 +1,9 @@
 {
-  "comparedAt": "2026-12-22T20:50:10.173Z",
+  "comparedAt": "2026-12-22T21:14:13.767Z",
   "baseline": {
     "site": "holland-vip",
     "kind": "live",
-    "capturedAt": "2026-12-22T20:48:27.370Z",
+    "capturedAt": "2026-12-22T21:12:14.784Z",
     "source": {
       "repository": "jwh3times/holland-vip",
       "commit": "c5c02b94f76f22e24cda3b4b0821846f6626d432",
@@ -14,12 +14,60 @@
       "platform": "win32",
       "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
       "chromium": "161.0.8219.4"
+    },
+    "performance": {
+      "lighthouse": "13.9.0",
+      "runs": 5,
+      "medians": {
+        "score": 100,
+        "lcp": 1089,
+        "cls": 0.0005,
+        "ttfb": 66,
+        "transferBytes": 1257195
+      },
+      "samples": [
+        {
+          "score": 100,
+          "lcp": 1145,
+          "cls": 0.0005,
+          "ttfb": 71,
+          "transferBytes": 1273334
+        },
+        {
+          "score": 100,
+          "lcp": 1089,
+          "cls": 0.0005,
+          "ttfb": 56,
+          "transferBytes": 1257265
+        },
+        {
+          "score": 100,
+          "lcp": 1089,
+          "cls": 0.0005,
+          "ttfb": 70,
+          "transferBytes": 1257194
+        },
+        {
+          "score": 100,
+          "lcp": 1082,
+          "cls": 0.0005,
+          "ttfb": 66,
+          "transferBytes": 1257189
+        },
+        {
+          "score": 99,
+          "lcp": 1738,
+          "cls": 0.0005,
+          "ttfb": 56,
+          "transferBytes": 1257195
+        }
+      ]
     }
   },
   "candidate": {
     "site": "holland-vip",
     "kind": "export",
-    "capturedAt": "2026-12-22T20:46:25.092Z",
+    "capturedAt": "2026-12-22T21:14:10.587Z",
     "source": {
       "repository": "jwh3times/holland-vip",
       "commit": null,
@@ -488,49 +536,49 @@
       "severity": "block",
       "check": "browser",
       "subject": "home-desktop-light renders cleanly",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "missing-desktop-light renders cleanly",
-      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:58275/__parity-missing__)"
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:60729/__parity-missing__)"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "home-desktop-dark renders cleanly",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "missing-desktop-dark renders cleanly",
-      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:58275/__parity-missing__)"
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:60729/__parity-missing__)"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "home-mobile-light renders cleanly",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "missing-mobile-light renders cleanly",
-      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:58275/__parity-missing__)"
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:60729/__parity-missing__)"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "home-mobile-dark renders cleanly",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "missing-mobile-dark renders cleanly",
-      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:58275/__parity-missing__)"
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:60729/__parity-missing__)"
     },
     {
       "severity": "block",
@@ -542,13 +590,13 @@
       "severity": "block",
       "check": "browser",
       "subject": "navigation reaches every section on desktop",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "navigation reaches every section on mobile",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
@@ -566,13 +614,13 @@
       "severity": "block",
       "check": "browser",
       "subject": "the hero links to the projects and the career log",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "an old link to the biography still lands on it",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
@@ -595,26 +643,44 @@
     {
       "severity": "block",
       "check": "browser",
+      "subject": "the career timeline is drawn to scale in the light theme",
+      "message": "failed: expect(locator).toBeVisible() failed Locator: getByRole('button', { name: /^Theme:/ }) Expected: visible Timeout: 5000ms Error: element(s) not found Call log: - Expect \"toBeVisible\" getByRole('button', { name: /^Theme:/ }) with timeout 5000ms - waiting for getByRole('button', { name: /^Theme:/ }) "
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "the career timeline is drawn to scale in the dark theme",
+      "message": "failed: expect(locator).toBeVisible() failed Locator: getByRole('button', { name: /^Theme:/ }) Expected: visible Timeout: 5000ms Error: element(s) not found Call log: - Expect \"toBeVisible\" getByRole('button', { name: /^Theme:/ }) with timeout 5000ms - waiting for getByRole('button', { name: /^Theme:/ }) "
+    },
+    {
+      "severity": "block",
+      "check": "browser",
+      "subject": "years follow the build date",
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+    },
+    {
+      "severity": "block",
+      "check": "browser",
       "subject": "the contribution heatmap is filled by level in the light theme",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "the contribution heatmap is filled by level in the dark theme",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "the contribution heatmap scrolls sideways on mobile",
-      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
+      "message": "failed: problems: console: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js); console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') i"
     },
     {
       "severity": "block",
       "check": "browser",
       "subject": "a missing page leads home",
-      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:58275/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:58275/__parity-missing__); console: Refused to execute script from 'http:"
+      "message": "failed: problems: console: Refused to execute script from 'http://127.0.0.1:60729/_next/static/chunks/1oyrxi90x4jw8.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled. (http://127.0.0.1:60729/__parity-missing__); console: Refused to execute script from 'http:"
     },
     {
       "severity": "block",
@@ -704,7 +770,7 @@
   "screenshots": [
     {
       "name": "home-desktop-light",
-      "ratio": 0.25049711353431686,
+      "ratio": 0.2501746570952442,
       "sameSize": false
     },
     {
@@ -714,7 +780,7 @@
     },
     {
       "name": "home-desktop-dark",
-      "ratio": 0.23804762668377163,
+      "ratio": 0.23773314318677094,
       "sameSize": false
     },
     {
@@ -724,7 +790,7 @@
     },
     {
       "name": "home-mobile-light",
-      "ratio": 0.31295325088520554,
+      "ratio": 0.3115713259158604,
       "sameSize": false
     },
     {
@@ -734,7 +800,7 @@
     },
     {
       "name": "home-mobile-dark",
-      "ratio": 0.30295786934879665,
+      "ratio": 0.30162261477841235,
       "sameSize": false
     },
     {

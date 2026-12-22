@@ -1,7 +1,7 @@
 {
   "site": "holland-vip",
   "kind": "live",
-  "capturedAt": "2026-12-22T20:48:27.370Z",
+  "capturedAt": "2026-12-22T21:12:14.784Z",
   "source": {
     "repository": "jwh3times/holland-vip",
     "commit": "c5c02b94f76f22e24cda3b4b0821846f6626d432",
@@ -86,7 +86,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 224609,
-        "sha256": "c49e6e7200850846e1ef6fc5c70f495b2a2a5bb9c060c217ed090d0a514c79bd",
+        "sha256": "e3d5d80de962ef7875c2907c85b84df27586741efdc5df82ad7a676c2a674f92",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -155,7 +155,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15966,
-        "sha256": "652dee2dcfe311c355ec0510a519ebc3a9151907ba9ef4fbe7cdcaa98f0d4650",
+        "sha256": "26bfba95cf5f015951a3cd0cfd352457b5482f31b4829eda72284c0c49973dbf",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -183,7 +183,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15966,
-        "sha256": "aebb681c127964a4ccbdd7ce3bc33d0bcf509575ab8be70cf678bb3c8098571b",
+        "sha256": "78a11cdc4a2173fb5eb8ad0c73f269db2afc00266816158b5704932d43e51b2a",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -211,7 +211,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15966,
-        "sha256": "e678c250da04ab7cbfe0d2818b9d1562de71acfaaaa5d21f95ace3af6e000dc0",
+        "sha256": "cf1c4e0105fda7979d04c6f45097f2d712491b1a602592b1c1caf44c0d3c2309",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -234,7 +234,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 224609,
-        "sha256": "a87cac1eacc0f25f209b8279fc1366f5630d7b75037e44e293fed87ec8f63db3",
+        "sha256": "99298534d892d9934cc7fa781e0801af9a73ea9be7cb80c1920765a4f49e51f2",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -303,7 +303,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15752,
-        "sha256": "cac1d6d1042197ef26b8f9b9460045862c8e6dbac3162f6a991678909526b9f8",
+        "sha256": "f75818916b4a86699c8f4ccd4223916fcf01232d2074ea68590a0da6dd81d004",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -326,7 +326,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15752,
-        "sha256": "72b9126c1aa18a4057bf5a5bc37798fbed86e03449d4c372530f19930f370fc3",
+        "sha256": "fcdd4e1455822ceb75809076a286228819aac9f5f69ee20da22e374e1181c002",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -372,7 +372,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15752,
-        "sha256": "9df765b4398a212e92043d3a74f98a720f5835155ce1de16665e87f676ab9164",
+        "sha256": "a2f0fb7b4fc747fb02c23d0ada25700a490eb3063969b2bb79bf5398462e91ab",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -395,7 +395,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15752,
-        "sha256": "1bcb79cea32e8f0720f7ea012747956e8b1f95ce8d800134c42ad06c0f255457",
+        "sha256": "53ecc715b396b1a2129abfee9e52f8237e18b3617ed259535eb60acd4092106f",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -765,7 +765,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15966,
-        "sha256": "7f9c25c9d0dac4d93f39989657054a13a4c98e5e68bd0ec2ee09cb8fde071241",
+        "sha256": "51f43b3d4cf9ab3ade1c20c9f343bb7c1602b08531ab74e4127031e5d93861c9",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -793,7 +793,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15966,
-        "sha256": "32271d8c5281ac03a1fdaec6449409b6d5b7282aad5e641c8c10d3e62aa68a6d",
+        "sha256": "f0875a314853d3b9dc054875a1aa862676cd7c2cd42bf9ca2ba08bb6f9a31451",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -844,7 +844,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15966,
-        "sha256": "08ca7b9c7e17ac64b7d31272ee56f0c9218dec75dedd24d621cd08b98c19a663",
+        "sha256": "c8bc6cdaaa363aa6cf23c988f680c53469ad5172d1064695e1cab705ab536dfa",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -1060,7 +1060,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 224609,
-        "sha256": "0c248e320bc4770247fe149aba6b463165061c63016e09cf94e326ad614b99b9",
+        "sha256": "b98ee25b0e9d36ae1a9b084cc126fb0391f14638acf50f5a65350af5d6eed4d5",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -1088,7 +1088,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 224609,
-        "sha256": "6ace1ea827b12c471ccd63e53421a2db18535a8aaec80d18386a3cc32809e09c",
+        "sha256": "cc7f867a90c6e8f3d7379b3c232bb4faf104085c96ec4478679ccf42ba44ccbd",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -1139,7 +1139,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 224609,
-        "sha256": "8616b467a6a0321b1ffac4603998422333cfbbcaa28ea91fb1ade221c03bf4c3",
+        "sha256": "deab378a03c3fb803c0ea118ae733db78fb7cfc6eb0b5364c85125bd42c18862",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -1185,7 +1185,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15752,
-        "sha256": "115ab2dd3b5d6668a280257e28430816c4cf7d2c1a196413146f37eac95d89b4",
+        "sha256": "09b0360200bab968bfabe57b95edfb478b5573d69ad7a820ede8b98c84810ac4",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -1232,7 +1232,7 @@
           "x-frame-options": "SAMEORIGIN"
         },
         "bytes": 15752,
-        "sha256": "64ea0d0879c54e9b21311b918c4588faa5fc78bdb5c95c89e80f4133185160d2",
+        "sha256": "dcbdab8d897d0bc797bae5a108db055ae36bbc5fc7b149943e0a978c3a140b2b",
         "edgeManaged": null,
         "compressed": true,
         "revalidates": false,
@@ -3439,6 +3439,56 @@
         "ok": true,
         "detail": null
       },
+      "the career timeline is drawn to scale in the light theme": {
+        "ok": true,
+        "detail": {
+          "colours": {
+            "SoftPro": {
+              "fill": "0 92 170 255",
+              "outline": "0 92 170 255"
+            },
+            "Prometheus Group": {
+              "fill": "120 71 163 36",
+              "outline": "117 68 163 255"
+            },
+            "SAS Institute": {
+              "fill": "0 106 50 36",
+              "outline": "0 108 53 255"
+            },
+            "Humboldt Scientific": {
+              "fill": "156 71 0 36",
+              "outline": "154 68 0 255"
+            }
+          }
+        }
+      },
+      "the career timeline is drawn to scale in the dark theme": {
+        "ok": true,
+        "detail": {
+          "colours": {
+            "SoftPro": {
+              "fill": "115 189 255 255",
+              "outline": "115 189 255 255"
+            },
+            "Prometheus Group": {
+              "fill": "205 163 248 36",
+              "outline": "203 161 250 255"
+            },
+            "SAS Institute": {
+              "fill": "99 220 149 36",
+              "outline": "96 218 146 255"
+            },
+            "Humboldt Scientific": {
+              "fill": "248 170 92 36",
+              "outline": "247 171 93 255"
+            }
+          }
+        }
+      },
+      "years follow the build date": {
+        "ok": true,
+        "detail": null
+      },
       "the contribution heatmap is filled by level in the light theme": {
         "ok": true,
         "detail": {
@@ -3506,47 +3556,47 @@
     "lighthouse": "13.9.0",
     "runs": 5,
     "medians": {
-      "score": 99,
-      "lcp": 1749,
-      "cls": 0.0004,
-      "ttfb": 167,
-      "transferBytes": 1257250
+      "score": 100,
+      "lcp": 1089,
+      "cls": 0.0005,
+      "ttfb": 66,
+      "transferBytes": 1257195
     },
     "samples": [
       {
-        "score": 99,
-        "lcp": 1170,
+        "score": 100,
+        "lcp": 1145,
         "cls": 0.0005,
-        "ttfb": 167,
-        "transferBytes": 1271935
+        "ttfb": 71,
+        "transferBytes": 1273334
+      },
+      {
+        "score": 100,
+        "lcp": 1089,
+        "cls": 0.0005,
+        "ttfb": 56,
+        "transferBytes": 1257265
+      },
+      {
+        "score": 100,
+        "lcp": 1089,
+        "cls": 0.0005,
+        "ttfb": 70,
+        "transferBytes": 1257194
+      },
+      {
+        "score": 100,
+        "lcp": 1082,
+        "cls": 0.0005,
+        "ttfb": 66,
+        "transferBytes": 1257189
       },
       {
         "score": 99,
-        "lcp": 1769,
-        "cls": 0.0004,
-        "ttfb": 183,
-        "transferBytes": 1257250
-      },
-      {
-        "score": 99,
-        "lcp": 1745,
-        "cls": 0.0004,
-        "ttfb": 200,
-        "transferBytes": 1257362
-      },
-      {
-        "score": 98,
-        "lcp": 1894,
-        "cls": 0.0004,
-        "ttfb": 145,
-        "transferBytes": 1257236
-      },
-      {
-        "score": 99,
-        "lcp": 1749,
-        "cls": 0.0004,
-        "ttfb": 69,
-        "transferBytes": 1257132
+        "lcp": 1738,
+        "cls": 0.0005,
+        "ttfb": 56,
+        "transferBytes": 1257195
       }
     ]
   },

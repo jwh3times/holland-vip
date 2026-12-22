@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
+import { crashCheck } from "../crash-check.mjs";
 
 const EMAIL = "mailto:caitlyn@holland.vip";
-const CRASH = "PARITY_RENDER_CRASH";
 
 async function followNavigation(page, url, mobile) {
   await page.goto(url);
@@ -20,39 +20,6 @@ async function chooseTheme(page, url, theme) {
   await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(page.locator("html")).toHaveClass(new RegExp(theme));
-}
-
-/**
- * Crashes the navigation while it renders, by patching one chunk for this page only, then clears
- * the fault and retries. The site's benchmarks/csp-error-boundary.mjs uses the same seam.
- */
-async function crashAndRecover(page, url) {
-  const label = '"Open menu"';
-  let patched = 0;
-  await page.addInitScript(() => {
-    window.parityCrash = true;
-  });
-  await page.route("**/_next/static/chunks/*.js", async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    if (!body.includes(label)) return route.fulfill({ response });
-    patched += 1;
-    return route.fulfill({
-      response,
-      body: body.replace(
-        label,
-        `(()=>{if(window.parityCrash)throw new Error("${CRASH}");return ${label}})()`
-      ),
-    });
-  });
-  await page.goto(url);
-  await expect(page.getByRole("heading", { name: "Something went wrong!" })).toBeVisible();
-  expect(patched).toBe(1);
-  await page.evaluate(() => {
-    window.parityCrash = false;
-  });
-  await page.getByRole("button", { name: "Try Again" }).click();
-  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
 }
 
 /** What a baseline of caitlyn.holland.vip covers, and how to exercise the site in a browser. */
@@ -258,11 +225,11 @@ export const caitlyn = {
         await expect(page.getByRole("heading", { level: 1 })).toContainText("Caitlyn Holland");
       },
     },
-    {
-      name: "the error page recovers from a crash",
+    // The site's benchmarks/csp-error-boundary.mjs uses the same seam.
+    crashCheck({
       viewport: "mobile",
-      allowProblems: new RegExp(CRASH),
-      run: ({ page, url }) => crashAndRecover(page, url),
-    },
+      expression: '"Open menu"',
+      recovered: (page) => page.getByRole("button", { name: "Open menu" }),
+    }),
   ],
 };

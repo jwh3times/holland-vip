@@ -1,5 +1,6 @@
 import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { SITES } from "./sites/index.mjs";
 
 const USAGE = `Usage:
   node scripts/parity/mismatch-fixture.mjs create <site> <export> <new directory>
@@ -10,8 +11,8 @@ check   Exits 1 unless a comparison of that copy reported every fault where it w
 
 /**
  * One deliberate fault per kind of evidence, and the finding each must produce. A comparison that
- * misses any of them cannot be trusted to clear a real candidate. `site` limits a fault to the one
- * site that has such evidence.
+ * misses any of them cannot be trusted to clear a real candidate. `needs` names the part of a
+ * profile without which a site has no such evidence.
  */
 const FAULTS = [
   {
@@ -35,7 +36,7 @@ const FAULTS = [
     apply: (root) => edit(join(root, "robots.txt"), "Allow: /", "Disallow: /"),
   },
   {
-    site: "holland-vip",
+    needs: "githubData",
     check: "github data",
     subject: "/",
     // The page's text masks this total, so only the check on the data itself can notice it.
@@ -67,17 +68,22 @@ const FAULTS = [
   },
 ];
 
-const faultsOf = (site) => FAULTS.filter((fault) => !fault.site || fault.site === site);
+function faultsOf(site) {
+  if (!Object.hasOwn(SITES, site)) throw new Error(`Unknown site: ${site}`);
+  return FAULTS.filter(({ needs }) => !needs || SITES[site][needs]);
+}
 
 async function edit(path, before, after) {
   const text = await readFile(path, "utf8");
-  if (text.search(before) === -1) throw new Error(`${path} does not contain ${before}`);
-  await writeFile(path, text.replace(before, after));
+  const edited = text.replace(before, after);
+  if (edited === text) throw new Error(`${path} does not contain ${before}`);
+  await writeFile(path, edited);
 }
 
 async function create(site, exportRoot, destination) {
+  const faults = faultsOf(site);
   await cp(exportRoot, destination, { recursive: true, errorOnExist: true, force: false });
-  for (const { apply } of faultsOf(site)) await apply(destination);
+  for (const { apply } of faults) await apply(destination);
 }
 
 async function check(comparisonFile) {

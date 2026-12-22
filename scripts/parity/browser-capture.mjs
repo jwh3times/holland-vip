@@ -110,6 +110,7 @@ function pageCheck({ name, path, status, viewport, colorScheme }, { url, profile
         path: join(directory, `${name}.png`),
         fullPage: true,
         animations: "disabled",
+        style: profile.screenshotStyle,
         mask: profile.masks.map(({ selector }) => page.locator(selector)),
       });
       return { fonts: [...new Set(state.fonts)].sort() };

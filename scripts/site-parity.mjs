@@ -11,10 +11,8 @@ import { identifyDeployment } from "./parity/identify.mjs";
 import { capturePerformance } from "./parity/performance-capture.mjs";
 import { compareScreenshotFiles } from "./parity/pixels.mjs";
 import { serveExport } from "./parity/serve-export.mjs";
-import { caitlyn } from "./parity/sites/caitlyn.mjs";
-import { hollandVip } from "./parity/sites/holland-vip.mjs";
+import { SITES } from "./parity/sites/index.mjs";
 
-const SITES = { caitlyn, "holland-vip": hollandVip };
 const KINDS = ["live", "preview", "rollback", "export"];
 const EXIT_CODES = { pass: 0, fail: 1, review: 2 };
 const USAGE = `Usage:
@@ -130,17 +128,19 @@ async function compare({ baseline, candidate }) {
     await browser.close();
   }
   const { verdict, findings, skipped } = compareCaptures(before, after, { visual });
-  const identity = ({ site, kind, capturedAt, source, environment }) => ({
+  // Everything a reader needs to weigh the result without the candidate's own capture.
+  const summary = ({ site, kind, capturedAt, source, environment, performance }) => ({
     site,
     kind,
     capturedAt,
     source,
     environment,
+    performance,
   });
   const record = {
     comparedAt: new Date().toISOString(),
-    baseline: identity(before),
-    candidate: identity(after),
+    baseline: summary(before),
+    candidate: summary(after),
     verdict,
     findings,
     skipped,
