@@ -56,6 +56,10 @@ gone wrong.
   `tests/unit/sync-agents-workflow.test.ts` runs that step's script against a local bare `origin`, so
   it covers what the step stages, commits and pushes, but not `SYNC_PAT`, GitHub accepting the push,
   or the checks the push should start. To verify those, open a PR that deliberately leaves drift.
+- **`CodeQL` can fail to start on a head.** The PR stays blocked with every other required check green
+  and no `CodeQL` check reported, though it normally starts within seconds (#408). If
+  `gh api "repos/jwh3times/holland-vip/actions/runs?head_sha=<sha>"` still lists no
+  `dynamic/github-code-scanning/codeql` run after five minutes, push one empty commit to the branch.
 
 ## Reviewing a dependency change
 
@@ -66,6 +70,9 @@ targeted bump should touch only its package's version, `resolved` and `integrity
 
 ## After the merge
 
+- **A live check can read the previous deployment** just after the `Cloudflare Pages` check succeeds,
+  because the edge may still serve it (seen on another site with the same hosting). When a failure
+  shows the old value, run the check again a little later before treating it as real.
 - **Closing an issue doesn't always move its board `Status` to Done.** Re-query the board and set it
   with the mutation ([issue tracker](issue-tracker.md#project-board)) if it is still stale.
 - **A published security advisory keeps `closed_at: null` forever**, and that is correct: `closed` is

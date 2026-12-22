@@ -20,6 +20,10 @@ Traps on the development machine, mostly the maintainer's Windows checkout.
   Before calling it red, run that file alone (`npx vitest run <file>`), then the full suite again
   once the machine is quiet, and say in the PR which run counted. Any other error, or a timeout that
   comes back on a quiet machine, is a real failure.
+- **`next dev` edits `AGENTS.md`**, and a local Playwright run starts it. Unless
+  `experimental.agentUpgrade` is `false`, each start appends a `nextjs-agent-upgrade` block ("Next.js
+  upgrade reminders") when it is missing, separate from the `nextjs-agent-rules` block. That diff is
+  generated, not another session's work, and returns on the next start if removed.
 - **There is no `shellcheck`.** Shell scripts get `bash -n` only; say so rather than implying they
   were linted.
 - **Never print a credential helper's output.** `git credential fill` returned a live GitHub token
