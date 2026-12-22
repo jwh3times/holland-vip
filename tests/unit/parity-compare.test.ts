@@ -583,6 +583,16 @@ describe("compareCaptures", () => {
     });
   });
 
+  it("refuses a baseline whose own capture failed a check", () => {
+    const baseline = liveCapture();
+    baseline.browser.checks["content security policy is enforced"].ok = false;
+    const { verdict, findings } = compare(liveCapture(), SAME_PIXELS, baseline);
+
+    expect(verdict).toBe("fail");
+    expect(findings).toMatchObject([{ severity: "block", check: "baseline" }]);
+    expect(findings[0].message).toContain("content security policy is enforced");
+  });
+
   it("refuses a preview or an export as the baseline", () => {
     for (const baseline of [previewCapture(), exportCapture()]) {
       const { verdict, findings } = compare(liveCapture(), SAME_PIXELS, baseline);

@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { cpus } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +28,7 @@ compare  Exits 0 on a pass, 1 on a regression, 2 when a difference needs a perso
 class UsageError extends Error {}
 
 const captureFile = (directory) => join(directory, "capture.json");
+const comparisonFile = (directory) => join(directory, "comparison.json");
 const screenshotDirectory = (directory) => join(directory, "screenshots");
 
 async function capture({ site, kind, url, export: exportRoot, out }) {
@@ -42,6 +43,8 @@ async function capture({ site, kind, url, export: exportRoot, out }) {
   const browser = await chromium.connect(browserServer.wsEndpoint());
   try {
     await mkdir(out, { recursive: true });
+    // If this capture fails, nothing of an earlier one may pass for its result.
+    for (const stale of [captureFile(out), comparisonFile(out)]) await rm(stale, { force: true });
     const [http, browserResult] = await Promise.all([
       captureHttp({ url: target, profile }),
       captureBrowser({
@@ -137,7 +140,7 @@ async function compare({ baseline, candidate }) {
     skipped,
     screenshots: visual,
   };
-  await writeFile(join(candidate, "comparison.json"), `${JSON.stringify(record, null, 2)}\n`);
+  await writeFile(comparisonFile(candidate), `${JSON.stringify(record, null, 2)}\n`);
   // One difference often covers every path, so say it once with the paths it covers.
   const lines = new Map();
   for (const { severity, check, subject, message } of findings) {

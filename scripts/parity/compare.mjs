@@ -373,6 +373,9 @@ export function compareCaptures(baseline, candidate, { visual = [] } = {}) {
     const message = "a baseline must be the live site or its pinned Pages deployment";
     report.add("block", "baseline", baseline.kind, message);
   }
+  for (const problem of findInconsistencies(baseline)) {
+    report.add("block", "baseline", baseline.kind, problem);
+  }
   compareHttp(report, captures);
 
   if (candidate.browser) compareBrowser(report, baseline, candidate);

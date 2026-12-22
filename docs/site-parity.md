@@ -24,8 +24,10 @@ node scripts/site-parity.mjs compare --baseline docs/baselines/caitlyn --candida
 `compare` exits 0 on a pass, 1 on a regression and 2 when a difference needs a person, and writes
 the full result to `comparison.json` in the candidate's directory. Keep that file with the capture
 whenever the result decides something. The baseline must be the live site or its pinned Pages
-deployment. A capture takes about two minutes, most of it five Lighthouse runs that nothing else
-should compete with.
+deployment, and its own capture must have passed every check.
+
+A capture takes about two minutes. Take it on a quiet machine: a game or another test suite running
+alongside slows the Lighthouse runs and can time out the browser checks.
 
 A site is a profile in `scripts/parity/sites/`: its routes, variants, files, masks and browser
 checks. Adding one there and to `SITES` covers another site.

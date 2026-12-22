@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { mapLimited } from "./pool.mjs";
@@ -32,6 +32,7 @@ async function openPage(
     });
   });
   context.setDefaultTimeout(10_000);
+  context.setDefaultNavigationTimeout(30_000);
   const page = await context.newPage();
   const problems = [];
   page.on("console", (message) => {
@@ -137,12 +138,13 @@ const ANALYTICS_CHECK = {
   name: "analytics delivery",
   liveOnly: true,
   run: async ({ page, url }) => {
-    const delivered = page.waitForResponse(
-      (response) => new URL(response.url()).pathname === RUM_PATH,
-      { timeout: 15_000 }
-    );
-    await page.goto(url);
-    const response = await delivered;
+    // Awaited together, so a page that never loads fails this check instead of the whole capture.
+    const [response] = await Promise.all([
+      page.waitForResponse((candidate) => new URL(candidate.url()).pathname === RUM_PATH, {
+        timeout: 45_000,
+      }),
+      page.goto(url),
+    ]);
     if (!response.ok()) throw new Error(`submission answered ${response.status()}`);
     return { status: response.status() };
   },
@@ -191,6 +193,9 @@ export async function captureBrowser({ browser, url, kind, profile, directory })
     ANALYTICS_CHECK,
     ...profile.checks,
   ].filter(({ liveOnly }) => !liveOnly || kind === "live");
+
+  // A render that fails must not leave an earlier capture's screenshot in its place.
+  for (const { name } of renders) await rm(join(directory, `${name}.png`), { force: true });
 
   const results = await mapLimited(checks, CONCURRENCY, async (check) => {
     const result = await runCheck(browser, check, { url, kind });

@@ -60,6 +60,7 @@ export async function capturePerformance({ url, chromePath }) {
       samples,
     };
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    // Windows can hold the folder for a moment after Chromium exits.
+    await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }

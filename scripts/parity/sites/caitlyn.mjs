@@ -142,6 +142,28 @@ export const caitlyn = {
       },
     },
     {
+      name: "the hero word and fun facts step through every entry",
+      run: async ({ page, url }) => {
+        await page.goto(url);
+        const word = page.getByRole("button", { name: "Next word" });
+        const fact = page.getByRole("button", { name: "Tell me something fun" });
+        const facts = page.locator("section", { has: fact }).getByRole("status");
+        for (const [button, text, count] of [
+          [word, word, 7],
+          [fact, facts, 4],
+        ]) {
+          const first = await text.innerText();
+          const seen = new Set();
+          for (let step = 0; step < count; step += 1) {
+            seen.add(await text.innerText());
+            await button.click();
+          }
+          expect(seen.size).toBe(count);
+          await expect(text).toHaveText(first, { useInnerText: true });
+        }
+      },
+    },
+    {
       name: "the experience timeline shows one role or all of them",
       run: async ({ page, url }) => {
         await page.goto(url);
