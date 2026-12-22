@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
-import { parseCsp } from "../check-production-smoke.mjs";
+import { parseCsp, SECURITY_HEADERS } from "../check-production-smoke.mjs";
 
 /** The review thresholds agreed in #349 and restated in #363. */
-export const THRESHOLDS = {
+const THRESHOLDS = {
   changedPixels: 0.001,
   performanceRuns: 5,
   scoreDrop: 5,
@@ -12,24 +12,41 @@ export const THRESHOLDS = {
   transferGrowth: 0.05,
 };
 
-const SECURITY_HEADERS = new Set([
+const BLOCKING_HEADERS = new Set([
   "content-security-policy",
-  "permissions-policy",
-  "referrer-policy",
-  "strict-transport-security",
-  "x-content-type-options",
-  "x-dns-prefetch-control",
-  "x-frame-options",
+  ...SECURITY_HEADERS.map(([name]) => name),
 ]);
+
+/**
+ * What each kind of target can answer.
+ *
+ * `liveDomain`: Cloudflare edits the HTML, sets cache lifetimes and redirects plain HTTP.
+ * `beacon`: Cloudflare adds the Web Analytics beacon; anywhere else there must be none.
+ * `noindex`: whether X-Robots-Tag is the site's own, added by the host, or required of the target.
+ * `baseline`: whether a capture of it can stand for the production site.
+ */
+const TRAITS = {
+  live: { liveDomain: true, beacon: true, noindex: "own", baseline: true },
+  rollback: { liveDomain: false, beacon: true, noindex: "host", baseline: true },
+  preview: { liveDomain: false, beacon: false, noindex: "required", baseline: false },
+  export: { liveDomain: false, beacon: false, noindex: "own", baseline: false },
+};
 
 /** Floating-point slack, so a change exactly on a threshold counts as reaching it. */
 const EPSILON = 1e-9;
 
-const HOST_ADDED = [
-  "hosting behaviour",
-  "a locally served export has no host cache, compression or added headers",
-];
-const LIVE_EDITS = ["edge page edits", "Cloudflare edits these responses on the live domain only"];
+const HOST_ADDED = {
+  check: "hosting behaviour",
+  reason: "a locally served export has no host cache, compression or added headers",
+};
+const LIVE_EDITS = {
+  check: "edge page edits",
+  reason: "Cloudflare edits these responses on the live domain only",
+};
+const EDGE_CACHE = {
+  check: "edge cache",
+  reason: "the zone caches static files on the live domain only",
+};
 
 const extension = (path) => path.slice(path.lastIndexOf("."));
 const show = (value) => (typeof value === "string" ? value : JSON.stringify(value)) ?? "nothing";
@@ -41,7 +58,9 @@ function sameHeader(name, left, right) {
   return isDeepStrictEqual(parseCsp(left), parseCsp(right));
 }
 
-/** Collects findings, and each check that could not apply, once however many paths it covers. */
+/** The cache lifetime a static file would have without the four hours the zone gives it. */
+const withoutZoneLifetime = (value) => value?.replace("max-age=14400", "max-age=0");
+
 /**
  * @typedef {object} Finding
  * @property {"block" | "review" | "advisory"} severity
@@ -50,6 +69,7 @@ function sameHeader(name, left, right) {
  * @property {string} message
  */
 
+/** Collects findings, and each check that could not apply, once however many paths it covers. */
 class Report {
   /** @type {Finding[]} */
   findings = [];
@@ -64,35 +84,47 @@ class Report {
     this.add(severity, check, subject, `expected ${show(before)}, found ${show(after)}`);
   }
 
-  skip(check, reason) {
+  skip({ check, reason }) {
     this.skipped.set(check, reason);
   }
 }
 
 function compareHeaders(report, path, before, after, { baseline, candidate }) {
-  const crossesLive =
-    baseline.kind !== candidate.kind && [baseline.kind, candidate.kind].includes("live");
+  const crossesLive = TRAITS[baseline.kind].liveDomain !== TRAITS[candidate.kind].liveDomain;
   const names = new Set([...Object.keys(before.headers), ...Object.keys(after.headers)]);
   for (const name of names) {
     const [was, is] = [before.headers[name], after.headers[name]];
     if (name === "x-robots-tag" || sameHeader(name, was, is)) continue;
-    if (SECURITY_HEADERS.has(name)) {
+    if (BLOCKING_HEADERS.has(name)) {
       report.differ("block", name, path, was, is);
-    } else if (candidate.kind === "export") {
-      report.skip(...HOST_ADDED);
-    } else if (name === "cache-control" && crossesLive && /^(file|asset)$/.test(before.role)) {
-      report.skip("edge cache lifetime", "the zone sets it on the live domain only");
+    } else if (candidate.kind === "export" && is === undefined) {
+      report.skip(HOST_ADDED);
+    } else if (
+      crossesLive &&
+      /^(file|asset)$/.test(before.role) &&
+      (name === "accept-ranges" ||
+        (name === "cache-control" && withoutZoneLifetime(was) === withoutZoneLifetime(is)))
+    ) {
+      report.skip(EDGE_CACHE);
     } else {
       report.differ("review", name, path, was, is);
     }
   }
 }
 
-function compareIndexing(report, path, before, after, candidate) {
-  const [was, is] = [before.headers["x-robots-tag"], after.headers["x-robots-tag"]];
-  if (candidate.kind === "live" && was !== is) report.differ("block", "indexing", path, was, is);
-  if (candidate.kind === "preview" && after.status === 200 && !/noindex/i.test(is ?? "")) {
-    report.differ("block", "indexing", path, "noindex on a preview", is);
+function compareIndexing(report, path, before, after, { baseline, candidate }) {
+  const is = after.headers["x-robots-tag"];
+  // A noindex the baseline's host added is not the site's, so the site is expected to have none.
+  const was = TRAITS[baseline.kind].noindex === "own" ? before.headers["x-robots-tag"] : undefined;
+  const { noindex } = TRAITS[candidate.kind];
+  if (noindex === "required") {
+    if (after.status === 200 && !/noindex/i.test(is ?? "")) {
+      report.differ("block", "indexing", path, "noindex on a preview", is);
+    }
+  } else if (was !== is) {
+    if (noindex === "own") report.differ("block", "indexing", path, was, is);
+    else
+      report.skip({ check: "indexing", reason: "pages.dev adds noindex to a pinned deployment" });
   }
 }
 
@@ -108,16 +140,44 @@ function compareResponse(report, path, before, after, captures) {
     report.differ("block", "content type", path, before.contentType, after.contentType);
   }
   compareHeaders(report, path, before, after, captures);
-  compareIndexing(report, path, before, after, captures.candidate);
+  compareIndexing(report, path, before, after, captures);
   if (captures.candidate.kind === "export") {
-    report.skip(...HOST_ADDED);
+    report.skip(HOST_ADDED);
     return;
   }
   for (const [name, check] of [
     ["compressed", "compression"],
     ["revalidates", "revalidation"],
   ]) {
-    if (before[name] && !after[name]) report.differ("review", check, path, true, false);
+    if (!before[name] || after[name]) continue;
+    // The zone drops the ETag of whatever it rewrites, which a baseline from elsewhere still has.
+    const { baseline, candidate } = captures;
+    const rewritten = after.edgeManaged !== null || after.contentType?.includes("html");
+    if (
+      name === "revalidates" &&
+      rewritten &&
+      TRAITS[candidate.kind].liveDomain &&
+      !TRAITS[baseline.kind].liveDomain
+    ) {
+      report.skip(LIVE_EDITS);
+    } else {
+      report.differ("review", check, path, true, false);
+    }
+  }
+}
+
+/** The zone sends plain HTTP to HTTPS, which only a live capture can show. */
+function compareHttpRedirect(report, baseline, candidate) {
+  const check = "http to https redirect";
+  if (!TRAITS[candidate.kind].liveDomain) {
+    report.skip({ check, reason: "the zone redirects on the live domain only" });
+    return;
+  }
+  const [was, is] = [baseline.http.httpRedirect, candidate.http.httpRedirect];
+  if (TRAITS[baseline.kind].liveDomain) {
+    if (!isDeepStrictEqual(was, is)) report.differ("block", check, "http://", was, is);
+  } else if (!is?.location.startsWith("https://")) {
+    report.differ("block", check, "http://", "a redirect to https://", is);
   }
 }
 
@@ -152,7 +212,8 @@ function compareAssets(report, before, after, captures) {
   }
 }
 
-function comparePages(report, before, after, { candidate }) {
+function comparePages(report, before, after, { baseline, candidate }) {
+  const bothLive = TRAITS[baseline.kind].liveDomain && TRAITS[candidate.kind].liveDomain;
   for (const [path, page] of Object.entries(before)) {
     const other = after[path];
     if (!other) {
@@ -173,12 +234,12 @@ function comparePages(report, before, after, { candidate }) {
       const near = (text) => text.slice(Math.max(0, at - 20), at + 60);
       report.differ("block", "text", path, near(page.text), near(other.text));
     }
-    const beacons = candidate.kind === "preview" ? 0 : page.edge.analyticsBeacons;
-    if (candidate.kind !== "export" && other.edge.analyticsBeacons !== beacons) {
+    const beacons = TRAITS[candidate.kind].beacon ? page.edge.analyticsBeacons : 0;
+    if (other.edge.analyticsBeacons !== beacons) {
       report.differ("block", "analytics", path, beacons, other.edge.analyticsBeacons);
     }
-    if (candidate.kind !== "live") {
-      report.skip(...LIVE_EDITS);
+    if (!bothLive) {
+      report.skip(LIVE_EDITS);
       continue;
     }
     for (const edit of ["emailObfuscation", "scriptDetection"]) {
@@ -191,6 +252,7 @@ function comparePages(report, before, after, { candidate }) {
 
 function compareHttp(report, captures) {
   const { baseline, candidate } = captures;
+  const bothLive = TRAITS[baseline.kind].liveDomain && TRAITS[candidate.kind].liveDomain;
   const split = ({ responses }) => {
     const assets = {};
     const named = {};
@@ -207,44 +269,53 @@ function compareHttp(report, captures) {
       continue;
     }
     compareResponse(report, path, record, other, captures);
-    // Pages are compared by content and payloads name the build, so only files keep their bytes.
+    // HTML is compared by content and payloads name the build, so only files keep their bytes.
     if (record.role === "file" && record.sha256 !== other.sha256) {
       report.add("block", "content", path, "the file's bytes changed");
     }
     if (record.edgeManaged === other.edgeManaged) continue;
-    if (candidate.kind === "live") {
+    if (bothLive) {
       report.add("review", "edge managed content", path, "Cloudflare's part of the file changed");
     } else {
-      report.skip(...LIVE_EDITS);
+      report.skip(LIVE_EDITS);
     }
   }
   compareAssets(report, before.assets, after.assets, captures);
   comparePages(report, baseline.http.pages, candidate.http.pages, captures);
-  if (candidate.kind !== "live") {
-    report.skip("http to https redirect", "the zone redirects on the live domain only");
-  } else if (!isDeepStrictEqual(baseline.http.httpRedirect, candidate.http.httpRedirect)) {
-    const [was, is] = [baseline.http.httpRedirect, candidate.http.httpRedirect];
-    report.differ("block", "http to https redirect", "http://", was, is);
-  }
+  compareHttpRedirect(report, baseline, candidate);
 }
 
 function compareBrowser(report, baseline, candidate) {
-  for (const [name, check] of Object.entries(baseline.browser.checks)) {
-    const other = candidate.browser.checks[name];
-    if (check.liveOnly && candidate.kind !== "live") {
-      report.skip(name, "it depends on the live domain");
+  const [before, after] = [baseline.browser.checks, candidate.browser.checks];
+  for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    const [check, other] = [before[name], after[name]];
+    if (check?.liveOnly && !TRAITS[candidate.kind].liveDomain) {
+      report.skip({ check: name, reason: "it depends on the live domain" });
     } else if (!other) {
       report.add("block", "browser", name, "check not run");
     } else if (!other.ok) {
       report.add("block", "browser", name, `failed: ${show(other.detail)}`);
+    } else if (check?.ok && !isDeepStrictEqual(check.detail, other.detail)) {
+      report.differ("block", "browser", name, check.detail, other.detail);
     }
   }
 }
 
 function comparePerformance(report, baseline, candidate) {
+  const versions = [baseline.performance.lighthouse, candidate.performance.lighthouse];
+  if (versions[0] !== versions[1]) {
+    report.differ("review", "environment", "lighthouse", ...versions);
+    report.skip({ check: "performance", reason: "the Lighthouse versions differ" });
+    return;
+  }
   for (const { runs } of [baseline.performance, candidate.performance]) {
     if (runs < THRESHOLDS.performanceRuns) {
-      report.add("block", "performance", "runs", `${runs} runs; medians need at least 5`);
+      report.add(
+        "block",
+        "performance",
+        "runs",
+        `${runs} runs; medians need at least ${THRESHOLDS.performanceRuns}`
+      );
     }
   }
   const [was, is] = [baseline.performance.medians, candidate.performance.medians];
@@ -298,6 +369,10 @@ export function compareCaptures(baseline, candidate, { visual = [] } = {}) {
   if (baseline.site !== candidate.site) {
     report.differ("block", "site", candidate.site, baseline.site, candidate.site);
   }
+  if (!TRAITS[baseline.kind].baseline) {
+    const message = "a baseline must be the live site or its pinned Pages deployment";
+    report.add("block", "baseline", baseline.kind, message);
+  }
   compareHttp(report, captures);
 
   if (candidate.browser) compareBrowser(report, baseline, candidate);
@@ -309,16 +384,17 @@ export function compareCaptures(baseline, candidate, { visual = [] } = {}) {
     report.add("review", "environment", "environment", message);
   }
   if (candidate.kind === "export") {
-    report.skip("performance", "a loopback server says nothing about hosted timings");
-  } else if (!candidate.performance) {
+    const reason = "a loopback server says nothing about hosted timings";
+    report.skip({ check: "performance", reason });
+  } else if (!candidate.performance || !baseline.performance) {
     report.add("block", "capture", "performance", "no performance runs were captured");
   } else if (comparable) {
     comparePerformance(report, baseline, candidate);
   } else {
-    report.skip("performance", "the environments differ");
+    report.skip({ check: "performance", reason: "the environments differ" });
   }
   if (comparable) compareScreenshots(report, baseline, visual);
-  else report.skip("screenshots", "the environments differ");
+  else report.skip({ check: "screenshots", reason: "the environments differ" });
 
   const has = (severity) => report.findings.some((finding) => finding.severity === severity);
   return {
@@ -336,7 +412,7 @@ export function findInconsistencies({ http, browser }) {
   const problems = [];
   const entries = Object.entries(http.responses);
 
-  for (const name of SECURITY_HEADERS) {
+  for (const name of BLOCKING_HEADERS) {
     const groups = [];
     for (const [path, { headers }] of entries) {
       const group = groups.find(({ value }) => sameHeader(name, value, headers[name]));

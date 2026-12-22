@@ -57,7 +57,6 @@ async function crashAndRecover(page, url) {
 
 /** What a baseline of caitlyn.holland.vip covers, and how to exercise the site in a browser. */
 export const caitlyn = {
-  id: "caitlyn",
   liveUrl: "https://caitlyn.holland.vip",
   repository: "jwh3times/caitlyn-holland-vip",
 
@@ -101,6 +100,7 @@ export const caitlyn = {
     "/__next.__PAGE__.txt",
     "/__next._tree.txt",
     "/_not-found/__next._tree.txt",
+    "/_not-found/__next._not-found.__PAGE__.txt",
   ],
   /** Text that follows the build date rather than the content. */
   dynamicText: [{ name: "copyright year", pattern: "© \\d{4}" }],
@@ -139,6 +139,63 @@ export const caitlyn = {
         await expect(email).toHaveAttribute("href", `${EMAIL}?subject=Just%20saying%20hi`);
         await page.getByRole("button", { name: "Women in tech" }).press("Enter");
         await expect(email).toHaveAttribute("href", `${EMAIL}?subject=Women%20in%20tech`);
+      },
+    },
+    {
+      name: "the experience timeline shows one role or all of them",
+      run: async ({ page, url }) => {
+        await page.goto(url);
+        const experience = page.locator("#experience");
+        const roles = experience.getByRole("article");
+        const years = experience.getByRole("radio");
+        await expect(years).toHaveCount(4);
+        const shown = new Set();
+        for (const year of await years.all()) {
+          // The radio itself is visually hidden behind its label.
+          await year.check({ force: true });
+          await expect(roles).toHaveCount(1);
+          shown.add(await roles.innerText());
+        }
+        expect(shown.size).toBe(4);
+        await experience.getByRole("button", { name: "Show all roles" }).click();
+        await expect(roles).toHaveCount(4);
+        await expect(years.first()).toBeDisabled();
+      },
+    },
+    {
+      name: "leadership filters show the entries they count",
+      run: async ({ page, url }) => {
+        await page.goto(url);
+        const leadership = page.locator("#leadership");
+        const filters = leadership.getByRole("group", { name: "Filter leadership" });
+        await expect(filters.getByRole("button")).toHaveCount(4);
+        for (const filter of await filters.getByRole("button").all()) {
+          await filter.click();
+          await expect(filter).toHaveAttribute("aria-pressed", "true");
+          const count = Number(/\d+$/.exec((await filter.innerText()).trim())[0]);
+          await expect(leadership.getByRole("listitem")).toHaveCount(count);
+        }
+      },
+    },
+    {
+      name: "strengths flip and leadership practices explain themselves",
+      run: async ({ page, url }) => {
+        await page.goto(url);
+        const strengths = page.getByRole("list", { name: "CliftonStrengths" });
+        await expect(strengths.getByRole("button")).toHaveCount(5);
+        for (const card of await strengths.getByRole("button").all()) {
+          await card.click();
+          await expect(card).toHaveAttribute("aria-pressed", "true");
+        }
+        const practices = page.getByRole("group", { name: "How I lead" }).getByRole("button");
+        const explanations = new Set();
+        for (const practice of await practices.all()) {
+          await practice.click();
+          await expect(practice).toHaveAttribute("aria-pressed", "true");
+          explanations.add(await page.locator("#about").getByRole("status").innerText());
+        }
+        expect(explanations.size).toBeGreaterThan(1);
+        expect(explanations.size).toBe(await practices.count());
       },
     },
     {

@@ -44,7 +44,7 @@ function liveCapture() {
   const html = "text/html; charset=utf-8";
   const missing = { ...response("missing", html, "404", "no-store"), status: 404 };
   const robots = response("file", "text/plain; charset=utf-8", "robots", EDGE_CACHE);
-  return {
+  const capture = {
     site: "example",
     kind: "live",
     environment: { platform: "win32", chromium: "150.0" },
@@ -74,6 +74,13 @@ function liveCapture() {
           text: "Example Person",
           edge: { analyticsBeacons: 1, emailObfuscation: true, scriptDetection: true },
         },
+        "/nope": {
+          buildId: "build-1",
+          metadata: { lang: "en", title: "Not found", canonical: null, meta: {} },
+          links: ["/"],
+          text: "Page Not Found",
+          edge: { analyticsBeacons: 1, emailObfuscation: false, scriptDetection: true },
+        },
       } as Record<string, Page>,
       httpRedirect: { status: 301, location: "https://example.test/" } as {
         status: number;
@@ -87,11 +94,19 @@ function liveCapture() {
       } as Record<string, { ok: boolean; liveOnly?: boolean; detail: string }>,
     },
     performance: {
+      lighthouse: "13.9.0",
       runs: 5,
       medians: { score: 95, lcp: 1000, cls: 0.01, ttfb: 100, transferBytes: 100_000 },
     },
     screenshots: ["home-desktop-light"],
   };
+  // The zone caches static files, and drops the ETag of whatever it rewrites.
+  for (const record of Object.values(capture.http.responses)) {
+    if (record.role === "file" || record.role === "asset")
+      record.headers["accept-ranges"] = "bytes";
+    record.revalidates = record.contentType !== html && record.edgeManaged === null;
+  }
+  return capture;
 }
 
 type Capture = ReturnType<typeof liveCapture>;
@@ -101,19 +116,41 @@ function previewCapture() {
   const capture = liveCapture();
   capture.kind = "preview";
   capture.http.httpRedirect = null;
-  capture.http.pages["/"].edge = {
-    analyticsBeacons: 0,
-    emailObfuscation: false,
-    scriptDetection: false,
-  };
+  for (const page of Object.values(capture.http.pages)) {
+    page.edge = { analyticsBeacons: 0, emailObfuscation: false, scriptDetection: false };
+  }
   for (const record of Object.values(capture.http.responses)) {
     if (record.role === "file" || record.role === "asset") {
       record.headers["cache-control"] = PAGE_CACHE;
     }
+    delete record.headers["accept-ranges"];
+    record.revalidates = record.status === 200;
     if (record.status === 200) record.headers["x-robots-tag"] = "noindex";
     record.edgeManaged = null;
   }
-  capture.browser.checks["analytics delivery"].ok = false;
+  delete capture.browser.checks["analytics delivery"];
+  return capture;
+}
+
+/** The same build on its pinned Pages deployment, which adds the beacon and its own noindex. */
+function rollbackCapture() {
+  const capture = previewCapture();
+  capture.kind = "rollback";
+  for (const page of Object.values(capture.http.pages)) page.edge.analyticsBeacons = 1;
+  return capture;
+}
+
+/** The same build served locally: only the headers the export itself declares. */
+function exportCapture() {
+  const capture = previewCapture();
+  capture.kind = "export";
+  for (const record of Object.values(capture.http.responses)) {
+    record.compressed = false;
+    record.revalidates = false;
+    delete record.headers["access-control-allow-origin"];
+    delete record.headers["x-robots-tag"];
+  }
+  delete (capture as Partial<Capture>).performance;
   return capture;
 }
 
@@ -142,7 +179,7 @@ describe("compareCaptures", () => {
     expect(verdict).toBe("pass");
     expect(skipped.map(({ check }) => check).sort()).toEqual([
       "analytics delivery",
-      "edge cache lifetime",
+      "edge cache",
       "edge page edits",
       "http to https redirect",
     ]);
@@ -192,6 +229,7 @@ describe("compareCaptures", () => {
       "/nope",
     ],
     ["changed page text", (c) => (c.http.pages["/"].text = "Someone Else"), "text", "/"],
+    ["a blank error page", (c) => (c.http.pages["/nope"].text = ""), "text", "/nope"],
     ["a changed link", (c) => (c.http.pages["/"].links = ["#about"]), "links", "/"],
     [
       "changed metadata",
@@ -234,6 +272,18 @@ describe("compareCaptures", () => {
       (c) => delete c.browser.checks["content security policy is enforced"],
       "browser",
       "content security policy is enforced",
+    ],
+    [
+      "a browser check that recorded something else, such as fewer fonts",
+      (c) => (c.browser.checks["content security policy is enforced"].detail = "img-src"),
+      "browser",
+      "content security policy is enforced",
+    ],
+    [
+      "a failed check the baseline does not have",
+      (c) => (c.browser.checks["a new check"] = { ok: false, detail: "broken" }),
+      "browser",
+      "a new check",
     ],
     ["too few performance runs", (c) => (c.performance.runs = 4), "performance", "runs"],
     ["another site", (c) => (c.site = "other"), "site", "other"],
@@ -336,9 +386,9 @@ describe("compareCaptures", () => {
     ["lost compression", (c) => (c.http.responses["/"].compressed = false), "compression", "/"],
     [
       "lost revalidation",
-      (c) => (c.http.responses["/robots.txt"].revalidates = false),
+      (c) => (c.http.responses["/index.txt"].revalidates = false),
       "revalidation",
-      "/robots.txt",
+      "/index.txt",
     ],
     [
       "an unlisted header",
@@ -420,28 +470,128 @@ describe("compareCaptures", () => {
     expect(skipped.map(({ check }) => check)).toEqual(["performance", "screenshots"]);
   });
 
-  it("still holds a locally served export to the declared policy", () => {
-    const { verdict } = afterChange((c) => {
-      c.kind = "export";
-      delete c.http.responses["/"].headers["content-security-policy"];
-    }, previewCapture);
+  it("does not compare medians from different Lighthouse versions", () => {
+    const { verdict, findings, skipped } = afterChange((c) => {
+      c.performance.lighthouse = "14.0.0";
+      c.performance.medians.lcp = 9000;
+    });
 
-    expect(verdict).toBe("fail");
+    expect(verdict).toBe("review");
+    expect(findings).toMatchObject([{ severity: "review", subject: "lighthouse" }]);
+    expect(skipped.map(({ check }) => check)).toEqual(["performance"]);
   });
 
   it("leaves hosting-only checks out for a locally served export", () => {
-    const { verdict, skipped } = afterChange((c) => {
-      c.kind = "export";
-      for (const record of Object.values(c.http.responses)) {
-        record.revalidates = false;
-        delete record.headers["cache-control"];
-        delete record.headers["access-control-allow-origin"];
-      }
-      delete (c as Partial<Capture>).performance;
+    const { findings, skipped } = compare(exportCapture());
+
+    expect(findings).toEqual([]);
+    expect(skipped.map(({ check }) => check).sort()).toEqual([
+      "analytics delivery",
+      "edge cache",
+      "edge page edits",
+      "hosting behaviour",
+      "http to https redirect",
+      "performance",
+    ]);
+  });
+
+  it.each<[string, (capture: Capture) => void, string, string]>([
+    [
+      "loses its declared policy",
+      (c) => delete c.http.responses["/"].headers["content-security-policy"],
+      "block",
+      "content-security-policy",
+    ],
+    [
+      "would hide the site from search",
+      (c) => (c.http.responses["/"].headers["x-robots-tag"] = "noindex"),
+      "block",
+      "indexing",
+    ],
+    [
+      "builds in a beacon Cloudflare would double",
+      (c) => (c.http.pages["/"].edge.analyticsBeacons = 1),
+      "block",
+      "analytics",
+    ],
+    [
+      "declares a header the site does not send",
+      (c) => (c.http.responses["/"].headers["x-new"] = "1"),
+      "review",
+      "x-new",
+    ],
+  ])("reports an export that %s", (_name, change, severity, check) => {
+    const { findings } = afterChange(change, exportCapture);
+
+    expect(findings).toMatchObject([{ severity, check, subject: "/" }]);
+  });
+
+  it("asks for review when a preview caches a file in a way the zone does not explain", () => {
+    const { findings } = afterChange((c) => {
+      c.http.responses["/robots.txt"].headers["cache-control"] =
+        "public, max-age=31536000, immutable";
     }, previewCapture);
 
-    expect(verdict).toBe("pass");
-    expect(skipped.map(({ check }) => check)).toContain("performance");
+    expect(findings).toMatchObject([
+      { severity: "review", check: "cache-control", subject: "/robots.txt" },
+    ]);
+  });
+
+  it("passes a matching rollback target and says its noindex proves nothing", () => {
+    const { findings, skipped } = compare(rollbackCapture());
+
+    expect(findings).toEqual([]);
+    expect(skipped.map(({ check }) => check)).toContain("indexing");
+  });
+
+  describe("with a baseline recaptured from the pinned deployment", () => {
+    const against = (change: (capture: Capture) => void) => {
+      const candidate = liveCapture();
+      change(candidate);
+      return compare(candidate, SAME_PIXELS, rollbackCapture());
+    };
+
+    it("passes a matching live site", () => {
+      expect(against(() => {}).findings).toEqual([]);
+    });
+
+    it.each<[string, (capture: Capture) => void, string, string?]>([
+      [
+        "analytics are not delivered",
+        (c) => (c.browser.checks["analytics delivery"].ok = false),
+        "browser",
+      ],
+      ["plain HTTP is served", (c) => (c.http.httpRedirect = null), "http to https redirect"],
+      [
+        "plain HTTP redirects to plain HTTP",
+        (c) => (c.http.httpRedirect = { status: 301, location: "http://example.test/" }),
+        "http to https redirect",
+      ],
+      [
+        "a file it does not rewrite stops revalidating",
+        (c) => (c.http.responses["/index.txt"].revalidates = false),
+        "revalidation",
+        "review",
+      ],
+      [
+        "the site is hidden from search",
+        (c) => (c.http.responses["/"].headers["x-robots-tag"] = "noindex"),
+        "indexing",
+      ],
+    ])("still reports a live site when %s", (_name, change, check, severity = "block") => {
+      expect(against(change).findings).toMatchObject([{ severity, check }]);
+    });
+  });
+
+  it("refuses a preview or an export as the baseline", () => {
+    for (const baseline of [previewCapture(), exportCapture()]) {
+      const { verdict, findings } = compare(liveCapture(), SAME_PIXELS, baseline);
+
+      expect(verdict).toBe("fail");
+      expect(findings).toContainEqual(
+        expect.objectContaining({ severity: "block", check: "baseline" })
+      );
+    }
   });
 });
 
@@ -476,6 +626,10 @@ describe("findInconsistencies", () => {
     capture.http.responses["/nope"].status = 200;
     capture.browser.checks["content security policy is enforced"].ok = false;
 
-    expect(findInconsistencies(capture)).toHaveLength(3);
+    expect(findInconsistencies(capture)).toEqual([
+      "/ answered 500, not 200",
+      "/nope answered 200, not 404",
+      expect.stringContaining("content security policy is enforced"),
+    ]);
   });
 });

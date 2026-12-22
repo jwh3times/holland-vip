@@ -22,7 +22,8 @@ const USAGE = `Usage:
 
 capture  live needs no --url; export needs --export, a static export to serve; the others need --url.
          Exits 1 when the target disagrees with itself and cannot be a baseline.
-compare  Exits 0 on a pass, 1 on a regression, 2 when a difference needs a person's review.`;
+compare  Exits 0 on a pass, 1 on a regression, 2 when a difference needs a person's review, and
+         writes the result to comparison.json beside the candidate's capture.`;
 
 class UsageError extends Error {}
 
@@ -51,7 +52,7 @@ async function capture({ site, kind, url, export: exportRoot, out }) {
         directory: screenshotDirectory(out),
       }),
     ]);
-    const { buildId } = http.pages["/"];
+    const buildId = http.pages["/"]?.buildId ?? null;
     const deployment =
       kind === "live" ? await identifyDeployment({ ...profile, buildId }) : undefined;
     // Alone and last: anything else running at the same time would distort the timings.
@@ -120,6 +121,23 @@ async function compare({ baseline, candidate }) {
     await browser.close();
   }
   const { verdict, findings, skipped } = compareCaptures(before, after, { visual });
+  const identity = ({ site, kind, capturedAt, source, environment }) => ({
+    site,
+    kind,
+    capturedAt,
+    source,
+    environment,
+  });
+  const record = {
+    comparedAt: new Date().toISOString(),
+    baseline: identity(before),
+    candidate: identity(after),
+    verdict,
+    findings,
+    skipped,
+    screenshots: visual,
+  };
+  await writeFile(join(candidate, "comparison.json"), `${JSON.stringify(record, null, 2)}\n`);
   // One difference often covers every path, so say it once with the paths it covers.
   const lines = new Map();
   for (const { severity, check, subject, message } of findings) {
@@ -132,12 +150,13 @@ async function compare({ baseline, candidate }) {
   return EXIT_CODES[verdict];
 }
 
-export async function main(args) {
+async function main(args) {
   const [command, ...rest] = args;
-  const text = (names) => Object.fromEntries(names.map((name) => [name, { type: "string" }]));
+  const stringOptions = (names) =>
+    Object.fromEntries(names.map((name) => [name, { type: "string" }]));
   const commands = {
-    capture: [capture, text(["site", "kind", "url", "export", "out"])],
-    compare: [compare, text(["baseline", "candidate"])],
+    capture: [capture, stringOptions(["site", "kind", "url", "export", "out"])],
+    compare: [compare, stringOptions(["baseline", "candidate"])],
   };
   try {
     if (!Object.hasOwn(commands, command ?? "")) throw new UsageError();

@@ -1,27 +1,46 @@
 import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+
+const USAGE = `Usage:
+  node scripts/parity/mismatch-fixture.mjs create <export> <new directory>
+  node scripts/parity/mismatch-fixture.mjs check <comparison.json>
+
+create  Copies an export and breaks one thing per kind of evidence.
+check   Exits 1 unless a comparison of that copy reported every fault where it was made.`;
 
 /**
  * One deliberate fault per kind of evidence, and the finding each must produce. A comparison that
  * misses any of them cannot be trusted to clear a real candidate.
  */
-export const FAULTS = [
+const FAULTS = [
   {
-    finding: "content-security-policy",
+    check: "content-security-policy",
+    subject: "/",
     apply: (root) => edit(join(root, "_headers"), "form-action 'none'", "form-action 'self'"),
   },
   {
-    finding: "metadata: title",
+    check: "metadata: title",
+    subject: "/",
     apply: (root) => edit(join(root, "index.html"), "<title>", "<title>Mismatched "),
   },
   {
-    finding: "content",
+    check: "text",
+    subject: "/nested/__parity-missing__",
+    apply: (root) => edit(join(root, "404.html"), "</h1>", " mismatched</h1>"),
+  },
+  {
+    check: "content",
+    subject: "/robots.txt",
     apply: (root) => edit(join(root, "robots.txt"), "Allow: /", "Disallow: /"),
   },
-  { finding: "status", apply: (root) => rm(join(root, "icon.svg")) },
   {
-    finding: "screenshot",
+    check: "status",
+    subject: "/icon.svg",
+    apply: (root) => rm(join(root, "icon.svg")),
+  },
+  {
+    check: "screenshot",
+    subject: "home-desktop-light",
     apply: async (root) => {
       const chunks = join(root, "_next/static/chunks");
       const sheet = (await readdir(chunks)).find((name) => name.endsWith(".css"));
@@ -30,7 +49,8 @@ export const FAULTS = [
     },
   },
   {
-    finding: "browser",
+    check: "browser",
+    subject: "home-desktop-light renders cleanly",
     apply: async (root) => {
       const html = await readFile(join(root, "index.html"), "utf8");
       const [chunk] = /_next\/static\/chunks\/[\w.~-]+\.js/.exec(html);
@@ -45,19 +65,28 @@ async function edit(path, before, after) {
   await writeFile(path, text.replace(before, after));
 }
 
-/** Copies an export to a new directory and applies every fault to the copy. */
-export async function createMismatchFixture(exportRoot, destination) {
+async function create(exportRoot, destination) {
   await cp(exportRoot, destination, { recursive: true, errorOnExist: true, force: false });
   for (const { apply } of FAULTS) await apply(destination);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  const [exportRoot, destination] = process.argv.slice(2);
-  if (!exportRoot || !destination) {
-    console.error("Usage: node scripts/parity/mismatch-fixture.mjs <export> <new directory>");
-    process.exitCode = 1;
-  } else {
-    await createMismatchFixture(resolve(exportRoot), resolve(destination));
-    console.log(`Faults that must be reported: ${FAULTS.map(({ finding }) => finding).join(", ")}`);
+async function check(comparisonFile) {
+  const { findings } = JSON.parse(await readFile(comparisonFile, "utf8"));
+  for (const fault of FAULTS) {
+    const reported = findings.some(
+      ({ check: name, subject }) => name === fault.check && subject === fault.subject
+    );
+    console.log(`${reported ? "reported" : "MISSED  "} ${fault.check} on ${fault.subject}`);
+    if (!reported) process.exitCode = 1;
   }
+}
+
+const [command, ...paths] = process.argv.slice(2);
+if (command === "create" && paths.length === 2) {
+  await create(...paths.map((path) => resolve(path)));
+} else if (command === "check" && paths.length === 1) {
+  await check(resolve(paths[0]));
+} else {
+  console.error(USAGE);
+  process.exitCode = 1;
 }

@@ -21,8 +21,11 @@ node scripts/site-parity.mjs capture --site caitlyn --kind export --export <out>
 node scripts/site-parity.mjs compare --baseline docs/baselines/caitlyn --candidate <directory>
 ```
 
-`compare` exits 0 on a pass, 1 on a regression and 2 when a difference needs a person. A capture
-takes about two minutes, most of it five Lighthouse runs that nothing else should compete with.
+`compare` exits 0 on a pass, 1 on a regression and 2 when a difference needs a person, and writes
+the full result to `comparison.json` in the candidate's directory. Keep that file with the capture
+whenever the result decides something. The baseline must be the live site or its pinned Pages
+deployment. A capture takes about two minutes, most of it five Lighthouse runs that nothing else
+should compete with.
 
 A site is a profile in `scripts/parity/sites/`: its routes, variants, files, masks and browser
 checks. Adding one there and to `SITES` covers another site.
@@ -40,8 +43,11 @@ Screenshots need review above 0.1% changed pixels, where a pixel counts once a c
 than 8 of 255, or on any size change. Performance is flagged at a 5-point score drop, 10% LCP
 growth, 0.02 CLS, 20% TTFB growth or 5% transfer growth.
 
-Build output is compared by type, because Next.js renames a chunk whenever its bytes change: every
-candidate asset must load with the baseline's headers, and the font files must be identical.
+Every HTML answer, error pages and URL variants included, is compared by its metadata, links and
+text. Build output is compared by type, because Next.js renames a chunk whenever its bytes change:
+every candidate asset must load with the baseline's headers, and the font files must be identical.
+Assets are found by following references, so a file that nothing references, such as a per-build
+manifest, is not captured.
 
 ## Checks only the live domain can answer
 
@@ -49,25 +55,31 @@ Cloudflare changes these on the custom domain and on no preview or `pages.dev` h
 of target lists them as skipped. They must be checked on the live domain after a switch.
 
 - Plain HTTP redirecting to HTTPS.
-- The four-hour cache lifetime on static files. Elsewhere they revalidate on every request.
+- The four-hour cache lifetime and byte ranges on static files. Elsewhere they must revalidate on
+  every request, and any other lifetime is reported.
 - Email obfuscation and the script-detection snippet in the HTML, and the managed crawler rules
   ahead of the site's own `robots.txt`. The capture undoes the first and fingerprints the last
-  apart, so a page's links and text and the site's own rules still compare on every target.
+  apart, so a page's links and text and the site's own rules still compare on every target. The
+  live domain also sends no `ETag` for what Cloudflare rewrites.
 - Delivery to Web Analytics. Pages also adds the beacon on `pages.dev`, so a rollback target must
-  carry it; a preview must not, and must answer `noindex`.
+  carry it. An export or a preview must not, and a preview must answer `noindex`.
+- Whether the site is open to search, when the candidate is a rollback target: `pages.dev` adds its
+  own `noindex` to a pinned deployment.
 
 ## Environment
 
 Pixels and timings only compare within one environment, so a capture records its platform, CPU and
-Chromium version and `compare` skips both when they differ. To compare elsewhere, such as in CI,
+Chromium version and `compare` skips both when they differ. It also skips medians from different
+Lighthouse versions. To compare elsewhere, such as in CI,
 first recapture the baseline there from the pinned Pages deployment (`--kind rollback`). Its URL is
 in the private companion's `verification/` folder.
 
 ## Proving the comparison
 
-`scripts/parity/mismatch-fixture.mjs <export> <new directory>` copies an export and breaks one thing
-per kind of evidence. Capture it with `--kind export` and compare it: every fault it prints must be
-reported. A clean copy of the same export must report none.
+`scripts/parity/mismatch-fixture.mjs create <export> <new directory>` copies an export and breaks one
+thing per kind of evidence. Capture the copy with `--kind export`, compare it, then run
+`mismatch-fixture.mjs check <comparison.json>`, which fails unless every fault was reported where it
+was made. The untouched export must pass the same comparison.
 
 ## Baselines
 

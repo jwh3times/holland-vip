@@ -16,7 +16,7 @@ const MIME = {
 };
 
 /** The headers a `_headers` file declares under `/*`, the only rule either site uses. */
-export function parseHeadersFile(text) {
+function parseHeadersFile(text) {
   const headers = {};
   let inGlobalRule = false;
   for (const line of text.split(/\r?\n/)) {
@@ -34,6 +34,15 @@ export function parseHeadersFile(text) {
 }
 
 /**
+ * The path a file is served at. Next.js joins a payload's route segments with dots, but a Windows
+ * build writes them as folders, so `__next.a/b.txt` is served as `__next.a.b.txt`.
+ */
+function hostedPath(file) {
+  const [, folder, payload] = /^(.*\/)?(__next\..*)$/.exec(file) ?? [];
+  return payload ? `/${folder ?? ""}${payload.replaceAll("/", ".")}` : `/${file}`;
+}
+
+/**
  * Serves a static export on a free loopback port with the Pages routing both sites rely on:
  * `_headers` on every response, a 308 from `.html`, `/index` and trailing-slash variants to the
  * clean URL, and `404.html` with a real 404. It has no edge cache, compression or injection, so
@@ -44,7 +53,7 @@ export async function serveExport(root) {
   for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const path = join(entry.parentPath, entry.name);
-    files.set(`/${relative(root, path).replaceAll("\\", "/")}`, await readFile(path));
+    files.set(hostedPath(relative(root, path).replaceAll("\\", "/")), await readFile(path));
   }
   if (!files.has("/index.html") || !files.has("/404.html")) {
     throw new Error(`${root} is not a static export: index.html and 404.html are required`);

@@ -257,6 +257,31 @@ describe("captureHttp", () => {
     });
   });
 
+  it("serves a nested payload under its hosted name when Windows split it into a folder", async () => {
+    const files = { ...EXPORT, "_not-found/__next._not-found/__PAGE__.txt": "0:payload" };
+    const payload = "/_not-found/__next._not-found.__PAGE__.txt";
+    const { responses } = await captureHttp({
+      url: await site(files),
+      profile: { ...ONLY_HOME, payloads: [payload] },
+    });
+
+    expect(responses[payload]).toMatchObject({ status: 200, bytes: 9 });
+  });
+
+  it("reads every variant and error page too, not only their status", async () => {
+    const { pages } = await captureHttp({ url: await site(), profile: PROFILE });
+
+    expect(Object.keys(pages)).toEqual([
+      "/",
+      "/_next/static/nope.js",
+      "/index.html",
+      "/index/",
+      "/nope",
+    ]);
+    expect(pages["/index/"].text).toBe(pages["/"].text);
+    expect(pages["/nope"]).toMatchObject({ metadata: { title: "Missing" }, text: "404" });
+  });
+
   it("separates what Cloudflare injects on the live domain from the page itself", async () => {
     const [plain, live] = await Promise.all(
       [HOME, EDGE_HOME].map(async (home) =>

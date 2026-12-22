@@ -65,6 +65,7 @@ take any new port from it, the lowest unused first, and add it to this table.
 | 3100  | Playwright's `serve out` in CI and with `E2E_TARGET=build` | `playwright.config.ts` `webServer.command`                          |
 | 41800 | `npm run preview` (`npx serve out -l 41800`)               | `package.json` `preview`                                            |
 | —     | Lighthouse CI serves `out/` on an ephemeral port           | `lighthouserc.cjs` `staticDistDir`                                  |
+| —     | `site-parity.mjs` serves an export on an ephemeral port    | `scripts/parity/serve-export.mjs` `serveExport`                     |
 
 `next dev -p` stops with an error when its port is taken. `serve` 14 does not: it silently moves to a
 random port (its `--no-port-switching` flag is a no-op), so check the URL it prints.

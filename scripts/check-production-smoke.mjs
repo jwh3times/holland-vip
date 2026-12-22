@@ -16,7 +16,7 @@ const PRODUCTION_WWW_URL = "https://www.holland.vip/";
 const HEADERS_FILE = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "_headers");
 
 /** The headers other than the CSP that every response carries, and what each must contain. */
-const SECURITY_HEADERS = [
+export const SECURITY_HEADERS = [
   ["strict-transport-security", ["max-age=31536000", "includeSubDomains"]],
   ["x-content-type-options", ["nosniff"]],
   ["x-frame-options", ["SAMEORIGIN"]],

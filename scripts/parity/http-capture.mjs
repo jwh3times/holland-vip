@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readPage } from "./page-content.mjs";
+import { mapLimited } from "./pool.mjs";
 
 /**
  * @typedef {object} ResponseRecord
@@ -42,6 +43,7 @@ const INCIDENTAL_HEADERS = new Set([
 const MAX_REDIRECTS = 5;
 const MANAGED_ROBOTS_END = "# END Cloudflare Managed Content";
 const ATTEMPTS = 3;
+/** Few enough that a capture never floods a host. */
 const CONCURRENCY = 8;
 const ASSET_REFERENCE = /(?:\/_next\/)?static\/(?:chunks|media)\/[\w./~-]+\.\w+/g;
 const RELATIVE_URL = /url\(["']?(\.\.?\/[^"')]+)["']?\)/g;
@@ -60,20 +62,6 @@ async function request(url, init = {}) {
       await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
     }
   }
-}
-
-/** Run `task` over `items` with a bounded number in flight, so a capture never floods a host. */
-async function mapLimited(items, task) {
-  const results = new Array(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next++;
-      results[index] = await task(items[index]);
-    }
-  };
-  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  return results;
 }
 
 /** A redirect target relative to the captured origin, so targets on other hosts compare equal. */
@@ -110,7 +98,8 @@ async function captureResponse(origin, path) {
   while (response.status >= 300 && response.status < 400 && response.headers.has("location")) {
     const location = response.headers.get("location");
     redirects.push({ status: response.status, location: localLocation(location, url) });
-    if (redirects.length > MAX_REDIRECTS) throw new Error(`${path} redirects more than 5 times`);
+    if (redirects.length > MAX_REDIRECTS)
+      throw new Error(`${path} redirects more than ${MAX_REDIRECTS} times`);
     await response.body?.cancel();
     url = new URL(location, url);
     response = await request(url);
@@ -161,13 +150,13 @@ function referencedAssets(text, path) {
  * @returns {Promise<{
  *   responses: Record<string, ResponseRecord>,
  *   pages: Record<string, ReturnType<typeof readPage>>,
- * }>}
+ * }>} `pages` holds the content of every HTML answer, error pages included
  */
 export async function captureHttp({ url, profile }) {
   const bodies = new Map();
   const records = new Map();
   const capture = (role, paths) =>
-    mapLimited(paths, async (path) => {
+    mapLimited(paths, CONCURRENCY, async (path) => {
       const { body, record } = await captureResponse(url, path);
       records.set(path, { role, ...record });
       if (/html|css|javascript/.test(record.contentType ?? "")) {
@@ -182,7 +171,11 @@ export async function captureHttp({ url, profile }) {
   await capture("payload", profile.payloads ?? []);
 
   const pages = Object.fromEntries(
-    profile.pages.map((path) => [path, readPage(bodies.get(path), profile)])
+    [...records]
+      .filter(([, { role }]) => ["page", "variant", "missing"].includes(role))
+      .filter(([, { contentType }]) => contentType?.includes("html"))
+      .map(([path]) => [path, readPage(bodies.get(path), profile)])
+      .sort(([left], [right]) => (left < right ? -1 : 1))
   );
 
   // Stylesheets name fonts and scripts name lazy chunks, so keep following until nothing is new.

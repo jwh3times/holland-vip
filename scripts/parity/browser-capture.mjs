@@ -1,6 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
+import { mapLimited } from "./pool.mjs";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const VIEWPORTS = {
@@ -8,6 +9,7 @@ const VIEWPORTS = {
   mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 };
 const SCHEMES = ["light", "dark"];
+const CONCURRENCY = 4;
 const RUM_PATH = "/cdn-cgi/rum";
 /** Web Analytics refuses submissions from any host but the live domain. */
 const REFUSED_ANALYTICS = /cloudflareinsights\.com\/cdn-cgi\/rum/;
@@ -183,20 +185,16 @@ export async function captureBrowser({ browser, url, kind, profile, directory })
       },
     ])
   );
-  const pending = [
+  const checks = [
     ...renders.map((render) => pageCheck(render, context)),
     POLICY_CHECK,
     ANALYTICS_CHECK,
     ...profile.checks,
   ].filter(({ liveOnly }) => !liveOnly || kind === "live");
 
-  const results = new Map(pending.map(({ name }) => [name, undefined]));
-  const worker = async () => {
-    for (let check = pending.shift(); check; check = pending.shift()) {
-      const result = await runCheck(browser, check, { url, kind });
-      results.set(check.name, { ...(check.liveOnly && { liveOnly: true }), ...result });
-    }
-  };
-  await Promise.all(Array.from({ length: 4 }, worker));
+  const results = await mapLimited(checks, CONCURRENCY, async (check) => {
+    const result = await runCheck(browser, check, { url, kind });
+    return [check.name, { ...(check.liveOnly && { liveOnly: true }), ...result }];
+  });
   return { checks: Object.fromEntries(results), screenshots: renders.map(({ name }) => name) };
 }
