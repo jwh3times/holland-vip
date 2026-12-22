@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.80] - 2026-12-22
+
+### Changed
+
+- The merging guide says what to do when CodeQL never starts on a pull request, and to run a live
+  check again when it shows the old site just after a deploy. The local-runs guide explains the
+  upgrade-reminders block that `next dev` adds to `AGENTS.md`.
+
 ## [1.6.79] - 2026-12-22
 
 ### Security
