@@ -73,7 +73,13 @@ jobs:
           if [ -n "$(git status --porcelain .claude/skills .codex)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add .claude/skills .codex
+            # Stage only a path that drifted: `git add` fails on one that matches
+            # nothing, and .codex does not exist while there are no subagents.
+            for path in .claude/skills .codex; do
+              if [ -n "$(git status --porcelain "$path")" ]; then
+                git add "$path"
+              fi
+            done
             git commit -m "chore: sync generated agent artifacts"
             # The empty value resets any inherited helper list: without it a
             # globally configured helper answers first and this one is never
