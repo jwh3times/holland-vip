@@ -1,0 +1,189 @@
+import { expect } from "@playwright/test";
+
+const EMAIL = "mailto:caitlyn@holland.vip";
+const CRASH = "PARITY_RENDER_CRASH";
+
+async function followNavigation(page, url, mobile) {
+  await page.goto(url);
+  const navigation = page.getByRole("navigation");
+  for (const name of ["About", "Skills", "Experience", "Leadership", "Contact"]) {
+    if (mobile) await navigation.getByRole("button", { name: "Open menu" }).click();
+    await navigation.getByRole("link", { name, exact: true }).click();
+    await expect(page.locator(`#${name.toLowerCase()}`)).toBeInViewport();
+  }
+}
+
+async function chooseTheme(page, url, theme) {
+  await page.goto(url);
+  await page.getByRole("button", { name: `Activate ${theme} mode` }).click();
+  await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+}
+
+/**
+ * Crashes the navigation while it renders, by patching one chunk for this page only, then clears
+ * the fault and retries. The site's benchmarks/csp-error-boundary.mjs uses the same seam.
+ */
+async function crashAndRecover(page, url) {
+  const label = '"Open menu"';
+  let patched = 0;
+  await page.addInitScript(() => {
+    window.parityCrash = true;
+  });
+  await page.route("**/_next/static/chunks/*.js", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    if (!body.includes(label)) return route.fulfill({ response });
+    patched += 1;
+    return route.fulfill({
+      response,
+      body: body.replace(
+        label,
+        `(()=>{if(window.parityCrash)throw new Error("${CRASH}");return ${label}})()`
+      ),
+    });
+  });
+  await page.goto(url);
+  await expect(page.getByRole("heading", { name: "Something went wrong!" })).toBeVisible();
+  expect(patched).toBe(1);
+  await page.evaluate(() => {
+    window.parityCrash = false;
+  });
+  await page.getByRole("button", { name: "Try Again" }).click();
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+}
+
+/** What a baseline of caitlyn.holland.vip covers, and how to exercise the site in a browser. */
+export const caitlyn = {
+  id: "caitlyn",
+  liveUrl: "https://caitlyn.holland.vip",
+  repository: "jwh3times/caitlyn-holland-vip",
+
+  pages: ["/", "/404", "/_not-found"],
+  variants: [
+    "/?utm_source=parity",
+    "/index",
+    "/index.html",
+    "/index/",
+    "/404.html",
+    "/404/",
+    "/_not-found.html",
+    "/_not-found/",
+  ],
+  missing: [
+    "/__parity-missing__",
+    "/__parity-missing__/",
+    "/__parity-missing__.html",
+    "/nested/__parity-missing__",
+    "/__parity-missing__.png",
+    "/_next/static/chunks/__parity-missing__.js",
+    // Hosting configuration, consumed by the platform and never served.
+    "/_headers",
+  ],
+  files: [
+    "/apple-touch-icon.png",
+    "/favicon.ico",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/icon-maskable-512.png",
+    "/icon.svg",
+    "/manifest.json",
+    "/og-image.png",
+    "/robots.txt",
+    "/sitemap.xml",
+  ],
+  /** React flight payloads: their bytes name the build, so only their responses are compared. */
+  payloads: [
+    "/index.txt",
+    "/_not-found.txt",
+    "/__next.__PAGE__.txt",
+    "/__next._tree.txt",
+    "/_not-found/__next._tree.txt",
+  ],
+  /** Text that follows the build date rather than the content. */
+  dynamicText: [{ name: "copyright year", pattern: "© \\d{4}" }],
+  masks: [
+    { selector: "footer p:nth-of-type(2)", reason: "the copyright year follows the build date" },
+    {
+      selector: "#experience fieldset",
+      reason: "the timeline is drawn to scale up to the build month",
+    },
+  ],
+
+  checks: [
+    {
+      name: "navigation reaches every section on desktop",
+      run: ({ page, url }) => followNavigation(page, url, false),
+    },
+    {
+      name: "navigation reaches every section on mobile",
+      viewport: "mobile",
+      run: ({ page, url }) => followNavigation(page, url, true),
+    },
+    {
+      name: "a light visitor's dark choice survives a reload",
+      run: ({ page, url }) => chooseTheme(page, url, "dark"),
+    },
+    {
+      name: "a dark visitor's light choice survives a reload",
+      colorScheme: "dark",
+      run: ({ page, url }) => chooseTheme(page, url, "light"),
+    },
+    {
+      name: "contact topics address the email",
+      run: async ({ page, url }) => {
+        await page.goto(url);
+        const email = page.getByRole("link", { name: "Send Me an Email" });
+        await expect(email).toHaveAttribute("href", `${EMAIL}?subject=Just%20saying%20hi`);
+        await page.getByRole("button", { name: "Women in tech" }).press("Enter");
+        await expect(email).toHaveAttribute("href", `${EMAIL}?subject=Women%20in%20tech`);
+      },
+    },
+    {
+      name: "back to top returns focus and scroll",
+      run: async ({ page, url }) => {
+        await page.goto(url);
+        const link = page.getByRole("link", { name: "Back to top" });
+        await link.scrollIntoViewIfNeeded();
+        await link.press("Enter");
+        await expect(page.locator("#top")).toBeFocused();
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      },
+    },
+    {
+      name: "content is readable without JavaScript",
+      javaScript: false,
+      // With scripting off, Chromium itself cancels the page's script preloads.
+      allowProblems: /_next\/static\/chunks\/[\w-]+\.js csp$/,
+      run: async ({ page, url }) => {
+        await page.goto(url);
+        await expect(page.getByRole("heading", { level: 1 })).toContainText("Caitlyn Holland");
+        await expect(page.locator("main > section")).toHaveCount(7);
+        for (const section of await page.locator("main > section").all()) {
+          await expect(section).toBeVisible();
+        }
+        await expect(page.locator("#experience").getByRole("article")).toHaveCount(4);
+        await expect(page.locator("#leadership").getByRole("listitem")).toHaveCount(9);
+      },
+    },
+    {
+      name: "a missing page leads home",
+      allowProblems: /status of 404/,
+      run: async ({ page, url }) => {
+        const response = await page.goto(`${url}/__parity-missing__`);
+        expect(response.status()).toBe(404);
+        await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
+        await page.getByRole("link", { name: "Back to Home" }).click();
+        await expect(page.getByRole("heading", { level: 1 })).toContainText("Caitlyn Holland");
+      },
+    },
+    {
+      name: "the error page recovers from a crash",
+      viewport: "mobile",
+      allowProblems: new RegExp(CRASH),
+      run: ({ page, url }) => crashAndRecover(page, url),
+    },
+  ],
+};
