@@ -14,6 +14,16 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.79] - 2026-12-22
+
+### Security
+
+- The Content Security Policy no longer allows `blob:` images, which nothing on the site uses.
+  Images load only from the site itself and `data:` URLs, the policy agreed for both sites (#364).
+- The production smoke check now holds the 404 page to the same policy and security headers as the
+  homepage, and reads a repeated policy directive as browsers do, by its first occurrence. Before, a
+  wildcard placed ahead of the intended directive passed (#364).
+
 ## [1.6.78] - 2026-12-22
 
 ### Fixed
