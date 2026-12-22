@@ -142,6 +142,21 @@ describe("captureAliases", () => {
     });
   });
 
+  it("records the error an alias ends on", async () => {
+    const apex = await site();
+    const alias = await host((_request, response) =>
+      response.writeHead(301, { location: `${apex}/no-such-page` }).end()
+    );
+
+    expect(await captureAliases(apex, [`${alias}/`])).toEqual({
+      [`${alias}/`]: {
+        status: 404,
+        redirects: [{ status: 301, location: `${apex}/no-such-page` }],
+        destination: "/no-such-page",
+      },
+    });
+  });
+
   it("names the whole address when an alias serves the site itself instead of redirecting", async () => {
     const [apex, alias] = [await site(), await site()];
 
