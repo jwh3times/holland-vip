@@ -35,9 +35,26 @@ const VALID_SECURITY_TXT = [
   "",
 ].join("\n");
 
+/** The header contract every production response carries, the CSP aside. */
+const SECURITY_HEADERS: Record<string, string> = {
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-dns-prefetch-control": "on",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()",
+};
+
+const INTENDED_HEADERS: Record<string, string> = {
+  ...SECURITY_HEADERS,
+  "content-security-policy": INTENDED_CSP,
+};
+
 async function productionFixture({
   homepageFailures = 0,
   csp = INTENDED_CSP,
+  homepageHeaders = INTENDED_HEADERS,
+  notFoundHeaders = INTENDED_HEADERS,
   securityTxt = VALID_SECURITY_TXT,
 } = {}) {
   let homepageAttempts = 0;
@@ -58,13 +75,8 @@ async function productionFixture({
       response
         .writeHead(200, {
           "content-type": "text/html",
+          ...homepageHeaders,
           "content-security-policy": csp,
-          "strict-transport-security": "max-age=31536000; includeSubDomains",
-          "x-content-type-options": "nosniff",
-          "x-frame-options": "SAMEORIGIN",
-          "x-dns-prefetch-control": "on",
-          "referrer-policy": "strict-origin-when-cross-origin",
-          "permissions-policy": "camera=(), microphone=(), geolocation=()",
         })
         .end("<html><body>Jerry Holland</body></html>");
       return;
@@ -101,7 +113,9 @@ async function productionFixture({
       return;
     }
 
-    response.writeHead(404, { "content-type": "text/html" }).end("<h1>404</h1>");
+    response
+      .writeHead(404, { "content-type": "text/html", ...notFoundHeaders })
+      .end("<h1>404</h1>");
   });
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -147,7 +161,7 @@ describe("Content-Security-Policy verification", () => {
     const urls = await productionFixture({
       csp:
         "default-src 'self'; script-src * 'unsafe-inline' 'unsafe-eval'; " +
-        "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; " +
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; " +
         "connect-src *; frame-ancestors 'self'",
     });
 
@@ -164,6 +178,14 @@ describe("Content-Security-Policy verification", () => {
 
     await expect(runProductionSmoke({ ...urls, logger: () => {} })).rejects.toThrow(
       /unexpected directive worker-src/
+    );
+  });
+
+  it("reads a repeated directive as browsers do, by its first occurrence", async () => {
+    const urls = await productionFixture({ csp: `img-src *; ${INTENDED_CSP}` });
+
+    await expect(runProductionSmoke({ ...urls, logger: () => {} })).rejects.toThrow(
+      /img-src widened with \*/
     );
   });
 
@@ -194,6 +216,74 @@ describe("Content-Security-Policy verification", () => {
     // Directive names and keyword sources are case-insensitive, and order is
     // not meaningful, so neither should be a smoke-test failure.
     await expect(runProductionSmoke({ ...urls, logger: () => {} })).resolves.toBeUndefined();
+  });
+});
+
+/**
+ * The smoke check follows whatever `public/_headers` declares, so loosening the file would loosen
+ * the check with it. These two restrictions are agreed for both sites (#364).
+ */
+describe("the declared policy", () => {
+  it.each([
+    ["img-src", ["'self'", "data:"]],
+    ["form-action", ["'none'"]],
+  ])("limits %s to %j", (directive, sources) => {
+    expect(parseCsp(INTENDED_CSP).get(directive)).toEqual(sources);
+  });
+});
+
+describe("error response verification", () => {
+  it("rejects a 404 whose policy differs from the declared one", async () => {
+    const urls = await productionFixture({
+      notFoundHeaders: {
+        ...INTENDED_HEADERS,
+        "content-security-policy": `${INTENDED_CSP}; worker-src *`,
+      },
+    });
+
+    await expect(runProductionSmoke({ ...urls, logger: () => {} })).rejects.toThrow(
+      /Unknown route .*unexpected directive worker-src/
+    );
+  });
+
+  it.each(Object.keys(SECURITY_HEADERS))("rejects a 404 without %s", async (name) => {
+    const headers = { ...INTENDED_HEADERS };
+    delete headers[name];
+    const urls = await productionFixture({ notFoundHeaders: headers });
+
+    await expect(runProductionSmoke({ ...urls, logger: () => {} })).rejects.toThrow(
+      `Unknown route is missing security header ${name}`
+    );
+  });
+
+  it.each([
+    ["strict-transport-security", "max-age=0; includeSubDomains"],
+    ["strict-transport-security", "max-age=31536000"],
+    ["x-content-type-options", "sniff"],
+    ["x-frame-options", "ALLOWALL"],
+    ["x-dns-prefetch-control", "off"],
+    ["referrer-policy", "unsafe-url"],
+    ["permissions-policy", "camera=*, microphone=(), geolocation=()"],
+    ["permissions-policy", "camera=(), microphone=*, geolocation=()"],
+    ["permissions-policy", "camera=(), microphone=(), geolocation=*"],
+  ])("rejects a 404 with a weak %s: %s", async (name, value) => {
+    const urls = await productionFixture({
+      notFoundHeaders: { ...INTENDED_HEADERS, [name]: value },
+    });
+
+    await expect(runProductionSmoke({ ...urls, logger: () => {} })).rejects.toThrow(
+      `Unknown route security header ${name} did not contain`
+    );
+  });
+
+  it("holds the homepage to the same headers", async () => {
+    const urls = await productionFixture({
+      homepageHeaders: { ...INTENDED_HEADERS, "x-frame-options": "ALLOWALL" },
+    });
+
+    await expect(runProductionSmoke({ ...urls, logger: () => {} })).rejects.toThrow(
+      "Homepage security header x-frame-options did not contain SAMEORIGIN"
+    );
   });
 });
 
@@ -262,6 +352,15 @@ describe("parsers", () => {
     expect(() => cspFromHeadersFile("/*\n  X-Frame-Options: SAMEORIGIN")).toThrow(
       /declares no Content-Security-Policy/
     );
+  });
+
+  it("keeps only the first occurrence of a repeated directive, whatever its case", () => {
+    const parsed = parseCsp("img-src 'self'; IMG-SRC *; font-src 'self'");
+
+    expect([...parsed]).toEqual([
+      ["img-src", ["'self'"]],
+      ["font-src", ["'self'"]],
+    ]);
   });
 
   it("parses directives into sorted, lowercased source lists", () => {
