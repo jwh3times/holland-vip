@@ -367,3 +367,5 @@ companion detail.
 
 Say plainly that the full suites run in CI, not here: the branch is verified only as far as the fast
 checks go.
+
+<!-- sync verification -->
