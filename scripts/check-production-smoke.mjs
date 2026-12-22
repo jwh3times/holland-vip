@@ -67,7 +67,8 @@ function requireHeader(response, name, expectedParts, label) {
  * Directive names and the keyword/scheme/host sources are all case-insensitive
  * per the spec, so everything is lowercased; comparing sets rather than
  * substrings is the whole point of this function. Substring membership cannot
- * tell `script-src 'self'` from `script-src 'self' *`.
+ * tell `script-src 'self'` from `script-src 'self' *`. Browsers enforce the first
+ * occurrence of a repeated directive and ignore the rest, so this does too.
  */
 export function parseCsp(value) {
   const directives = new Map();
@@ -75,6 +76,7 @@ export function parseCsp(value) {
     const parts = segment.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) continue;
     const name = parts[0].toLowerCase();
+    if (directives.has(name)) continue;
     directives.set(
       name,
       parts

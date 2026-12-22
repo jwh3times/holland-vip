@@ -53,7 +53,7 @@ const INTENDED_HEADERS: Record<string, string> = {
 async function productionFixture({
   homepageFailures = 0,
   csp = INTENDED_CSP,
-  homepageHeaders = SECURITY_HEADERS,
+  homepageHeaders = INTENDED_HEADERS,
   notFoundHeaders = INTENDED_HEADERS,
   securityTxt = VALID_SECURITY_TXT,
 } = {}) {
@@ -75,8 +75,8 @@ async function productionFixture({
       response
         .writeHead(200, {
           "content-type": "text/html",
-          "content-security-policy": csp,
           ...homepageHeaders,
+          "content-security-policy": csp,
         })
         .end("<html><body>Jerry Holland</body></html>");
       return;
@@ -181,6 +181,14 @@ describe("Content-Security-Policy verification", () => {
     );
   });
 
+  it("reads a repeated directive as browsers do, by its first occurrence", async () => {
+    const urls = await productionFixture({ csp: `img-src *; ${INTENDED_CSP}` });
+
+    await expect(runProductionSmoke({ ...urls, logger: () => {} })).rejects.toThrow(
+      /img-src widened with \*/
+    );
+  });
+
   it("rejects a dropped directive", async () => {
     const urls = await productionFixture({
       csp: INTENDED_CSP.split("; ")
@@ -270,7 +278,7 @@ describe("error response verification", () => {
 
   it("holds the homepage to the same headers", async () => {
     const urls = await productionFixture({
-      homepageHeaders: { ...SECURITY_HEADERS, "x-frame-options": "ALLOWALL" },
+      homepageHeaders: { ...INTENDED_HEADERS, "x-frame-options": "ALLOWALL" },
     });
 
     await expect(runProductionSmoke({ ...urls, logger: () => {} })).rejects.toThrow(
@@ -344,6 +352,15 @@ describe("parsers", () => {
     expect(() => cspFromHeadersFile("/*\n  X-Frame-Options: SAMEORIGIN")).toThrow(
       /declares no Content-Security-Policy/
     );
+  });
+
+  it("keeps only the first occurrence of a repeated directive, whatever its case", () => {
+    const parsed = parseCsp("img-src 'self'; IMG-SRC *; font-src 'self'");
+
+    expect([...parsed]).toEqual([
+      ["img-src", ["'self'"]],
+      ["font-src", ["'self'"]],
+    ]);
   });
 
   it("parses directives into sorted, lowercased source lists", () => {
