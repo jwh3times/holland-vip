@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.82] - 2026-12-22
+
+### Changed
+
+- The merging guide says that static files cached by Cloudflare can keep their old security headers
+  after a header change deploys, that the smoke check does not catch this, and how the owner clears
+  them.
+
 ## [1.6.81] - 2026-12-22
 
 ### Added
