@@ -114,8 +114,8 @@ class Report {
   }
 }
 
-/** `severity`, or `accepted` for a header difference the owner has accepted on this candidate. */
-function headerSeverity(severity, check, was, is, status, { site, kind }) {
+/** Reports a header difference, as `accepted` where the owner has accepted it on this candidate. */
+function differHeader(report, severity, { check, path, status, was, is }, { site, kind }) {
   const accepted = (kind === "preview" && ACCEPTED_ON_PREVIEW[site]) || [];
   const matches = accepted.some(
     (entry) =>
@@ -124,7 +124,7 @@ function headerSeverity(severity, check, was, is, status, { site, kind }) {
       entry.is === is &&
       (entry.status === undefined || entry.status === status)
   );
-  return matches ? "accepted" : severity;
+  report.differ(matches ? "accepted" : severity, check, path, was, is);
 }
 
 function compareHeaders(report, path, before, after, { baseline, candidate }) {
@@ -145,8 +145,8 @@ function compareHeaders(report, path, before, after, { baseline, candidate }) {
     ) {
       report.skip(EDGE_CACHE);
     } else {
-      const severity = headerSeverity("review", name, was, is, after.status, candidate);
-      report.differ(severity, name, path, was, is);
+      const difference = { check: name, path, status: after.status, was, is };
+      differHeader(report, "review", difference, candidate);
     }
   }
 }
@@ -177,9 +177,8 @@ function compareResponse(report, path, before, after, captures) {
   }
   const [was, is] = [before.contentType, after.contentType];
   if (was !== is) {
-    const check = "content type";
-    const severity = headerSeverity("block", check, was, is, after.status, captures.candidate);
-    report.differ(severity, check, path, was, is);
+    const difference = { check: "content type", path, status: after.status, was, is };
+    differHeader(report, "block", difference, captures.candidate);
   }
   compareHeaders(report, path, before, after, captures);
   compareIndexing(report, path, before, after, captures);

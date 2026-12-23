@@ -134,8 +134,7 @@ function previewCapture() {
 }
 
 /** The same build on its pinned Pages deployment, which adds the beacon and its own noindex. */
-function rollbackCapture() {
-  const capture = previewCapture();
+function rollbackCapture(capture = previewCapture()) {
   capture.kind = "rollback";
   capture.http.pages["/"].edge.analyticsBeacons = 1;
   return capture;
@@ -684,9 +683,8 @@ describe("compareCaptures on Caitlyn's Worker", () => {
   function pagesBaseline() {
     const capture = liveCapture();
     capture.site = "caitlyn";
-    capture.http.responses["/_next/static/chunks/c1.css"] = {
-      ...response("asset", "text/css; charset=utf-8", "css", EDGE_CACHE),
-    };
+    const css = response("asset", "text/css; charset=utf-8", "css", EDGE_CACHE);
+    capture.http.responses["/_next/static/chunks/c1.css"] = css;
     return capture;
   }
 
@@ -735,14 +733,14 @@ describe("compareCaptures on Caitlyn's Worker", () => {
     return findings.filter(({ severity }) => severity !== "accepted");
   }
 
-  it.each<[string, string, string, string]>([
-    ["a script served as a download", "/_next/static/chunks/a1.js", "application/octet-stream", ""],
-    ["a missing page labelled as a script", "/nope", "text/javascript", ""],
-    ["a page in another charset", "/", "text/html", "; charset=iso-8859-1"],
-    ["a page served as plain text", "/", "text/plain", ""],
-  ])("still fails on %s", (_name, subject, type, charset) => {
+  it.each([
+    ["a script served as a download", "/_next/static/chunks/a1.js", "application/octet-stream"],
+    ["a missing page labelled as a script", "/nope", "text/javascript"],
+    ["a page in another charset", "/", "text/html; charset=iso-8859-1"],
+    ["a page served as plain text", "/", "text/plain"],
+  ])("still fails on %s", (_name, subject, contentType) => {
     const counted = countedAfter((c) => {
-      c.http.responses[subject].contentType = `${type}${charset}`;
+      c.http.responses[subject].contentType = contentType;
     });
 
     expect(counted).toMatchObject([{ severity: "block", check: "content type", subject }]);
@@ -778,9 +776,7 @@ describe("compareCaptures on Caitlyn's Worker", () => {
   });
 
   it("accepts none of it from a pinned Pages deployment or another site's Worker", () => {
-    const rollback = workerCapture();
-    rollback.kind = "rollback";
-    rollback.http.pages["/"].edge.analyticsBeacons = 1;
+    const rollback = rollbackCapture(workerCapture());
     const otherSite = workerCapture();
     const otherBaseline = pagesBaseline();
     otherSite.site = otherBaseline.site = "holland-vip";

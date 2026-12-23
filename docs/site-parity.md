@@ -69,7 +69,8 @@ for Caitlyn on 23 December 2026, and that comment gives the reason for each:
 
 `compare` lists them as `ACCEPTED` when the candidate is a `preview`. Only those exact values count:
 any other content type, cache lifetime or allowed origin is still reported, and so are the same
-differences on another kind of target or another site. They are `ACCEPTED_ON_PREVIEW` in
+differences on another kind of target or another site. That includes a `live` capture taken once the
+domain is served by a Worker. They are `ACCEPTED_ON_PREVIEW` in
 `scripts/parity/compare.mjs`. Add to it only what the owner has accepted for that site. The local
 Workers runtime does send the charset, so only a hosted Worker shows that it is missing.
 
@@ -163,9 +164,11 @@ and not the medians alone: a candidate that always takes 1.8 seconds would raise
 **Caitlyn's Worker, 23 December 2026.** `worker.json` compares build
 `0686bb8b-2cc2-40ac-9187-643d92741a4b` of commit `0f70716`, which
 [run 51254658021](https://github.com/jwh3times/caitlyn-holland-vip/actions/runs/51254658021)
-deployed. It carries a TTFB advisory, 164 ms against 66 ms, from captures taken a day apart. Timed
-alternately just after, both hosts were slower than the baseline and their ranges overlapped (Worker
-46 to 319 ms, live 79 to 326 ms), so it does not show that the Worker is slower.
+deployed. It carries a TTFB advisory, 164 ms against 66 ms, from captures taken a day apart. To
+separate the host from the day, `curl` then timed the first byte of both hosts alternately, 20 times
+each: the Worker's median was 228 ms (46 to 319) and the live site's 168 ms (79 to 326). Those are
+not Lighthouse figures, so compare them only with each other. The ranges overlap too much to say
+whether the Worker is slower.
 
 **Holland.VIP, 22 December 2026.** All 55 responses send the policy `public/_headers` declares, so
 no cached file still carried an earlier one. The live LCP falls into the same two groups here. This
