@@ -52,9 +52,9 @@ growth, 0.02 CLS, 20% TTFB growth or 5% transfer growth.
 
 Every HTML answer, error pages and URL variants included, is compared by its metadata, links and
 text. Build output is compared by type, because Next.js renames a chunk whenever its bytes change:
-every candidate asset must load with the baseline's headers, and the font files must be identical.
-Assets are found by following references, so a file that nothing references, such as a per-build
-manifest, is not captured.
+every candidate asset must load with the baseline's headers, apart from the accepted differences
+below, and the font files must be identical. Assets are found by following references, so a file
+that nothing references, such as a per-build manifest, is not captured.
 
 ## Differences accepted on a Worker
 
@@ -164,11 +164,12 @@ and not the medians alone: a candidate that always takes 1.8 seconds would raise
 **Caitlyn's Worker, 23 December 2026.** `worker.json` compares build
 `0686bb8b-2cc2-40ac-9187-643d92741a4b` of commit `0f70716`, which
 [run 51254658021](https://github.com/jwh3times/caitlyn-holland-vip/actions/runs/51254658021)
-deployed. It carries a TTFB advisory, 164 ms against 66 ms, from captures taken a day apart. To
-separate the host from the day, `curl` then timed the first byte of both hosts alternately, 20 times
-each: the Worker's median was 228 ms (46 to 319) and the live site's 168 ms (79 to 326). Those are
-not Lighthouse figures, so compare them only with each other. The ranges overlap too much to say
-whether the Worker is slower.
+deployed. The file names no commit, and knows the build by its Next.js build ID,
+`_YIf3Sr-JOrtuV_h_vdyp`. It carries a TTFB advisory, 164 ms against 66 ms, from captures taken a day
+apart. To separate the host from the day, `curl` then timed the first byte of both hosts alternately,
+20 times each: the Worker's median was 228 ms (46 to 319) and the live site's 168 ms (79 to 326).
+Those are not Lighthouse figures, so compare them only with each other. The ranges overlap too much
+to say whether the Worker is slower.
 
 **Holland.VIP, 22 December 2026.** All 55 responses send the policy `public/_headers` declares, so
 no cached file still carried an earlier one. The live LCP falls into the same two groups here. This
