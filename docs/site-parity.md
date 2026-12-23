@@ -38,12 +38,13 @@ another site. The two are `caitlyn` and `holland-vip`.
 
 ## What each result means
 
-| Severity   | Meaning                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| `BLOCK`    | A routing, content, security, SEO, analytics or browser regression, or missing evidence     |
-| `REVIEW`   | A caching, compression, header, layout, pixel, environment or GitHub data change to explain |
-| `ADVISORY` | A performance median at or past its threshold; never changes the verdict                    |
-| `SKIPPED`  | A check this kind of target cannot answer, with the reason                                  |
+| Severity   | Meaning                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `BLOCK`    | A routing, content, content type, security header, SEO, analytics or browser regression, or missing evidence     |
+| `REVIEW`   | A caching, compression, layout, pixel, environment or GitHub data change, or one to any other header, to explain |
+| `ADVISORY` | A performance median at or past its threshold; never changes the verdict                                         |
+| `ACCEPTED` | A header difference the owner has accepted on this site's Worker; never changes the verdict                      |
+| `SKIPPED`  | A check this kind of target cannot answer, with the reason                                                       |
 
 Screenshots need review above 0.1% changed pixels, where a pixel counts once a channel moves by more
 than 8 of 255, or on any size change. Performance is flagged at a 5-point score drop, 10% LCP
@@ -54,6 +55,23 @@ text. Build output is compared by type, because Next.js renames a chunk whenever
 every candidate asset must load with the baseline's headers, and the font files must be identical.
 Assets are found by following references, so a file that nothing references, such as a per-build
 manifest, is not captured.
+
+## Differences accepted on a Worker
+
+Workers Static Assets answers some headers differently from Pages. The owner
+[accepted four differences](https://github.com/jwh3times/holland-vip/issues/368#issuecomment-7980914683)
+for Caitlyn on 23 December 2026, and that comment gives the reason for each:
+
+- Scripts are `text/javascript`, not `application/javascript`.
+- HTML, CSS and plain text name no charset. They were `; charset=utf-8`.
+- A 404 answers `Cache-Control: public, max-age=0, must-revalidate`, not `no-store`.
+- `Access-Control-Allow-Origin: *` is gone.
+
+`compare` lists them as `ACCEPTED` when the candidate is a `preview`. Only those exact values count:
+any other content type, cache lifetime or allowed origin is still reported, and so are the same
+differences on another kind of target or another site. They are `ACCEPTED_ON_PREVIEW` in
+`scripts/parity/compare.mjs`. Add to it only what the owner has accepted for that site. The local
+Workers runtime does send the charset, so only a hosted Worker shows that it is missing.
 
 ## GitHub data
 
@@ -131,8 +149,9 @@ was made. The untouched export must pass the same comparison.
 
 Each baseline is a `capture.json` and its screenshots in `docs/baselines/<site>/`. Its
 `comparisons/` folder holds the results that proved it: the intended export and the pinned
-deployment, which pass, and the mismatched copy, which fails. `holland-vip` also has `outage.json`,
-the same commit built with GitHub unreachable, which needs review. Keep all of it for at least 90 days
+deployment, which pass, and the mismatched copy, which fails. `caitlyn` also has `worker.json`, its
+first Worker, which passes with the accepted differences, and `holland-vip` has `outage.json`, the
+same commit built with GitHub unreachable, which needs review. Keep all of it for at least 90 days
 after the site's cutover and through any longer rollback window. Replace a baseline only by
 recapturing the live site, never by hand.
 
@@ -140,6 +159,13 @@ recapturing the live site, never by hand.
 1.8 seconds, and this capture holds some of each. The recorded median, 1762 ms, is from the slower
 group. Read an LCP advisory, or its absence, against the `samples` of both captures
 and not the medians alone: a candidate that always takes 1.8 seconds would raise none.
+
+**Caitlyn's Worker, 23 December 2026.** `worker.json` compares build
+`0686bb8b-2cc2-40ac-9187-643d92741a4b` of commit `0f70716`, which
+[run 51254658021](https://github.com/jwh3times/caitlyn-holland-vip/actions/runs/51254658021)
+deployed. It carries a TTFB advisory, 164 ms against 66 ms, from captures taken a day apart. Timed
+alternately just after, both hosts were slower than the baseline and their ranges overlapped (Worker
+46 to 319 ms, live 79 to 326 ms), so it does not show that the Worker is slower.
 
 **Holland.VIP, 22 December 2026.** All 55 responses send the policy `public/_headers` declares, so
 no cached file still carried an earlier one. The live LCP falls into the same two groups here. This
