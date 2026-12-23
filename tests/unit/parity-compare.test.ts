@@ -134,8 +134,7 @@ function previewCapture() {
 }
 
 /** The same build on its pinned Pages deployment, which adds the beacon and its own noindex. */
-function rollbackCapture() {
-  const capture = previewCapture();
+function rollbackCapture(capture = previewCapture()) {
   capture.kind = "rollback";
   capture.http.pages["/"].edge.analyticsBeacons = 1;
   return capture;
@@ -679,6 +678,121 @@ const githubData = () => ({
   },
 });
 type GithubData = ReturnType<typeof githubData>;
+
+describe("compareCaptures on Caitlyn's Worker", () => {
+  function pagesBaseline() {
+    const capture = liveCapture();
+    capture.site = "caitlyn";
+    const css = response("asset", "text/css; charset=utf-8", "css", EDGE_CACHE);
+    capture.http.responses["/_next/static/chunks/c1.css"] = css;
+    return capture;
+  }
+
+  /** The same build as Workers Static Assets answers it, with the differences the owner accepted. */
+  function workerCapture() {
+    const capture = previewCapture();
+    capture.site = "caitlyn";
+    const { responses } = capture.http;
+    responses["/_next/static/chunks/c1.css"] = {
+      ...responses["/_next/static/chunks/a1.js"],
+      headers: { ...responses["/_next/static/chunks/a1.js"].headers },
+      contentType: "text/css",
+      sha256: "css",
+    };
+    responses["/_next/static/chunks/a1.js"].contentType = "text/javascript";
+    for (const path of ["/", "/index.html", "/nope"]) responses[path].contentType = "text/html";
+    for (const path of ["/robots.txt", "/index.txt"]) responses[path].contentType = "text/plain";
+    responses["/nope"].headers["cache-control"] = PAGE_CACHE;
+    for (const { headers } of Object.values(responses)) {
+      delete headers["access-control-allow-origin"];
+    }
+    return capture;
+  }
+
+  it("passes the header differences the owner accepted, and still lists each one", () => {
+    const { verdict, findings } = compare(workerCapture(), SAME_PIXELS, pagesBaseline());
+
+    expect(verdict).toBe("pass");
+    expect(new Set(findings.map(({ severity }) => severity))).toEqual(new Set(["accepted"]));
+    const differences = findings.map(({ check, message }) => `${check}: ${message}`);
+    expect([...new Set(differences)].sort()).toEqual([
+      "access-control-allow-origin: expected *, found nothing",
+      "cache-control: expected no-store, found public, max-age=0, must-revalidate",
+      "content type: expected application/javascript, found text/javascript",
+      "content type: expected text/css; charset=utf-8, found text/css",
+      "content type: expected text/html; charset=utf-8, found text/html",
+      "content type: expected text/plain; charset=utf-8, found text/plain",
+    ]);
+  });
+
+  /** The findings that still count once a Worker differs in one more way. */
+  function countedAfter(change: (capture: Capture) => void, baseline = pagesBaseline()) {
+    const candidate = workerCapture();
+    change(candidate);
+    const { findings } = compare(candidate, SAME_PIXELS, baseline);
+    return findings.filter(({ severity }) => severity !== "accepted");
+  }
+
+  it.each([
+    ["a script served as a download", "/_next/static/chunks/a1.js", "application/octet-stream"],
+    ["a missing page labelled as a script", "/nope", "text/javascript"],
+    ["a page in another charset", "/", "text/html; charset=iso-8859-1"],
+    ["a page served as plain text", "/", "text/plain"],
+  ])("still fails on %s", (_name, subject, contentType) => {
+    const counted = countedAfter((c) => {
+      c.http.responses[subject].contentType = contentType;
+    });
+
+    expect(counted).toMatchObject([{ severity: "block", check: "content type", subject }]);
+  });
+
+  it.each([
+    ["an error page that may be stored", "cache-control", "public, max-age=3600"],
+    ["files opened to one other origin", "access-control-allow-origin", "https://example.test"],
+  ])("still asks for review of %s", (_name, check, value) => {
+    const counted = countedAfter((c) => {
+      c.http.responses["/nope"].headers[check] = value;
+    });
+
+    expect(counted).toMatchObject([{ severity: "review", check, subject: "/nope" }]);
+  });
+
+  it("still asks for review when a page that was never stored may now be", () => {
+    const baseline = pagesBaseline();
+    baseline.http.responses["/"].headers["cache-control"] = "no-store";
+
+    expect(countedAfter(() => {}, baseline)).toMatchObject([
+      { severity: "review", check: "cache-control", subject: "/" },
+    ]);
+  });
+
+  it("still asks for review when another header changes by the same values", () => {
+    const baseline = pagesBaseline();
+    baseline.http.responses["/"].headers["timing-allow-origin"] = "*";
+
+    expect(countedAfter(() => {}, baseline)).toMatchObject([
+      { severity: "review", check: "timing-allow-origin", subject: "/" },
+    ]);
+  });
+
+  it("accepts none of it from a pinned Pages deployment or another site's Worker", () => {
+    const rollback = rollbackCapture(workerCapture());
+    const otherSite = workerCapture();
+    const otherBaseline = pagesBaseline();
+    otherSite.site = otherBaseline.site = "holland-vip";
+
+    for (const [candidate, baseline] of [
+      [rollback, pagesBaseline()],
+      [otherSite, otherBaseline],
+    ]) {
+      const { verdict, findings } = compare(candidate, SAME_PIXELS, baseline);
+      expect(verdict).toBe("fail");
+      expect(new Set(findings.map(({ severity }) => severity))).toEqual(
+        new Set(["block", "review"])
+      );
+    }
+  });
+});
 
 describe("compareCaptures on a site built from GitHub data", () => {
   const withData = (change: (data: GithubData) => void = () => {}) => {

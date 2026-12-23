@@ -34,6 +34,29 @@ const TRAITS = {
   export: { liveDomain: false, beacon: false, noindex: "own", baseline: false },
 };
 
+/**
+ * What Workers Static Assets answers differently from Pages, where the owner has accepted it for a
+ * site (#368). Only these exact values are accepted, and only on a preview: any other change to the
+ * same header still counts, and so does the same change on a Pages deployment.
+ */
+const ACCEPTED_ON_PREVIEW = {
+  caitlyn: [
+    { check: "content type", was: "application/javascript", is: "text/javascript" },
+    ...["text/html", "text/css", "text/plain"].map((type) => ({
+      check: "content type",
+      was: `${type}; charset=utf-8`,
+      is: type,
+    })),
+    {
+      check: "cache-control",
+      status: 404,
+      was: "no-store",
+      is: "public, max-age=0, must-revalidate",
+    },
+    { check: "access-control-allow-origin", was: "*", is: undefined },
+  ],
+};
+
 /** Floating-point slack, so a change exactly on a threshold counts as reaching it. */
 const EPSILON = 1e-9;
 
@@ -65,7 +88,7 @@ const withoutZoneLifetime = (value) => value?.replace("max-age=14400", "max-age=
 
 /**
  * @typedef {object} Finding
- * @property {"block" | "review" | "advisory"} severity
+ * @property {"block" | "review" | "advisory" | "accepted"} severity
  * @property {string} check
  * @property {string} subject the path, browser check, metric or screenshot it is about
  * @property {string} message
@@ -91,6 +114,19 @@ class Report {
   }
 }
 
+/** Reports a header difference, as `accepted` where the owner has accepted it on this candidate. */
+function differHeader(report, severity, { check, path, status, was, is }, { site, kind }) {
+  const accepted = (kind === "preview" && ACCEPTED_ON_PREVIEW[site]) || [];
+  const matches = accepted.some(
+    (entry) =>
+      entry.check === check &&
+      entry.was === was &&
+      entry.is === is &&
+      (entry.status === undefined || entry.status === status)
+  );
+  report.differ(matches ? "accepted" : severity, check, path, was, is);
+}
+
 function compareHeaders(report, path, before, after, { baseline, candidate }) {
   const crossesLive = TRAITS[baseline.kind].liveDomain !== TRAITS[candidate.kind].liveDomain;
   const names = new Set([...Object.keys(before.headers), ...Object.keys(after.headers)]);
@@ -109,7 +145,8 @@ function compareHeaders(report, path, before, after, { baseline, candidate }) {
     ) {
       report.skip(EDGE_CACHE);
     } else {
-      report.differ("review", name, path, was, is);
+      const difference = { check: name, path, status: after.status, was, is };
+      differHeader(report, "review", difference, candidate);
     }
   }
 }
@@ -138,8 +175,10 @@ function compareResponse(report, path, before, after, captures) {
   if (!isDeepStrictEqual(before.redirects, after.redirects)) {
     report.differ("block", "redirects", path, before.redirects, after.redirects);
   }
-  if (before.contentType !== after.contentType) {
-    report.differ("block", "content type", path, before.contentType, after.contentType);
+  const [was, is] = [before.contentType, after.contentType];
+  if (was !== is) {
+    const difference = { check: "content type", path, status: after.status, was, is };
+    differHeader(report, "block", difference, captures.candidate);
   }
   compareHeaders(report, path, before, after, captures);
   compareIndexing(report, path, before, after, captures);
@@ -398,8 +437,9 @@ function compareScreenshots(report, baseline, visual) {
  * Compares a candidate or rollback capture with the baseline.
  *
  * `block` findings are regressions a visitor, crawler or browser could observe; `review` findings
- * need a person to explain them; `advisory` ones never change the verdict. A check the target
- * cannot answer is listed under `skipped` with the reason, never silently passed.
+ * need a person to explain them; `advisory` ones never change the verdict, nor do the `accepted`
+ * differences of a Worker. A check the target cannot answer is listed under `skipped` with the
+ * reason, never silently passed.
  *
  * @param {object} baseline
  * @param {object} candidate
