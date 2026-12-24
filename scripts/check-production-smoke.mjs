@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 export const PRODUCTION_SITE_URL = "https://holland.vip/";
 const PRODUCTION_WWW_URL = "https://www.holland.vip/";
+/** The Web Analytics beacon Cloudflare adds in production, and nowhere else. */
+export const ANALYTICS_SCRIPT_URL = "https://static.cloudflareinsights.com/beacon.min.js";
 /** A path no page has, for checking the error page. */
 export const MISSING_PAGE = "/__production-smoke-not-found__";
 

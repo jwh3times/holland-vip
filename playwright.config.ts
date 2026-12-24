@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // A deployment, or a server already running the export. Without one, the server below is started.
-const deployedUrl = process.env.PLAYWRIGHT_BASE_URL;
+const targetUrl = process.env.PLAYWRIGHT_BASE_URL || undefined;
 
 /**
  * Playwright configuration for Holland.VIP portfolio site.
@@ -31,7 +31,7 @@ export default defineConfig({
   /* Shared settings for all the projects below */
   use: {
     /* Base URL for navigation actions */
-    baseURL: deployedUrl ?? "http://localhost:3100",
+    baseURL: targetUrl ?? "http://localhost:3100",
     /* Collect trace when retrying the failed test */
     trace: "on-first-retry",
     /* Take screenshot on failure */
@@ -69,7 +69,7 @@ export default defineConfig({
    * the production build, not the dev server. Locally we default to `npm run dev`
    * for fast iteration. Requires `out/` to exist (run `npm run build` first).
    */
-  webServer: deployedUrl
+  webServer: targetUrl
     ? undefined
     : {
         command:

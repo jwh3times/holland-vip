@@ -14,8 +14,8 @@ Cloudflare Pages builds from `main` and publishes `out/`. Production headers liv
 `public/_headers`; a `headers()` block in Next config would not affect the exported site.
 `public/_redirects` declares the permanent redirects Pages already gave addresses such as
 `/index.html` by itself, one set per page, because Workers Static Assets would answer them with a
-temporary one. Static
-assets live in `public/` and are referenced from application code with root paths.
+temporary one. Static assets live in `public/` and are referenced from application code with root
+paths.
 
 The application icons are generated, not drawn by hand. `scripts/generate-icons.mjs` holds the
 Terminal "Window" mark (a dark panel tile, a title bar of three dots, and the prompt `$_` in the
@@ -246,14 +246,16 @@ asserted through seam tests instead. Next modules that only work under Next's co
 `vitest.config.ts` to stand-ins under `tests/unit/mocks/`, so components and the root layout render
 in jsdom.
 
-Playwright starts its own server. Local runs cover the configured desktop and mobile projects. CI
-builds once, uploads `out/`, then runs the Chromium-engine projects against that downloaded
-artifact. `tests/global-setup.ts` refuses to run against an unrelated service already listening on
-port 3100. A separate weekly and manually dispatchable workflow builds one static export, fans out
-Firefox and WebKit into independent jobs, and uploads an engine-specific report from each. This
-adds cross-browser regression coverage without extending routine merge checks. The axe scans in
-`tests/accessibility.spec.ts` first wait for every finite animation to finish, because a mid-fade
-element's blended color is not the one a reader sees; infinite animations are not waited on.
+Playwright starts its own server, unless `PLAYWRIGHT_BASE_URL` names a deployment or a server
+already running, which it then tests instead. Local runs cover the configured desktop and mobile
+projects. CI builds once, uploads `out/`, then runs the Chromium-engine projects against that
+downloaded artifact. `tests/global-setup.ts` refuses to run against an unrelated service already
+listening on port 3100. A separate weekly and manually dispatchable workflow builds one static
+export, fans out Firefox and WebKit into independent jobs, and uploads an engine-specific report
+from each. This adds cross-browser regression coverage without extending routine merge checks. The
+axe scans in `tests/accessibility.spec.ts` first wait for every finite animation to finish, because
+a mid-fade element's blended color is not the one a reader sees; infinite animations are not waited
+on.
 
 Lighthouse CI measures the same downloaded static export in a separate advisory merge-time job.
 Its versioned configuration collects five runs through Playwright's managed Chromium and evaluates
@@ -347,14 +349,14 @@ binding or script, only its `workers.dev` address, and Workers Builds stays disc
   `out/build.json`: site, checked-out commit, unique build ID, time, and workflow run and attempt.
   Playwright tests that export in the local Workers runtime, which sends `public/_headers`, so the
   pages run under the real Content-Security-Policy.
-- **Deploy & Verify** uploads the tested export unchanged, with the credentials of the
-  `holland-vip-production` environment. Its deployment-branch policy must admit only `main`: the
-  workflow's own `main` condition does not bind a copy of it on another branch.
-  `scripts/verify-worker.mjs` fails unless Wrangler published only to `workers.dev`, all traffic goes
-  to the new version, the deployment serves that exact build with `noindex` and without analytics, it
-  passes the production smoke check apart from the `www` redirect, and `holland.vip` does not serve
-  the build. The `worker-deployment-record` artifact keeps the Worker version and deployment IDs
-  beside the manifest, also when verification fails.
+- **Deploy & Verify** uploads the tested export unchanged, with the Cloudflare token of the
+  `holland-vip-production` environment (`CLOUDFLARE_WORKERS_API_TOKEN`). Its deployment-branch
+  policy must admit only `main`: the workflow's own `main` condition does not bind a copy of it on
+  another branch. `scripts/verify-worker.mjs` fails unless Wrangler published only to `workers.dev`,
+  all traffic goes to the new version, the deployment serves that exact build with `noindex` and
+  without analytics, it passes the production smoke check apart from the `www` redirect, and
+  `holland.vip` does not serve the build. The `worker-deployment-record` artifact keeps the Worker
+  version and deployment IDs beside the manifest, also when verification fails.
 - **Hosted Browser Checks** runs Playwright against the deployment.
 
 A green run is not parity with production: compare the deployment with the baseline as

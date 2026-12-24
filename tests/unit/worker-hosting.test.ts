@@ -11,7 +11,7 @@ const WORKERS_DEV = "https://holland-vip.example.workers.dev";
 
 /**
  * Serves a small export with this repository's own Worker configuration, headers and redirects in
- * the Workers runtime. The expected answers are the ones Cloudflare Pages gave when the baseline in
+ * the Workers runtime. The redirects and 404s are the ones Cloudflare Pages gave when the baseline in
  * docs/baselines/holland-vip was captured from the live site.
  */
 describe("Workers Static Assets hosting", () => {

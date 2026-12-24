@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { MANIFEST_FILE } from "./build-manifest.mjs";
 import {
+  ANALYTICS_SCRIPT_URL,
   MISSING_PAGE,
   PRODUCTION_SITE_URL,
   fetchWithRetry,
@@ -32,8 +33,8 @@ const REQUEST_ATTEMPTS = 3;
  */
 
 /**
- * Ties the build to the Worker version and deployment it became. It checks nothing about them, so
- * that a deployment that fails verification is on record too.
+ * Ties the build to the Worker version and deployment it became. It checks only that Wrangler
+ * recorded a version, so that a deployment that fails verification is on record too.
  *
  * @param {{ output: string, status: string, manifest: BuildManifest }} options `output` is the
  *   file Wrangler writes to WRANGLER_OUTPUT_FILE_PATH, `status` what
@@ -152,7 +153,7 @@ export async function verifyWorker({
     const response = await request(path, url);
     assert.equal(response.headers.get("x-robots-tag"), "noindex", `${path} must answer noindex`);
     assert(
-      !(await response.text()).includes("static.cloudflareinsights.com/beacon"),
+      !(await response.text()).includes(ANALYTICS_SCRIPT_URL),
       `${path} must not load production analytics`
     );
   }
