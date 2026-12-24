@@ -29,7 +29,7 @@ Authoritative guidance for coding agents working in this repository.
   refuse a value `ask_secret` captured, so check each call when writing the script.
 - Keep images compatible with `images.unoptimized: true`.
 - Put static assets in `public/` and reference them with root paths.
-- Define Cloudflare Pages security headers only in `public/_headers`; `headers()` in
+- Define the site's security headers only in `public/_headers`; `headers()` in
   `next.config.ts` is ignored for this export. Editing the CSP here changes a deployment contract
   the daily production smoke check enforces directive by directive (see
   `docs/architecture.md`); the edit and the Cloudflare Pages redeploy from `main` must be
@@ -173,7 +173,12 @@ projects against `out/`. `tests/global-setup.ts` rejects a foreign server alread
   for GitHub-hosted runners to reach it.
 - `.github/workflows/refresh.yml` triggers and verifies the Cloudflare Pages rebuild that refreshes
   baked GitHub data.
-- Cloudflare Pages deploys directly from GitHub. There is no deploy workflow in this repository.
+- Cloudflare Pages deploys production directly from GitHub; no workflow here deploys it.
+- `.github/workflows/deploy-worker.yml`, started by hand on `main`, publishes the export to a
+  `workers.dev` address for the hosting migration (#363). Until the cutover, give `wrangler.jsonc` no
+  route, custom domain, binding or script, and keep Workers Builds disconnected. A new page needs its
+  own set of rules in `public/_redirects`. See
+  [Worker deployment](docs/architecture.md#worker-deployment).
 
 ## Documentation ownership
 

@@ -107,7 +107,8 @@ test.describe("SEO & Metadata", () => {
     await expect(appleTouchIcon).toBeOK();
     expect(appleTouchIcon.headers()["content-type"]).toContain("image/png");
     await expect(favicon).toBeOK();
-    expect(favicon.headers()["content-type"]).toContain("image/x-icon");
+    // `serve` sends the first, Cloudflare the second.
+    expect(favicon.headers()["content-type"]).toMatch(/^image\/(x-icon|vnd\.microsoft\.icon)/);
   });
 
   test("should expose separate any and maskable raster manifest icons", async ({ request }) => {

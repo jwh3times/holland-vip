@@ -22,6 +22,9 @@ next-env.d.ts
 # production
 /build
 
+# wrangler
+/.wrangler/
+
 # misc
 .DS_Store
 *.pem

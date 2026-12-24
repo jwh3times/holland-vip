@@ -21,3 +21,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'none'
+
+# Workers Static Assets also serves the export on workers.dev, which must stay out of search.
+# The rule names that host, so it never reaches the site's own domain.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

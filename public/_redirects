@@ -1,0 +1,9 @@
+# The redirects Cloudflare Pages gives these addresses on its own. Workers Static Assets answers them
+# with a temporary 307, and /index/ in two hops, unless a rule says otherwise. One set per page.
+/index / 308
+/index.html / 308
+/index/ / 308
+/404.html /404 308
+/404/ /404 308
+/_not-found.html /_not-found 308
+/_not-found/ /_not-found 308

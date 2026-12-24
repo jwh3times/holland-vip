@@ -1,0 +1,272 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { readDeployment, verifyWorker } from "@/scripts/verify-worker.mjs";
+
+const URL_ = "https://holland-vip.example.workers.dev";
+const LIVE = "https://holland.vip";
+const MISSING = "/__production-smoke-not-found__";
+const VERSION = "095f00a7-23a7-43b7-a227-e4c97cab5f22";
+const DEPLOYMENT = "1a88955c-2fbd-4a72-9d9b-3ba1e59842f2";
+const MANIFEST = {
+  site: "holland-vip",
+  commit: "a".repeat(40),
+  buildId: "0b0f5c1e-6d0e-4a52-9f6e-0d8f6f1f2a11",
+  builtAt: "2026-12-24T18:00:00.000Z",
+  run: { id: "7012345678", attempt: 1 },
+};
+
+/** The lines `wrangler deploy` writes to WRANGLER_OUTPUT_FILE_PATH. */
+const output = (deploy: object = {}) =>
+  [
+    { type: "wrangler-session", version: 1, command_line_args: ["deploy"] },
+    {
+      type: "deploy",
+      version: 1,
+      worker_name: "holland-vip",
+      version_id: VERSION,
+      targets: [URL_],
+      ...deploy,
+    },
+  ]
+    .map((line) => `${JSON.stringify(line)}\n`)
+    .join("");
+
+/** What `wrangler deployments status --json` prints. */
+const status = (versions = [{ version_id: VERSION, percentage: 100 }], more: object = {}) =>
+  JSON.stringify({ id: DEPLOYMENT, source: "wrangler", strategy: "percentage", versions, ...more });
+
+/** Every header public/_headers declares; both of its rules match a workers.dev address. */
+const declaredHeaders = readFileSync("public/_headers", "utf8")
+  .split(/\r?\n/)
+  .flatMap((line): Array<[string, string]> => {
+    const [, name, value] = /^\s+([\w-]+):\s*(.+)$/.exec(line) ?? [];
+    return name && value ? [[name, value]] : [];
+  });
+
+type Page = { status?: number; body?: string; headers?: Record<string, string | null> };
+
+const PAGES: Record<string, Page> = {
+  "/": { body: "<title>Jerry Holland</title>", headers: { "content-type": "text/html" } },
+  "/build.json": { body: JSON.stringify(MANIFEST) },
+  "/robots.txt": {
+    body: "Sitemap: https://holland.vip/sitemap.xml",
+    headers: { "content-type": "text/plain" },
+  },
+  "/sitemap.xml": {
+    body: "<urlset><url><loc>https://holland.vip/</loc></url></urlset>",
+    headers: { "content-type": "application/xml" },
+  },
+  "/manifest.json": {
+    body: JSON.stringify({ name: "Jerry Holland | Senior Software Engineer" }),
+    headers: { "content-type": "application/json" },
+  },
+  "/og-image.png": { body: "png", headers: { "content-type": "image/png" } },
+  "/.well-known/security.txt": {
+    body: [
+      "Contact: mailto:jerry@holland.vip",
+      "Expires: 2099-08-31T23:59:59Z",
+      "Canonical: https://holland.vip/.well-known/security.txt",
+      "Policy: https://github.com/jwh3times/holland-vip/security/policy",
+    ].join("\n"),
+    headers: { "content-type": "text/plain" },
+  },
+};
+const NOT_FOUND: Page = { status: 404, body: "<h1>Page Not Found</h1>" };
+
+/**
+ * A deployed site; `pages` replaces what it answers on a path. The live site has no manifest while
+ * Pages serves it; `live` replaces that answer.
+ */
+function site(pages: Record<string, Page | (() => Page)> = {}, live: Page = NOT_FOUND) {
+  const answer = (input: URL | string) => {
+    const { origin, pathname } = new URL(input);
+    if (origin === LIVE && pathname === "/build.json") {
+      return new Response(live.body, { status: live.status ?? 200 });
+    }
+    expect(origin).toBe(URL_);
+    const usual = PAGES[pathname] ?? NOT_FOUND;
+    const change = pages[pathname];
+    const changed = typeof change === "function" ? change() : change;
+    const page = { ...usual, ...changed };
+    const headers = new Headers(declaredHeaders);
+    for (const [name, value] of Object.entries({ ...usual.headers, ...changed?.headers })) {
+      if (value === null) headers.delete(name);
+      else headers.set(name, value);
+    }
+    return new Response(page.body, { status: page.status ?? 200, headers });
+  };
+  // An error thrown while answering rejects the request, as a network failure does.
+  const fetchImpl = vi.fn(
+    (input: URL | string) => new Promise<Response>((resolve) => resolve(answer(input)))
+  );
+  return { fetchImpl, sleep: vi.fn(() => Promise.resolve()) };
+}
+
+const read = (input: { output?: string; status?: string } = {}) =>
+  readDeployment({ output: output(), status: status(), manifest: MANIFEST, ...input });
+
+const verify = (deployed = site(), input: { output?: string; status?: string } = {}) =>
+  verifyWorker({ deployment: read(input), attempts: 6, logger: () => {}, ...deployed });
+
+const previous = { body: JSON.stringify({ ...MANIFEST, buildId: "previous" }) };
+const networkFailure = (): Page => {
+  throw new TypeError("fetch failed");
+};
+
+describe("readDeployment", () => {
+  it("ties the build to the Worker version and deployment, before anything is checked", () => {
+    const targets = ["holland.vip (custom domain)"];
+
+    expect(read({ output: output({ targets }) })).toEqual({
+      build: MANIFEST,
+      worker: {
+        name: "holland-vip",
+        versionId: VERSION,
+        deploymentId: DEPLOYMENT,
+        traffic: [{ versionId: VERSION, percentage: 100 }],
+        targets,
+      },
+    });
+  });
+
+  it("records nothing about the person who deployed", () => {
+    const authored = status(undefined, { author_email: "a@example.com" });
+
+    expect(JSON.stringify(read({ status: authored }))).not.toContain("a@example.com");
+  });
+
+  it.each([
+    ["no deployment", output().split("\n")[0]],
+    ["a deployment without a version", output({ version_id: null })],
+  ])("fails when Wrangler recorded %s", (_, recorded) => {
+    expect(() => read({ output: recorded })).toThrow("recorded no deployment");
+  });
+});
+
+describe("verifyWorker", () => {
+  it("returns the address of a verified deployment", async () => {
+    expect(await verify()).toBe(URL_);
+  });
+
+  it("waits while nothing yet, or the previous build, answers", async () => {
+    const answers = [networkFailure, () => previous];
+    const deployed = site({ "/build.json": () => answers.shift()?.() ?? {} });
+
+    await expect(verify(deployed)).resolves.toBe(URL_);
+    expect(deployed.sleep).toHaveBeenCalledTimes(4);
+  });
+
+  it.each([
+    ["the previous build answers", () => previous],
+    ["a request fails", networkFailure],
+  ])("starts counting again when %s between right answers", async (_, interruption) => {
+    const right = () => ({});
+    const answers = [right, right, interruption, right, right];
+
+    await expect(
+      verify(site({ "/build.json": () => answers.shift()?.() ?? previous }))
+    ).rejects.toThrow("does not serve build");
+  });
+
+  it.each([
+    ["commit", { ...MANIFEST, commit: "b".repeat(40) }],
+    ["build of the same commit", { ...MANIFEST, buildId: "another" }],
+    ["run attempt", { ...MANIFEST, run: { ...MANIFEST.run, attempt: 2 } }],
+    ["site", { ...MANIFEST, site: "caitlyn-holland-vip" }],
+  ])("fails when another %s keeps answering", async (_, served) => {
+    await expect(verify(site({ "/build.json": { body: JSON.stringify(served) } }))).rejects.toThrow(
+      `${URL_} does not serve build ${MANIFEST.buildId}`
+    );
+  });
+
+  it.each([
+    ["is missing", { status: 404 }],
+    ["is not a manifest", { body: "<h1>Page Not Found</h1>" }],
+  ])("fails when the served manifest %s", async (_, page) => {
+    await expect(verify(site({ "/build.json": page }))).rejects.toThrow("does not serve build");
+  });
+
+  it("fails when the manifest is only reached through a redirect", async () => {
+    const { fetchImpl, sleep } = site();
+    const redirecting = (input: URL | string, init?: RequestInit) =>
+      new URL(input).pathname === "/build.json" && init?.redirect === "manual"
+        ? Promise.resolve(new Response(null, { status: 302, headers: { location: "/other.json" } }))
+        : fetchImpl(input);
+
+    await expect(verify({ fetchImpl: vi.fn(redirecting), sleep })).rejects.toThrow(
+      "does not serve build"
+    );
+  });
+
+  it("fails when the live site serves the build too", async () => {
+    // Wrangler reports the targets its own config names, never a domain attached in the dashboard.
+    await expect(verify(site({}, { body: JSON.stringify(MANIFEST) }))).rejects.toThrow(
+      `${LIVE} must not serve this build`
+    );
+  });
+
+  it("passes when the live site has a build of its own", async () => {
+    await expect(verify(site({}, previous))).resolves.toBe(URL_);
+  });
+
+  it("rides out one failed request while checking search and analytics", async () => {
+    let visits = 0;
+    // The smoke check makes the first visit.
+    const flaky = site({ "/": () => (++visits === 2 ? { status: 503 } : {}) });
+
+    await expect(verify(flaky)).resolves.toBe(URL_);
+    expect(visits).toBe(3);
+  });
+
+  it.each(["/", MISSING])("fails when search may index %s", async (path) => {
+    await expect(verify(site({ [path]: { headers: { "x-robots-tag": null } } }))).rejects.toThrow(
+      `${path} must answer noindex`
+    );
+  });
+
+  it.each(["/", MISSING])("fails when %s loads production analytics", async (path) => {
+    const usual = (PAGES[path] ?? NOT_FOUND).body;
+    const body = `${usual}<script src="https://static.cloudflareinsights.com/beacon.min.js">`;
+
+    await expect(verify(site({ [path]: { body } }))).rejects.toThrow(
+      `${path} must not load production analytics`
+    );
+  });
+
+  it("fails when the production smoke check does", async () => {
+    const weakened = site({ "/": { headers: { "x-frame-options": "ALLOWALL" } } });
+
+    await expect(verify(weakened)).rejects.toThrow("x-frame-options did not contain SAMEORIGIN");
+  });
+
+  it.each([
+    ["the custom domain", [URL_, "holland.vip (custom domain)"]],
+    ["only the custom domain", ["holland.vip (custom domain)"]],
+    ["a host that only starts like workers.dev", [`${URL_}.example.com`]],
+    ["nothing", []],
+  ])("fails when the deploy reached %s", async (_, targets) => {
+    const deployed = site();
+
+    await expect(verify(deployed, { output: output({ targets }) })).rejects.toThrow(
+      "only on workers.dev"
+    );
+    expect(deployed.fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["another version", [{ version_id: "another", percentage: 100 }]],
+    ["part of the traffic", [{ version_id: VERSION, percentage: 50 }]],
+    [
+      "this version beside an idle one",
+      [
+        { version_id: VERSION, percentage: 100 },
+        { version_id: "another", percentage: 0 },
+      ],
+    ],
+  ])("fails when the active deployment is %s", async (_, versions) => {
+    await expect(verify(site(), { status: status(versions) })).rejects.toThrow(
+      `does not send all traffic to version ${VERSION}`
+    );
+  });
+});

@@ -11,7 +11,10 @@ disables image optimization, so application behavior cannot depend on a runtime 
 request-time rendering, API routes, or runtime environment variables.
 
 Cloudflare Pages builds from `main` and publishes `out/`. Production headers live in
-`public/_headers`; a `headers()` block in Next config would not affect the exported site. Static
+`public/_headers`; a `headers()` block in Next config would not affect the exported site.
+`public/_redirects` declares the permanent redirects Pages already gave addresses such as
+`/index.html` by itself, one set per page, because Workers Static Assets would answer them with a
+temporary one. Static
 assets live in `public/` and are referenced from application code with root paths.
 
 The application icons are generated, not drawn by hand. `scripts/generate-icons.mjs` holds the
@@ -331,6 +334,35 @@ browser errors, failed requests, duplicate or manually embedded Cloudflare Web A
 and missing RUM delivery. Cloudflare Pages owns the single Analytics injection; application code
 does not embed a second beacon. This browser check covers edge transformations that are absent from
 the static build artifact and invisible to the HTTP-only smoke assertions.
+
+### Worker deployment
+
+`.github/workflows/deploy-worker.yml` publishes the export to Cloudflare Workers Static Assets for the
+hosting migration ([#363](https://github.com/jwh3times/holland-vip/issues/363)). It is started by hand
+on `main` and does not touch production: `wrangler.jsonc` gives the Worker no route, custom domain,
+binding or script, only its `workers.dev` address, and Workers Builds stays disconnected.
+
+- **Build & Test Export** builds once, with live GitHub data when GitHub answers and the committed
+  snapshots when it does not. `scripts/build-manifest.mjs` then writes the build's public identity to
+  `out/build.json`: site, checked-out commit, unique build ID, time, and workflow run and attempt.
+  Playwright tests that export in the local Workers runtime, which sends `public/_headers`, so the
+  pages run under the real Content-Security-Policy.
+- **Deploy & Verify** uploads the tested export unchanged, with the credentials of the
+  `holland-vip-production` environment. Its deployment-branch policy must admit only `main`: the
+  workflow's own `main` condition does not bind a copy of it on another branch.
+  `scripts/verify-worker.mjs` fails unless Wrangler published only to `workers.dev`, all traffic goes
+  to the new version, the deployment serves that exact build with `noindex` and without analytics, it
+  passes the production smoke check apart from the `www` redirect, and `holland.vip` does not serve
+  the build. The `worker-deployment-record` artifact keeps the Worker version and deployment IDs
+  beside the manifest, also when verification fails.
+- **Hosted Browser Checks** runs Playwright against the deployment.
+
+A green run is not parity with production: compare the deployment with the baseline as
+[Site parity](site-parity.md) says. The `noindex` rule in `public/_headers` names the `workers.dev`
+host, so it never reaches the site's own domain. `tests/unit/worker-hosting.test.ts` serves
+`wrangler.jsonc`, `_headers` and `_redirects` in the real Workers runtime.
+
+### Site parity
 
 `scripts/site-parity.mjs` records what one deployment of a site serves and compares
 it with a recorded baseline, for the hosting migration. [Site parity](site-parity.md) covers its use,

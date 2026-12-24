@@ -1,0 +1,17 @@
+// Workers Static Assets hosting for the export (#363). Cloudflare Pages still serves holland.vip:
+// this Worker has no route or custom domain until the cutover, no bindings, and no script, so every
+// response is a static file.
+// .github/workflows/deploy-worker.yml is the only publisher. Keep Workers Builds disconnected.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "holland-vip",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

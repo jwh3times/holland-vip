@@ -120,6 +120,32 @@ describe("captureHttpRedirect", () => {
   });
 });
 
+describe("serveExport", () => {
+  const WORKERS_DEV = `
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+`;
+
+  it("leaves out a header rule for another host", async () => {
+    const { headers } = await fetch(await site({ ...EXPORT, _headers: HEADERS + WORKERS_DEV }));
+
+    expect(headers.get("x-robots-tag")).toBeNull();
+    expect(headers.get("x-frame-options")).toBe("SAMEORIGIN");
+  });
+
+  it("refuses a path rule it does not apply", async () => {
+    const _headers = `${HEADERS}/robots.txt\n  X-Robots-Tag: noindex\n`;
+
+    await expect(site({ ...EXPORT, _headers })).rejects.toThrow("Unsupported _headers rule");
+  });
+
+  it.each(["/_headers", "/_redirects"])("never serves %s", async (path) => {
+    const url = await site({ ...EXPORT, _redirects: "/index / 308\n" });
+
+    expect((await fetch(url + path)).status).toBe(404);
+  });
+});
+
 describe("captureAliases", () => {
   it("records every hop from another address of the site, and where a visitor ends up", async () => {
     const apex = await site();

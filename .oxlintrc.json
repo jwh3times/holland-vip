@@ -17,7 +17,8 @@
     "node_modules/**",
     "playwright-report/**",
     "test-results/**",
-    "coverage/**"
+    "coverage/**",
+    ".wrangler/**"
   ],
   "rules": {},
   "overrides": [

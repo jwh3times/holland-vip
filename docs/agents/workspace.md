@@ -7,7 +7,8 @@ installed with `npm run bootstrap:private` (see `docs/agents/workspace-bootstrap
 
 ## Safe-to-remove paths
 
-- `.next/`, `out/`, `coverage/`, `playwright-report/`, `test-results/`, `tsconfig.tsbuildinfo`
+- `.next/`, `out/`, `coverage/`, `playwright-report/`, `test-results/`, `.wrangler/`,
+  `tsconfig.tsbuildinfo`
 
 ## Never-remove paths
 

@@ -47,6 +47,7 @@ handling.
 | `npm run dev`                      | Start the Next.js development server    |
 | `npm run build`                    | Build the static export into `out/`     |
 | `npm run preview`                  | Serve the built static export           |
+| `npm run preview:worker`           | Serve it in the local Workers runtime   |
 | `npm run smoke:production`         | Verify the deployed HTTP contract       |
 | `npm run smoke:production:browser` | Verify the deployed browser contract    |
 | `npm run lint`                     | Run Oxlint                              |
@@ -64,7 +65,8 @@ handling.
 | `npm run refresh:github-snapshots` | Refresh both validated GitHub fallbacks |
 
 Playwright starts its own server. Set `E2E_TARGET=build` after `npm run build` to exercise the same
-static-export target used in CI.
+static-export target used in CI, or `PLAYWRIGHT_BASE_URL` to test a deployment or a server already
+running.
 
 After `npm run build`, `npm run test:lighthouse` runs the versioned performance and best-practices
 budgets against `out/`. It uses Playwright's managed Chromium; install that browser once with
@@ -87,13 +89,16 @@ The domain vocabulary is defined in [CONTEXT.md](CONTEXT.md).
 - Metadata: `app/layout.tsx`
 - Page composition: `app/page.tsx`
 - Theme tokens and semantic utilities: `app/globals.css`
-- Static assets and Cloudflare Pages headers: `public/`
+- Static assets, response headers and redirects: `public/`
 
 ## Deployment and releases
 
-Cloudflare Pages builds `main` with `npm run build` and publishes `out/`. There is intentionally no
-GitHub Actions deploy workflow. `public/_headers` is the source of truth for production security
-headers.
+Cloudflare Pages builds `main` with `npm run build` and publishes `out/`. No GitHub Actions workflow
+deploys production. `public/_headers` is the source of truth for production security headers.
+
+The `Deploy Worker` workflow, started by hand, builds and tests the export, then publishes it to
+Cloudflare Workers Static Assets at a `workers.dev` address only. See
+[Worker deployment](docs/architecture.md#worker-deployment).
 
 Every merge to `main` creates a `v<major>.<minor>.<build>` tag and GitHub Release. The release line
 comes from `package.json`, and `scripts/next-version.mjs` computes the exact version. Each branch
