@@ -41,7 +41,7 @@ push to `main`.
 - Wrangler: `wrangler.jsonc`, `public/_redirects` and `tests/unit/worker-hosting.test.ts`, which
   serves them through its `createTestHarness`. `scripts/verify-worker.mjs` reads the output of
   `wrangler deploy` and `wrangler deployments status --json`, which only `deploy-worker.yml` runs, so
-  no PR check covers it.
+  no PR check catches a change in that output.
 - `overrides` in `package.json`, which pins transitive versions (postcss, lighthouse and others).
 
 ## Grounding facts
