@@ -41,7 +41,7 @@ describe("Workers Static Assets hosting", () => {
   afterAll(async () => {
     await server?.close();
     await rm(project, { recursive: true, force: true });
-  });
+  }, 60_000);
 
   const get = (path: string, origin = CUSTOM_DOMAIN) =>
     server.fetch(`${origin}${path}`, { redirect: "manual" });

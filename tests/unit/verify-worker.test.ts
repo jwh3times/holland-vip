@@ -145,6 +145,14 @@ describe("readDeployment", () => {
 });
 
 describe("verifyWorker", () => {
+  it("accepts a build that settles on the last attempt", async () => {
+    let polls = 0;
+    const settling = site({ "/build.json": () => (++polls <= 3 ? previous : {}) });
+
+    expect(await verify(settling)).toBe(URL_);
+    expect(polls).toBe(6);
+  });
+
   it("returns the address of a verified deployment", async () => {
     expect(await verify()).toBe(URL_);
   });
