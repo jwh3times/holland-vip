@@ -14,6 +14,19 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.88] - 2026-12-25
+
+### Added
+
+- The comparison of Holland.VIP's first Cloudflare Worker with its production baseline, which
+  passes, is recorded in `docs/baselines/holland-vip/comparisons/worker.json` (#369).
+
+### Changed
+
+- The parity comparison also lists the four response header differences as `ACCEPTED` on a
+  Holland.VIP Worker preview, now that the owner has accepted them for this site as well as
+  Caitlyn's. Any other header change still fails or asks for review (#369).
+
 ## [1.6.87] - 2026-12-24
 
 ### Added
