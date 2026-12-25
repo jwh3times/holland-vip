@@ -1,0 +1,822 @@
+{
+  "comparedAt": "2026-12-25T04:25:00.829Z",
+  "baseline": {
+    "site": "holland-vip",
+    "kind": "live",
+    "capturedAt": "2026-12-22T21:12:14.784Z",
+    "source": {
+      "repository": "jwh3times/holland-vip",
+      "commit": "c5c02b94f76f22e24cda3b4b0821846f6626d432",
+      "deployedAt": "2026-12-22T19:59:18Z",
+      "buildId": "WK4VhewVpqLZfh7vH9Pq5"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    },
+    "performance": {
+      "lighthouse": "13.9.0",
+      "runs": 5,
+      "medians": {
+        "score": 100,
+        "lcp": 1089,
+        "cls": 0.0005,
+        "ttfb": 66,
+        "transferBytes": 1257195
+      },
+      "samples": [
+        {
+          "score": 100,
+          "lcp": 1145,
+          "cls": 0.0005,
+          "ttfb": 71,
+          "transferBytes": 1273334
+        },
+        {
+          "score": 100,
+          "lcp": 1089,
+          "cls": 0.0005,
+          "ttfb": 56,
+          "transferBytes": 1257265
+        },
+        {
+          "score": 100,
+          "lcp": 1089,
+          "cls": 0.0005,
+          "ttfb": 70,
+          "transferBytes": 1257194
+        },
+        {
+          "score": 100,
+          "lcp": 1082,
+          "cls": 0.0005,
+          "ttfb": 66,
+          "transferBytes": 1257189
+        },
+        {
+          "score": 99,
+          "lcp": 1738,
+          "cls": 0.0005,
+          "ttfb": 56,
+          "transferBytes": 1257195
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "site": "holland-vip",
+    "kind": "preview",
+    "capturedAt": "2026-12-25T03:13:19.127Z",
+    "source": {
+      "repository": "jwh3times/holland-vip",
+      "commit": null,
+      "deployedAt": null,
+      "buildId": "7QJpz6XHGtMap5bMsIyA1"
+    },
+    "environment": {
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+      "chromium": "161.0.8219.4"
+    },
+    "performance": {
+      "lighthouse": "13.9.0",
+      "runs": 5,
+      "medians": {
+        "score": 100,
+        "lcp": 1074,
+        "cls": 0.0005,
+        "ttfb": 29,
+        "transferBytes": 1253500
+      },
+      "samples": [
+        {
+          "score": 100,
+          "lcp": 1087,
+          "cls": 0.0004,
+          "ttfb": 64,
+          "transferBytes": 1247860
+        },
+        {
+          "score": 100,
+          "lcp": 1075,
+          "cls": 0.0005,
+          "ttfb": 22,
+          "transferBytes": 1254054
+        },
+        {
+          "score": 100,
+          "lcp": 1073,
+          "cls": 0.0005,
+          "ttfb": 34,
+          "transferBytes": 1253500
+        },
+        {
+          "score": 100,
+          "lcp": 1072,
+          "cls": 0.0005,
+          "ttfb": 24,
+          "transferBytes": 1253431
+        },
+        {
+          "score": 100,
+          "lcp": 1074,
+          "cls": 0.0005,
+          "ttfb": 29,
+          "transferBytes": 1253609
+        }
+      ]
+    }
+  },
+  "verdict": "pass",
+  "findings": [
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/.well-known/",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/.well-known/",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/.well-known/",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/.well-known/security.txt",
+      "message": "expected text/plain; charset=utf-8, found text/plain"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/.well-known/security.txt",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/404",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/404",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/404.html",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/404.html",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/404/",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/404/",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/?utm_source=parity",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/?utm_source=parity",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/__next.__PAGE__.txt",
+      "message": "expected text/plain; charset=utf-8, found text/plain"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/__next.__PAGE__.txt",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/__next._tree.txt",
+      "message": "expected text/plain; charset=utf-8, found text/plain"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/__next._tree.txt",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/__parity-missing__",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/__parity-missing__",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/__parity-missing__",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/__parity-missing__.html",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/__parity-missing__.html",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/__parity-missing__.html",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/__parity-missing__.png",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/__parity-missing__.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/__parity-missing__.png",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/__parity-missing__/",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/__parity-missing__/",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/__parity-missing__/",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_headers",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_headers",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/_headers",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/__parity-missing__.js",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/__parity-missing__.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/_next/static/chunks/__parity-missing__.js",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_not-found",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_not-found",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_not-found.html",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_not-found.html",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_not-found.txt",
+      "message": "expected text/plain; charset=utf-8, found text/plain"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_not-found.txt",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_not-found/",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_not-found/",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_not-found/__next._not-found.__PAGE__.txt",
+      "message": "expected text/plain; charset=utf-8, found text/plain"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_not-found/__next._not-found.__PAGE__.txt",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_not-found/__next._tree.txt",
+      "message": "expected text/plain; charset=utf-8, found text/plain"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_not-found/__next._tree.txt",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/apple-touch-icon.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/favicon.ico",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/icon-192.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/icon-512.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/icon-maskable-512.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/icon.svg",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/index",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/index",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/index.html",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/index.html",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/index.txt",
+      "message": "expected text/plain; charset=utf-8, found text/plain"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/index.txt",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/index/",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/index/",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/manifest.json",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/nested/__parity-missing__",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/nested/__parity-missing__",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/nested/__parity-missing__",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/og-image.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/projects",
+      "message": "expected text/html; charset=utf-8, found text/html"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/projects",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "cache-control",
+      "subject": "/projects",
+      "message": "expected no-store, found public, max-age=0, must-revalidate"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/projects/causet.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/projects/magic-agenda.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/projects/nearcited.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/projects/press.png",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/robots.txt",
+      "message": "expected text/plain; charset=utf-8, found text/plain"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/robots.txt",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/sitemap.xml",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/0a5curug980yk.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/0a5curug980yk.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/12g4414_g8sw9.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/12g4414_g8sw9.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/1c_qcm6ywpxr_.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/1c_qcm6ywpxr_.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/1oyrxi90x4jw8.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/1oyrxi90x4jw8.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/1s1i5_bdaluf1.css",
+      "message": "expected text/css; charset=utf-8, found text/css"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/1s1i5_bdaluf1.css",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/2-ue40fbvxqhl.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/2-ue40fbvxqhl.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/2mq-pu4_mzyzw.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/2mq-pu4_mzyzw.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/2yhjuig-tnpw5.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/2yhjuig-tnpw5.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/3nnrt5yd5iqw7.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/3nnrt5yd5iqw7.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/3pc38zfz_oaqb.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/3pc38zfz_oaqb.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "content type",
+      "subject": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "message": "expected application/javascript, found text/javascript"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/media/GeistMono_Variable.23cu1et_81sfl.woff2",
+      "message": "expected *, found nothing"
+    },
+    {
+      "severity": "accepted",
+      "check": "access-control-allow-origin",
+      "subject": "/_next/static/media/Geist_Variable-s.p.268jyhz2b6sa1.woff2",
+      "message": "expected *, found nothing"
+    }
+  ],
+  "skipped": [
+    {
+      "check": "edge cache",
+      "reason": "the zone caches static files on the live domain only"
+    },
+    {
+      "check": "edge page edits",
+      "reason": "Cloudflare edits these responses on the live domain only"
+    },
+    {
+      "check": "http to https redirect",
+      "reason": "the zone redirects on the live domain only"
+    },
+    {
+      "check": "alias",
+      "reason": "the zone redirects other host names to the live domain only"
+    },
+    {
+      "check": "analytics delivery",
+      "reason": "it depends on the live domain"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "home-desktop-light",
+      "ratio": 0.0000016023586719651326,
+      "sameSize": true
+    },
+    {
+      "name": "missing-desktop-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-desktop-dark",
+      "ratio": 0.0000014243188195245625,
+      "sameSize": true
+    },
+    {
+      "name": "missing-desktop-dark",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-light",
+      "ratio": 0.000002043380978166474,
+      "sameSize": true
+    },
+    {
+      "name": "missing-mobile-light",
+      "ratio": 0,
+      "sameSize": true
+    },
+    {
+      "name": "home-mobile-dark",
+      "ratio": 0.0000017028174818053952,
+      "sameSize": true
+    },
+    {
+      "name": "missing-mobile-dark",
+      "ratio": 0,
+      "sameSize": true
+    }
+  ]
+}

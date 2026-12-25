@@ -34,28 +34,29 @@ const TRAITS = {
   export: { liveDomain: false, beacon: false, noindex: "own", baseline: false },
 };
 
+/** What Workers Static Assets answers differently from Pages. */
+const WORKER_HEADERS = [
+  { check: "content type", was: "application/javascript", is: "text/javascript" },
+  ...["text/html", "text/css", "text/plain"].map((type) => ({
+    check: "content type",
+    was: `${type}; charset=utf-8`,
+    is: type,
+  })),
+  {
+    check: "cache-control",
+    status: 404,
+    was: "no-store",
+    is: "public, max-age=0, must-revalidate",
+  },
+  { check: "access-control-allow-origin", was: "*", is: undefined },
+];
+
 /**
- * What Workers Static Assets answers differently from Pages, where the owner has accepted it for a
- * site (#368). Only these exact values are accepted, and only on a preview: any other change to the
- * same header still counts, and so does the same change on a Pages deployment.
+ * The header differences the owner has accepted, by site (#368, #369). Only these exact values are
+ * accepted, and only on a preview: any other change to the same header still counts, and so does the
+ * same change on a Pages deployment.
  */
-const ACCEPTED_ON_PREVIEW = {
-  caitlyn: [
-    { check: "content type", was: "application/javascript", is: "text/javascript" },
-    ...["text/html", "text/css", "text/plain"].map((type) => ({
-      check: "content type",
-      was: `${type}; charset=utf-8`,
-      is: type,
-    })),
-    {
-      check: "cache-control",
-      status: 404,
-      was: "no-store",
-      is: "public, max-age=0, must-revalidate",
-    },
-    { check: "access-control-allow-origin", was: "*", is: undefined },
-  ],
-};
+const ACCEPTED_ON_PREVIEW = { caitlyn: WORKER_HEADERS, "holland-vip": WORKER_HEADERS };
 
 /** Floating-point slack, so a change exactly on a threshold counts as reaching it. */
 const EPSILON = 1e-9;

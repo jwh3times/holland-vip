@@ -60,7 +60,9 @@ that nothing references, such as a per-build manifest, is not captured.
 
 Workers Static Assets answers some headers differently from Pages. The owner
 [accepted four differences](https://github.com/jwh3times/holland-vip/issues/368#issuecomment-7980914683)
-for Caitlyn on 23 December 2026, and that comment gives the reason for each:
+for Caitlyn on 23 December 2026, and that comment gives the reason for each. They
+[accepted the same four](https://github.com/jwh3times/holland-vip/issues/369#issuecomment-8055773158)
+for Holland.VIP on 24 December:
 
 - Scripts are `text/javascript`, not `application/javascript`.
 - HTML, CSS and plain text name no charset. They were `; charset=utf-8`.
@@ -69,8 +71,8 @@ for Caitlyn on 23 December 2026, and that comment gives the reason for each:
 
 `compare` lists them as `ACCEPTED` when the candidate is a `preview`. Only those exact values count:
 any other content type, cache lifetime or allowed origin is still reported, and so are the same
-differences on another kind of target or another site. That includes a `live` capture taken once the
-domain is served by a Worker. They are `ACCEPTED_ON_PREVIEW` in
+differences on another kind of target or on a site they are not accepted for. That includes a `live`
+capture taken once the domain is served by a Worker. They are `ACCEPTED_ON_PREVIEW` in
 `scripts/parity/compare.mjs`. Add to it only what the owner has accepted for that site. The local
 Workers runtime does send the charset, so only a hosted Worker shows that it is missing.
 
@@ -150,11 +152,11 @@ was made. The untouched export must pass the same comparison.
 
 Each baseline is a `capture.json` and its screenshots in `docs/baselines/<site>/`. Its
 `comparisons/` folder holds the results that proved it: the intended export and the pinned
-deployment, which pass, and the mismatched copy, which fails. `caitlyn` also has `worker.json`, its
-first Worker, which passes with the accepted differences, and `holland-vip` has `outage.json`, the
-same commit built with GitHub unreachable, which needs review. Keep all of it for at least 90 days
-after the site's cutover and through any longer rollback window. Replace a baseline only by
-recapturing the live site, never by hand.
+deployment, which pass, and the mismatched copy, which fails. `worker.json` is the site's first
+Worker, which passes with the accepted differences. `holland-vip` also has `outage.json`, the same
+commit built with GitHub unreachable, which needs review. Keep all of it for at least 90 days after
+the site's cutover and through any longer rollback window. Replace a baseline only by recapturing the
+live site, never by hand.
 
 **Caitlyn, 22 December 2026.** Lighthouse measures the live page's LCP at either about 1.1 or about
 1.8 seconds, and this capture holds some of each. The recorded median, 1762 ms, is from the slower
@@ -176,3 +178,10 @@ no cached file still carried an earlier one. The live LCP falls into the same tw
 capture's median, 1089 ms, is from the faster group, with one run of five in the slower. The pinned
 deployment had three of five there, so its passing comparison carries an LCP advisory at 1719 ms.
 Read an advisory against the `samples` in both halves of the comparison.
+
+**Holland.VIP's Worker, 24 December 2026.** `worker.json` compares build
+`6dade29d-ec34-429f-a37f-143f0adc534c` of commit `ae4afee`, which
+[run 51714372844](https://github.com/jwh3times/holland-vip/actions/runs/51714372844) deployed. As
+with Caitlyn's, the file names no commit, and knows the build by its Next.js build ID,
+`7QJpz6XHGtMap5bMsIyA1`. The accepted differences are its only findings. All five of its LCP samples
+are in the faster group.

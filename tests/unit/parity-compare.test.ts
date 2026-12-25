@@ -679,10 +679,10 @@ const githubData = () => ({
 });
 type GithubData = ReturnType<typeof githubData>;
 
-describe("compareCaptures on Caitlyn's Worker", () => {
+describe.each(["caitlyn", "holland-vip"])("compareCaptures on the %s Worker", (site) => {
   function pagesBaseline() {
     const capture = liveCapture();
-    capture.site = "caitlyn";
+    capture.site = site;
     const css = response("asset", "text/css; charset=utf-8", "css", EDGE_CACHE);
     capture.http.responses["/_next/static/chunks/c1.css"] = css;
     return capture;
@@ -691,7 +691,7 @@ describe("compareCaptures on Caitlyn's Worker", () => {
   /** The same build as Workers Static Assets answers it, with the differences the owner accepted. */
   function workerCapture() {
     const capture = previewCapture();
-    capture.site = "caitlyn";
+    capture.site = site;
     const { responses } = capture.http;
     responses["/_next/static/chunks/c1.css"] = {
       ...responses["/_next/static/chunks/a1.js"],
@@ -775,11 +775,11 @@ describe("compareCaptures on Caitlyn's Worker", () => {
     ]);
   });
 
-  it("accepts none of it from a pinned Pages deployment or another site's Worker", () => {
+  it("accepts none of it from a pinned Pages deployment or the Worker of a site it was not accepted for", () => {
     const rollback = rollbackCapture(workerCapture());
     const otherSite = workerCapture();
     const otherBaseline = pagesBaseline();
-    otherSite.site = otherBaseline.site = "holland-vip";
+    otherSite.site = otherBaseline.site = "example";
 
     for (const [candidate, baseline] of [
       [rollback, pagesBaseline()],
