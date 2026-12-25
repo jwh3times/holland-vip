@@ -21,7 +21,8 @@ matches no dependency declared in `package.json`.
 Workflows run on pull requests: `ci.yml` (`Build & Lint`, `Playwright Tests`,
 `Unit Tests & Coverage`, `Changelog`, and the advisory `Lighthouse Budget (advisory)`),
 `dependency-review.yml` and `sync-agents.yml`. `cross-browser.yml`, `refresh.yml` and
-`smoke.yml` run on a schedule or by hand, and `version.yml` on a push to `main`.
+`smoke.yml` run on a schedule or by hand, `deploy-worker.yml` only by hand, and `version.yml` on a
+push to `main`.
 
 ## Where to look
 
@@ -37,6 +38,10 @@ Workflows run on pull requests: `ci.yml` (`Build & Lint`, `Playwright Tests`,
 - TypeScript and linting: `tsconfig.json` (the `next` plugin) and `.oxlintrc.json`.
 - Tests: `vitest.config.ts` and `vitest.setup.ts`, `playwright.config.ts` (it serves `out/` with
   `serve` in CI), `lighthouserc.cjs` and `scripts/lighthouse-puppeteer.cjs`.
+- Wrangler: `wrangler.jsonc`, `public/_redirects` and `tests/unit/worker-hosting.test.ts`, which
+  serves them through its `createTestHarness`. `scripts/verify-worker.mjs` reads the output of
+  `wrangler deploy` and `wrangler deployments status --json`, which only `deploy-worker.yml` runs, so
+  no PR check catches a change in that output.
 - `overrides` in `package.json`, which pins transitive versions (postcss, lighthouse and others).
 
 ## Grounding facts

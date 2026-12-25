@@ -1,9 +1,8 @@
 import { chromium } from "@playwright/test";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ANALYTICS_SCRIPT_URL, PRODUCTION_SITE_URL } from "./check-production-smoke.mjs";
 
-const PRODUCTION_SITE_URL = "https://holland.vip/";
-const ANALYTICS_SCRIPT_URL = "https://static.cloudflareinsights.com/beacon.min.js";
 const RUM_PATH = "/cdn-cgi/rum";
 
 function formatEntries(entries) {

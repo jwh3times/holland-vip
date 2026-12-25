@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// A deployment, or a server already running the export. Without one, the server below is started.
+const targetUrl = process.env.PLAYWRIGHT_BASE_URL || undefined;
+
 /**
  * Playwright configuration for Holland.VIP portfolio site.
  * @see https://playwright.dev/docs/test-configuration
@@ -28,7 +31,7 @@ export default defineConfig({
   /* Shared settings for all the projects below */
   use: {
     /* Base URL for navigation actions */
-    baseURL: "http://localhost:3100",
+    baseURL: targetUrl ?? "http://localhost:3100",
     /* Collect trace when retrying the failed test */
     trace: "on-first-retry",
     /* Take screenshot on failure */
@@ -66,13 +69,15 @@ export default defineConfig({
    * the production build, not the dev server. Locally we default to `npm run dev`
    * for fast iteration. Requires `out/` to exist (run `npm run build` first).
    */
-  webServer: {
-    command:
-      process.env.CI || process.env.E2E_TARGET === "build"
-        ? "npx serve out --listen 3100 --no-clipboard"
-        : "npm run dev",
-    url: "http://localhost:3100",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-  },
+  webServer: targetUrl
+    ? undefined
+    : {
+        command:
+          process.env.CI || process.env.E2E_TARGET === "build"
+            ? "npx serve out --listen 3100 --no-clipboard"
+            : "npm run dev",
+        url: "http://localhost:3100",
+        reuseExistingServer: !process.env.CI,
+        timeout: 120 * 1000,
+      },
 });

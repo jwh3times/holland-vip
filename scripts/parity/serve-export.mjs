@@ -15,18 +15,24 @@ const MIME = {
   ".xml": "application/xml",
 };
 
-/** The headers a `_headers` file declares under `/*`, the only rule either site uses. */
+/**
+ * The headers a `_headers` file declares under `/*`, the only path rule either site uses. A rule for
+ * a named host, such as the `workers.dev` one, never applies to an export served here.
+ */
 function parseHeadersFile(text) {
   const headers = {};
-  let inGlobalRule = false;
+  let rule;
   for (const line of text.split(/\r?\n/)) {
     if (/^\s*(#|$)/.test(line)) continue;
     if (/^\S/.test(line)) {
-      if (line.trim() !== "/*") throw new Error(`Unsupported _headers rule: ${line.trim()}`);
-      inGlobalRule = true;
+      rule = line.trim();
+      if (rule !== "/*" && !rule.startsWith("https://")) {
+        throw new Error(`Unsupported _headers rule: ${rule}`);
+      }
       continue;
     }
-    if (!inGlobalRule) throw new Error(`_headers entry outside a rule: ${line.trim()}`);
+    if (!rule) throw new Error(`_headers entry outside a rule: ${line.trim()}`);
+    if (rule !== "/*") continue;
     const separator = line.indexOf(":");
     headers[line.slice(0, separator).trim().toLowerCase()] = line.slice(separator + 1).trim();
   }
@@ -60,6 +66,8 @@ export async function serveExport(root) {
   }
   const headers = parseHeadersFile(files.get("/_headers")?.toString("utf8") ?? "");
   files.delete("/_headers");
+  // It declares the redirects cleanUrl() gives below.
+  files.delete("/_redirects");
 
   /** The clean URL a path redirects to, or undefined when it is already clean. */
   const cleanUrl = (path) => {

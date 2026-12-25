@@ -131,6 +131,16 @@ describe("runProductionSmoke", () => {
     await expect(runProductionSmoke({ ...urls, logger: () => {} })).resolves.toBeUndefined();
   });
 
+  it("skips the www redirect on a deployment that has no www address", async () => {
+    const { siteUrl } = await productionFixture();
+    const lines: string[] = [];
+
+    await runProductionSmoke({ siteUrl, wwwUrl: null, logger: (line: string) => lines.push(line) });
+
+    expect(lines).toContain("security.txt contact, policy, canonical, and expiry OK");
+    expect(lines.join()).not.toContain("www");
+  });
+
   it("retries a transient production response", async () => {
     const urls = await productionFixture({ homepageFailures: 2 });
 

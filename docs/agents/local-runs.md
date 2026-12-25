@@ -64,6 +64,7 @@ take any new port from it, the lowest unused first, and add it to this table.
 | 3100  | `npm run dev` (`next dev -p 3100`); Playwright's `baseURL` | `package.json` `dev`; `playwright.config.ts` `baseURL`, `webServer` |
 | 3100  | Playwright's `serve out` in CI and with `E2E_TARGET=build` | `playwright.config.ts` `webServer.command`                          |
 | 41800 | `npm run preview` (`npx serve out -l 41800`)               | `package.json` `preview`                                            |
+| 41801 | `npm run preview:worker` (`wrangler dev --port 41801`)     | `package.json` `preview:worker`; `deploy-worker.yml`                |
 | —     | Lighthouse CI serves `out/` on an ephemeral port           | `lighthouserc.cjs` `staticDistDir`                                  |
 | —     | `site-parity.mjs` serves an export on an ephemeral port    | `scripts/parity/serve-export.mjs` `serveExport`                     |
 

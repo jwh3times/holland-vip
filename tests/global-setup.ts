@@ -23,6 +23,9 @@ import { siteConfig } from "../lib/site-config";
  * depending on version, so this deliberately does not require a server to be up.
  * Nothing listening is fine — Playwright will start ours. The only case it
  * rejects is a server that answers and isn't us, which is exactly the reuse case.
+ *
+ * With `PLAYWRIGHT_BASE_URL` set, Playwright starts no server and this checks that address instead.
+ * If nothing answers there, the tests themselves fail.
  */
 
 /** Signals that identify this site in the served HTML. Both must be present. */
@@ -44,7 +47,7 @@ export default async function globalSetup(config: FullConfig) {
   } catch {
     // Nothing is listening yet (or it didn't answer in time). Playwright's
     // `webServer` will start the right one — there is no foreign server to warn
-    // about, so let the run proceed.
+    // about, so let the run proceed. With PLAYWRIGHT_BASE_URL set, the tests report it.
     return;
   }
 
@@ -65,7 +68,8 @@ export default async function globalSetup(config: FullConfig) {
       "Playwright reuses an existing server locally, so the whole suite would have",
       "run against that app and reported failures as if they were bugs in this repo.",
       "",
-      "Fix: stop whatever is on that port, then re-run. To check what holds it:",
+      "Fix: correct PLAYWRIGHT_BASE_URL if you set it. Otherwise stop whatever is on that port,",
+      "then re-run. To check what holds it:",
       `  Windows  netstat -ano | findstr :${port}`,
       `  macOS    lsof -i :${port}`,
       "",

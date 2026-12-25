@@ -6,6 +6,7 @@
     "dev": "next dev -p 3100",
     "build": "next build",
     "preview": "npx serve out -l 41800",
+    "preview:worker": "wrangler dev --port 41801",
     "smoke:production": "node scripts/check-production-smoke.mjs",
     "smoke:production:browser": "node scripts/check-production-browser.mjs",
     "lint": "oxlint .",
@@ -79,6 +80,7 @@
     "serve": "^14.2.8",
     "tailwindcss": "^4.3.1",
     "typescript": "^7.1.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "wrangler": "^4.177.0"
   }
 }

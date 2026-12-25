@@ -2,8 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PRODUCTION_SITE_URL = "https://holland.vip/";
+export const PRODUCTION_SITE_URL = "https://holland.vip/";
 const PRODUCTION_WWW_URL = "https://www.holland.vip/";
+/** The Web Analytics beacon Cloudflare adds in production, and nowhere else. */
+export const ANALYTICS_SCRIPT_URL = "https://static.cloudflareinsights.com/beacon.min.js";
+/** A path no page has, for checking the error page. */
+export const MISSING_PAGE = "/__production-smoke-not-found__";
 
 /**
  * `public/_headers` is the live source of truth for Cloudflare Pages, so the
@@ -181,7 +185,7 @@ export function requireSecurityTxt(text, now, label) {
   }
 }
 
-async function fetchWithRetry(fetchImpl, url, init, maxAttempts, retryDelay) {
+export async function fetchWithRetry(fetchImpl, url, init, maxAttempts, retryDelay) {
   let lastError;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
@@ -206,10 +210,13 @@ async function requirePage(fetchImpl, url, label, expectedText) {
   return { response, body };
 }
 
-/** Verifies the user-visible HTTP contract served by the production portfolio. */
+/**
+ * Verifies the user-visible HTTP contract served by the production portfolio. Only the live domain
+ * has a www address, so any other deployment passes `wwwUrl: null`.
+ */
 export async function runProductionSmoke({
   siteUrl = PRODUCTION_SITE_URL,
-  wwwUrl = PRODUCTION_WWW_URL,
+  wwwUrl = /** @type {string | null} */ (PRODUCTION_WWW_URL),
   fetchImpl = fetch,
   logger = console.log,
   maxAttempts = 3,
@@ -283,13 +290,14 @@ export async function runProductionSmoke({
   requireSecurityTxt(securityBody, now, "security.txt");
   logger("security.txt contact, policy, canonical, and expiry OK");
 
-  const notFound = await request(urlAt(canonicalUrl, "/__production-smoke-not-found__"), {
+  const notFound = await request(urlAt(canonicalUrl, MISSING_PAGE), {
     redirect: "manual",
   });
   requireStatus(notFound, 404, "Unknown route");
   requireSecurityHeaders(notFound, expectedCsp, "Unknown route");
   logger("404 behavior, exact CSP match, and security-header contract OK");
 
+  if (wwwUrl === null) return;
   const redirect = await request(new URL(wwwUrl).href, { redirect: "manual" });
   if (![301, 302, 307, 308].includes(redirect.status)) {
     throw new Error(`www redirect expected a redirect response, received ${redirect.status}`);
