@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.89] - 2026-12-25
+
+### Changed
+
+- chore(deps-dev): bump `oxlint` from `1.98.0` to `1.99.0` in the minor-and-patch group (#423)
+
 ## [1.6.88] - 2026-12-25
 
 ### Added
