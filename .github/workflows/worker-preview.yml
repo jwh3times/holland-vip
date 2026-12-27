@@ -1,0 +1,161 @@
+name: Worker Preview
+
+# Publishes the export CI built for a pull request as a Worker Preview on workers.dev (#363) and keeps
+# one comment on the pull request up to date.
+#
+# This repository's own pull requests are published when their CI run passes. For a fork or
+# Dependabot a maintainer starts this workflow on main with the commit they reviewed.
+#
+# Nothing from the pull request runs here. The workflow, its scripts, its dependencies and
+# wrangler.jsonc all come from main; the export is only checked and uploaded. So a pull request's own
+# change to wrangler.jsonc does not show in its preview. One that changes the Content-Security-Policy,
+# which the check reads from main's public/_headers, or that adds a file type, fails here until it is
+# on main.
+#
+# Previews live on a Worker of their own, holland-vip-preview, because Cloudflare has no role that may
+# publish a Worker's previews but not deploy it. The `holland-vip-preview` environment holds a token
+# for that Worker alone. Limit its deployment branches to main before adding the token. Create the
+# Worker with preview URLs on: wrangler.jsonc turns them off, for the production Worker.
+#
+# The secret is named CLOUDFLARE_WORKERS_API_TOKEN, unlike the repository's CLOUDFLARE_API_TOKEN, which
+# refresh.yml uses, so that a missing token stops the run instead of falling back to that one.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+      sha:
+        description: Full SHA of the reviewed commit, which must still be the newest
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One change to a pull request's preview at a time, shared with worker-preview-cleanup.yml. All of
+# them wait their turn: by default a new run would replace a waiting cleanup. A fork's run names no
+# pull request, and publishes nothing by itself.
+concurrency:
+  group: worker-preview-${{ inputs.pr || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  queue: max
+
+jobs:
+  publish:
+    name: Publish & Verify Preview
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: holland-vip-preview
+    permissions:
+      contents: read
+      actions: read # the CI run and its export
+      pull-requests: write # the comment
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # After the install, so little time passes between this check and the publication.
+      - name: Choose the commit to preview
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          PR: ${{ inputs.pr }}
+          HEAD_SHA: ${{ inputs.sha }}
+        run: node scripts/preview-source.mjs
+
+      # Outside the checkout until it is known to hold nothing but static files.
+      - name: Download the export CI built
+        if: steps.source.outputs.pr
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static-site
+          path: ${{ runner.temp }}/preview-export
+          run-id: ${{ steps.source.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Check that the export is static and from this commit
+        if: steps.source.outputs.pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ steps.source.outputs.source }}
+        run: |
+          node scripts/validate-preview-export.mjs "$RUNNER_TEMP/preview-export"
+          mv "$RUNNER_TEMP/preview-export" out
+
+      - name: Prove the credentials cannot reach production
+        if: steps.source.outputs.pr
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/verify-preview.mjs --check-authority
+
+      # Wrangler labels the preview with GITHUB_SHA, which here is main's commit.
+      - name: Publish the preview
+        if: steps.source.outputs.pr
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+          PR: ${{ steps.source.outputs.pr }}
+          TESTED_SHA: ${{ fromJSON(steps.source.outputs.source || '{}').headSha }}
+          CI_RUN: ${{ steps.source.outputs.run-id }}
+        run: >-
+          GITHUB_SHA="$TESTED_SHA" npx wrangler preview
+          --worker-name holland-vip-preview
+          --name "pr-$PR"
+          --tag "$TESTED_SHA"
+          --message "Pull request $PR, CI run $CI_RUN"
+          --ignore-base-config
+
+      - name: Verify the preview serves this build
+        id: verify
+        if: steps.source.outputs.pr
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SOURCE: ${{ steps.source.outputs.source }}
+        run: >-
+          node scripts/verify-preview.mjs
+          "$RUNNER_TEMP/wrangler-output.ndjson"
+          "$RUNNER_TEMP/preview-record.json"
+
+      - name: Update the pull request comment
+        if: always() && steps.source.outputs.pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ steps.source.outputs.source }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/preview-comment.mjs "$RUNNER_TEMP/preview-record.json"
+
+      # The preview goes away with the pull request; what was verified stays.
+      - name: Keep the preview record
+        if: always() && steps.verify.outcome != 'skipped' && steps.source.outputs.pr
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: worker-preview-record
+          path: ${{ runner.temp }}/preview-record.json
+          if-no-files-found: ignore
+          retention-days: 90

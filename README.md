@@ -100,6 +100,11 @@ The `Deploy Worker` workflow, started by hand, builds and tests the export, then
 Cloudflare Workers Static Assets at a `workers.dev` address only. See
 [Worker deployment](docs/architecture.md#worker-deployment).
 
+The `Worker Preview` workflow publishes the export CI built for a pull request as a preview on
+`workers.dev`, on a separate Worker, and links it in a comment on the pull request. For a fork or
+Dependabot, a maintainer starts it by hand after reviewing the commit. The preview is removed when the
+pull request closes. See [Worker previews](docs/architecture.md#worker-previews).
+
 Every merge to `main` creates a `v<major>.<minor>.<build>` tag and GitHub Release. The release line
 comes from `package.json`, and `scripts/next-version.mjs` computes the exact version. Each branch
 writes its changelog entries to a `changelog.d/` fragment, which the release workflow stamps into

@@ -364,6 +364,40 @@ A green run is not parity with production: compare the deployment with the basel
 host, so it never reaches the site's own domain. `tests/unit/worker-hosting.test.ts` serves
 `wrangler.jsonc`, `_headers` and `_redirects` in the real Workers runtime.
 
+### Worker previews
+
+`.github/workflows/worker-preview.yml` publishes the export CI built for a pull request, unchanged, as
+a Worker Preview on `workers.dev`. It runs when CI passes on one of this repository's own pull
+requests. For a fork's or Dependabot's, a maintainer starts it by hand on `main` with the pull request
+number and the full SHA they reviewed, which must still be the newest commit and have a successful CI
+run. It is not a required check: it reports in one pull request comment, with the preview's address,
+the address of that build alone, the tested commit and the result.
+
+- **Nothing from the pull request runs with the credentials.** The workflow, its scripts, Wrangler and
+  `wrangler.jsonc` come from `main`. CI gives its export a `build.json` as well, and
+  `scripts/validate-preview-export.mjs` refuses an export that holds anything but static files or whose
+  `build.json` does not name that CI run and the pull request's commit. A pull request's own
+  `wrangler.jsonc` change therefore does not show in its preview. The preview of one that changes the
+  Content-Security-Policy, or adds a file type that script does not list, fails until the change is on
+  `main`.
+- **Previews live on their own Worker**, `holland-vip-preview`, because Cloudflare has no role that may
+  publish a Worker's previews but not deploy it. Preview URLs are on for that Worker and off in
+  `wrangler.jsonc`, which describes the production one; its empty `previews` block must stay, since
+  Wrangler publishes no preview without it.
+- **The `holland-vip-preview` environment** holds a token for that Worker alone, as
+  `CLOUDFLARE_WORKERS_API_TOKEN`, and its deployment-branch policy must admit only `main`. Before
+  publishing, `scripts/verify-preview.mjs --check-authority` stops the run if the token reaches a
+  production Worker or Cloudflare Pages.
+- **Verification** requires a preview without bindings or a script of its own, and holds both addresses
+  to the hosting checks of the Worker deployment above. The `worker-preview-record` artifact keeps the
+  result, also when verification fails.
+
+`.github/workflows/worker-preview-cleanup.yml` removes a pull request's preview when it closes and,
+daily or by hand, every preview without an open pull request. It runs on `pull_request_target` with the
+same credentials, so it must never check out the pull request. GitHub blocks that trigger on public
+repositories unless an Actions policy allows it: the policy `Worker Preview Cleanup triggers`, in the
+repository's settings, must list each of the workflow's triggers, so a new one is added there too.
+
 ### Site parity
 
 `scripts/site-parity.mjs` records what one deployment of a site serves and compares

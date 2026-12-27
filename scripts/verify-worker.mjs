@@ -13,7 +13,11 @@ import {
   runProductionSmoke,
 } from "./check-production-smoke.mjs";
 
-/** @typedef {import("./build-manifest.mjs").BuildManifest} BuildManifest */
+/**
+ * @typedef {import("./build-manifest.mjs").BuildManifest} BuildManifest
+ * @typedef {(url: URL | string, init?: RequestInit) => Promise<Response>} FetchRequest
+ * @typedef {(milliseconds: number) => Promise<unknown>} Sleep
+ */
 
 const POLL_MS = 5000;
 /** Right answers in a row before the deployment counts as settled across Cloudflare's network. */
@@ -33,6 +37,18 @@ const REQUEST_ATTEMPTS = 3;
  */
 
 /**
+ * Picks one entry from the file Wrangler writes to WRANGLER_OUTPUT_FILE_PATH.
+ * @param {string} output
+ * @param {string} wanted the entry's type
+ */
+export const readWranglerOutput = (output, wanted) =>
+  output
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => JSON.parse(line))
+    .find(({ type }) => type === wanted);
+
+/**
  * Ties the build to the Worker version and deployment it became. It checks only that Wrangler
  * recorded a version, so that a deployment that fails verification is on record too.
  *
@@ -43,11 +59,7 @@ const REQUEST_ATTEMPTS = 3;
  * @returns {Deployment}
  */
 export function readDeployment({ output, status, manifest }) {
-  const deploy = output
-    .split("\n")
-    .filter((line) => line.trim())
-    .map((line) => JSON.parse(line))
-    .find(({ type }) => type === "deploy");
+  const deploy = readWranglerOutput(output, "deploy");
   assert(deploy?.version_id, "Wrangler recorded no deployment");
   const { id: deploymentId, versions } = JSON.parse(status);
   return {
@@ -97,39 +109,24 @@ async function waitForBuild({ url, manifest, fetchImpl, sleep, attempts }) {
   throw new Error(`${url} does not serve build ${manifest.buildId}; last wrong answer: ${seen}`);
 }
 
+/** Whether a target is one workers.dev address and nothing else. */
+export const isWorkersDev = (target) => /^https:\/\/[\w-]+\.[\w-]+\.workers\.dev$/.test(target);
+
 /**
- * Verifies that a finished deploy serves the build that was tested, hidden from search and without
- * production analytics, passes the production smoke check, and left the live site alone.
+ * Verifies that an address keeps serving this exact build, hidden from search and without
+ * production analytics, that it passes the production smoke check, and that the live site does not
+ * serve the build.
  *
  * @param {{
- *   deployment: Deployment,
- *   fetchImpl?: (url: URL | string, init?: RequestInit) => Promise<Response>,
- *   sleep?: (milliseconds: number) => Promise<unknown>,
- *   attempts?: number,
- *   logger?: (line: string) => void,
+ *   url: string,
+ *   build: BuildManifest,
+ *   fetchImpl: FetchRequest,
+ *   sleep: Sleep,
+ *   attempts: number,
+ *   logger: (line: string) => void,
  * }} options
- * @returns {Promise<string>} the deployment's address
  */
-export async function verifyWorker({
-  deployment: { build, worker },
-  fetchImpl = fetch,
-  sleep = delay,
-  attempts = 36,
-  logger = console.log,
-}) {
-  const { versionId, deploymentId, traffic, targets } = worker;
-  // These are the targets wrangler.jsonc asked for. A domain attached in the dashboard is not among
-  // them, which is why the live site is asked as well.
-  assert(
-    targets.length === 1 && /^https:\/\/[\w-]+\.[\w-]+\.workers\.dev$/.test(targets[0]),
-    `The Worker must be published only on workers.dev, not on: ${targets.join(", ") || "nothing"}`
-  );
-  assert(
-    traffic.length === 1 && traffic[0].versionId === versionId && traffic[0].percentage === 100,
-    `Deployment ${deploymentId} does not send all traffic to version ${versionId}`
-  );
-
-  const [url] = targets;
+export async function verifyHosting({ url, build, fetchImpl, sleep, attempts, logger }) {
   const retryDelay = () => sleep(POLL_MS);
   const request = (path, origin) =>
     fetchWithRetry(
@@ -151,7 +148,12 @@ export async function verifyWorker({
   });
   for (const path of ["/", MISSING_PAGE]) {
     const response = await request(path, url);
-    assert.equal(response.headers.get("x-robots-tag"), "noindex", `${path} must answer noindex`);
+    // Cloudflare adds its own to a preview, beside the one from public/_headers.
+    const robots = (response.headers.get("x-robots-tag") ?? "").split(",");
+    assert(
+      robots.some((value) => value.trim() === "noindex"),
+      `${path} must answer noindex`
+    );
     assert(
       !(await response.text()).includes(ANALYTICS_SCRIPT_URL),
       `${path} must not load production analytics`
@@ -162,6 +164,42 @@ export async function verifyWorker({
     !isBuild(live.status, await live.text(), build),
     `${new URL(PRODUCTION_SITE_URL).origin} must not serve this build`
   );
+}
+
+/**
+ * Verifies that a finished deploy serves the build that was tested, hidden from search and without
+ * production analytics, passes the production smoke check, and left the live site alone.
+ *
+ * @param {{
+ *   deployment: Deployment,
+ *   fetchImpl?: FetchRequest,
+ *   sleep?: Sleep,
+ *   attempts?: number,
+ *   logger?: (line: string) => void,
+ * }} options
+ * @returns {Promise<string>} the deployment's address
+ */
+export async function verifyWorker({
+  deployment: { build, worker },
+  fetchImpl = fetch,
+  sleep = delay,
+  attempts = 36,
+  logger = console.log,
+}) {
+  const { versionId, deploymentId, traffic, targets } = worker;
+  // These are the targets wrangler.jsonc asked for. A domain attached in the dashboard is not among
+  // them, which is why the live site is asked as well.
+  assert(
+    targets.length === 1 && isWorkersDev(targets[0]),
+    `The Worker must be published only on workers.dev, not on: ${targets.join(", ") || "nothing"}`
+  );
+  assert(
+    traffic.length === 1 && traffic[0].versionId === versionId && traffic[0].percentage === 100,
+    `Deployment ${deploymentId} does not send all traffic to version ${versionId}`
+  );
+
+  const [url] = targets;
+  await verifyHosting({ url, build, fetchImpl, sleep, attempts, logger });
   return url;
 }
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { readDeployment, verifyWorker } from "@/scripts/verify-worker.mjs";
+import { declaredHeaders, NOT_FOUND, PAGES, type Page } from "./deployed-pages";
 
 const URL_ = "https://holland-vip.example.workers.dev";
 const LIVE = "https://holland.vip";
@@ -36,44 +36,6 @@ const output = (deploy: object = {}) =>
 const status = (versions = [{ version_id: VERSION, percentage: 100 }], more: object = {}) =>
   JSON.stringify({ id: DEPLOYMENT, source: "wrangler", strategy: "percentage", versions, ...more });
 
-/** Every header public/_headers declares; both of its rules match a workers.dev address. */
-const declaredHeaders = readFileSync("public/_headers", "utf8")
-  .split(/\r?\n/)
-  .flatMap((line): Array<[string, string]> => {
-    const [, name, value] = /^\s+([\w-]+):\s*(.+)$/.exec(line) ?? [];
-    return name && value ? [[name, value]] : [];
-  });
-
-type Page = { status?: number; body?: string; headers?: Record<string, string | null> };
-
-const PAGES: Record<string, Page> = {
-  "/": { body: "<title>Jerry Holland</title>", headers: { "content-type": "text/html" } },
-  "/build.json": { body: JSON.stringify(MANIFEST) },
-  "/robots.txt": {
-    body: "Sitemap: https://holland.vip/sitemap.xml",
-    headers: { "content-type": "text/plain" },
-  },
-  "/sitemap.xml": {
-    body: "<urlset><url><loc>https://holland.vip/</loc></url></urlset>",
-    headers: { "content-type": "application/xml" },
-  },
-  "/manifest.json": {
-    body: JSON.stringify({ name: "Jerry Holland | Senior Software Engineer" }),
-    headers: { "content-type": "application/json" },
-  },
-  "/og-image.png": { body: "png", headers: { "content-type": "image/png" } },
-  "/.well-known/security.txt": {
-    body: [
-      "Contact: mailto:jerry@holland.vip",
-      "Expires: 2099-08-31T23:59:59Z",
-      "Canonical: https://holland.vip/.well-known/security.txt",
-      "Policy: https://github.com/jwh3times/holland-vip/security/policy",
-    ].join("\n"),
-    headers: { "content-type": "text/plain" },
-  },
-};
-const NOT_FOUND: Page = { status: 404, body: "<h1>Page Not Found</h1>" };
-
 /**
  * A deployed site; `pages` replaces what it answers on a path. The live site has no manifest while
  * Pages serves it; `live` replaces that answer.
@@ -85,7 +47,10 @@ function site(pages: Record<string, Page | (() => Page)> = {}, live: Page = NOT_
       return new Response(live.body, { status: live.status ?? 200 });
     }
     expect(origin).toBe(URL_);
-    const usual = PAGES[pathname] ?? NOT_FOUND;
+    const usual =
+      pathname === "/build.json"
+        ? { body: JSON.stringify(MANIFEST) }
+        : (PAGES[pathname] ?? NOT_FOUND);
     const change = pages[pathname];
     const changed = typeof change === "function" ? change() : change;
     const page = { ...usual, ...changed };
@@ -231,6 +196,11 @@ describe("verifyWorker", () => {
     await expect(verify(site({ [path]: { headers: { "x-robots-tag": null } } }))).rejects.toThrow(
       `${path} must answer noindex`
     );
+  });
+
+  it("does not take a rule for one crawler for noindex", async () => {
+    const headers = { "x-robots-tag": "otherbot: noindex" };
+    await expect(verify(site({ "/": { headers } }))).rejects.toThrow("/ must answer noindex");
   });
 
   it.each(["/", MISSING])("fails when %s loads production analytics", async (path) => {
