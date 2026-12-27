@@ -60,6 +60,11 @@ gone wrong.
   and no `CodeQL` check reported, though it normally starts within seconds (#408). If
   `gh api "repos/jwh3times/holland-vip/actions/runs?head_sha=<sha>"` still lists no
   `dynamic/github-code-scanning/codeql` run after five minutes, push one empty commit to the branch.
+- **The Worker preview reports in a PR comment, not in a check**, and never blocks a merge. It is
+  separate from the `Cloudflare Pages` check. Compare the comment's tested commit with the PR's head
+  before relying on it: a head whose CI has not passed leaves the previous report standing. A PR that
+  changes the Content-Security-Policy or adds a file type to the export is expected to fail there
+  ([architecture](../architecture.md#worker-previews)).
 
 ## Reviewing a dependency change
 
