@@ -19,7 +19,8 @@ export const MANIFEST_FILE = "build.json";
 
 /**
  * Gives a finished export its public identity. The Worker version and deployment are not in it:
- * they exist only once the export is uploaded, so scripts/verify-worker.mjs records those.
+ * they exist only once the export is uploaded, so scripts/verify-worker.mjs records those, and
+ * scripts/verify-preview.mjs a preview's.
  * @param {string} exportRoot
  * @param {Record<string, string | undefined>} env
  * @returns {Promise<BuildManifest>}
