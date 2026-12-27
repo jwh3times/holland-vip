@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { MANIFEST_FILE } from "./build-manifest.mjs";
+import { MANIFEST_FILE, SITE } from "./build-manifest.mjs";
 import { githubApi } from "./preview-apis.mjs";
 
 /**
@@ -42,7 +42,7 @@ async function listAssets(root) {
 function checkIdentity(manifest, source) {
   const { site, commit, buildId, builtAt, run, ...rest } = manifest;
   const valid =
-    site === "holland-vip" &&
+    site === SITE &&
     /^[0-9a-f]{40}$/.test(commit) &&
     /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(buildId) &&
     /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(builtAt) &&

@@ -7,6 +7,8 @@ import { pathToFileURL } from "node:url";
 
 /** Where a deployment publishes its manifest, and the file's name in the export. */
 export const MANIFEST_FILE = "build.json";
+/** The site a manifest from this repository names. */
+export const SITE = "holland-vip";
 
 /**
  * @typedef {object} BuildManifest
@@ -32,7 +34,7 @@ export async function writeBuildManifest(exportRoot, env) {
   await access(join(exportRoot, "index.html"));
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: exportRoot, encoding: "utf8" });
   const manifest = {
-    site: "holland-vip",
+    site: SITE,
     commit: commit.trim(),
     buildId: randomUUID(),
     builtAt: new Date().toISOString(),

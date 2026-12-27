@@ -8,7 +8,7 @@ import {
   cloudflareApi,
   PREVIEW_WORKER,
   previewName,
-  PRODUCTION_WORKER,
+  PRODUCTION_WORKERS,
   workerPath,
 } from "./preview-apis.mjs";
 import { plainRequest } from "./plain-request.mjs";
@@ -16,6 +16,8 @@ import { isWorkersDev, readWranglerOutput, verifyHosting } from "./verify-worker
 
 /**
  * @typedef {import("./preview-apis.mjs").Api} Api
+ * @typedef {import("./verify-worker.mjs").FetchRequest} FetchRequest
+ * @typedef {import("./verify-worker.mjs").Sleep} Sleep
  * @typedef {object} PublishedPreview
  * @property {import("./preview-source.mjs").PreviewSource} source
  * @property {import("./build-manifest.mjs").BuildManifest} build
@@ -33,7 +35,7 @@ import { isWorkersDev, readWranglerOutput, verifyHosting } from "./verify-worker
 const NO_SCRIPT = "no-op-worker.js";
 
 /**
- * Proves that the credentials publishing previews cannot publish production: neither its Worker nor
+ * Proves that the credentials publishing previews cannot publish production: neither its Workers nor
  * Cloudflare Pages, which serves the live site until the cutover. Every Cloudflare role that may
  * deploy may also read, so a refused read is a refused deploy, and asking changes nothing.
  * @param {Api} cloudflare
@@ -41,8 +43,10 @@ const NO_SCRIPT = "no-op-worker.js";
 export async function checkAuthority(cloudflare) {
   // Credentials that reach nothing would be refused by production too.
   await cloudflare(workerPath(PREVIEW_WORKER));
-  const production = await cloudflare(workerPath(PRODUCTION_WORKER), { allow: [403, 404] });
-  assert(production === null, `The preview credentials must not reach ${PRODUCTION_WORKER}`);
+  for (const worker of PRODUCTION_WORKERS) {
+    const production = await cloudflare(workerPath(worker), { allow: [403, 404] });
+    assert(production === null, `The preview credentials must not reach ${worker}`);
+  }
   // The list, not one project: a renamed project would look like a refusal.
   const pages = await cloudflare("/pages/projects", { allow: [403] });
   assert(!pages?.result.length, "The preview credentials must not reach Cloudflare Pages");
@@ -86,8 +90,8 @@ export function readPreview({ output, manifest, source }) {
  * @param {{
  *   preview: PublishedPreview,
  *   cloudflare: Api,
- *   fetchImpl?: (url: URL | string, init?: RequestInit) => Promise<Response>,
- *   sleep?: (milliseconds: number) => Promise<unknown>,
+ *   fetchImpl?: FetchRequest,
+ *   sleep?: Sleep,
  *   attempts?: number,
  *   logger?: (line: string) => void,
  * }} options
@@ -146,7 +150,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     if (process.argv.includes("--check-authority")) {
       await checkAuthority(cloudflare);
       console.log(
-        `These credentials reach ${PREVIEW_WORKER} and neither ${PRODUCTION_WORKER} nor Pages.`
+        `These credentials reach ${PREVIEW_WORKER}, not ${PRODUCTION_WORKERS.join(", ")} or Pages.`
       );
     } else {
       const [outputFile, recordFile] = process.argv.slice(2);

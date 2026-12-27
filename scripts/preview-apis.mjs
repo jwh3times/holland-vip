@@ -10,9 +10,10 @@ import { fetchWithRetry } from "./check-production-smoke.mjs";
  * @typedef {(path: string, options?: ApiOptions) => Promise<any>} Api
  */
 
-/** The Worker that holds nothing but pull request previews, and the one it must never reach. */
+/** The Worker that holds nothing but pull request previews. */
 export const PREVIEW_WORKER = "holland-vip-preview";
-export const PRODUCTION_WORKER = "holland-vip";
+/** What its credentials must never reach: both sites' production, which share the account. */
+export const PRODUCTION_WORKERS = ["holland-vip", "caitlyn-holland-vip"];
 
 /** @param {string} name */
 export const workerPath = (name) => `/workers/workers/${name}`;
@@ -85,7 +86,10 @@ export function githubApi({ repository, token, fetchImpl = fetch, sleep = delay 
  */
 export function cloudflareApi({ accountId, token, fetchImpl = fetch, sleep = delay }) {
   assert(accountId, "CLOUDFLARE_ACCOUNT_ID is required");
-  assert(token, "CLOUDFLARE_API_TOKEN is required");
+  assert(
+    token,
+    "CLOUDFLARE_API_TOKEN is required; workflows fill it from the secret CLOUDFLARE_WORKERS_API_TOKEN"
+  );
   return jsonApi({
     base: `https://api.cloudflare.com/client/v4/accounts/${accountId}`,
     headers: { Authorization: `Bearer ${token}` },

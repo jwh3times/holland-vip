@@ -127,6 +127,19 @@ describe("removing orphaned previews", () => {
     });
   });
 
+  it("says when a preview is gone but its comment still links to it", async () => {
+    const [cloud, hub] = [cloudflare(["pr-1"]), github([], [1])];
+    const locked = asyncMock((path: string, options: { method?: string; body?: unknown } = {}) => {
+      if (options.method === "PATCH") throw new Error("PATCH answered HTTP 403");
+      return hub.api(path, options);
+    });
+    expect(await removeOrphans({ cloudflare: cloud.api, github: locked })).toEqual({
+      removed: ["pr-1"],
+      failed: ["pr-1: its comment still links to the removed preview: PATCH answered HTTP 403"],
+    });
+    expect(cloud.held.size).toBe(0);
+  });
+
   it("reads every page of previews and pull requests before deleting", async () => {
     const numbers = Array.from({ length: 150 }, (_, index) => index + 1);
     const cloud = cloudflare([...numbers.map((number) => `pr-${number}`), "pr-999"]);

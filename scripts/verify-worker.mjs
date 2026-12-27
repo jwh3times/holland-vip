@@ -13,7 +13,11 @@ import {
   runProductionSmoke,
 } from "./check-production-smoke.mjs";
 
-/** @typedef {import("./build-manifest.mjs").BuildManifest} BuildManifest */
+/**
+ * @typedef {import("./build-manifest.mjs").BuildManifest} BuildManifest
+ * @typedef {(url: URL | string, init?: RequestInit) => Promise<Response>} FetchRequest
+ * @typedef {(milliseconds: number) => Promise<unknown>} Sleep
+ */
 
 const POLL_MS = 5000;
 /** Right answers in a row before the deployment counts as settled across Cloudflare's network. */
@@ -116,8 +120,8 @@ export const isWorkersDev = (target) => /^https:\/\/[\w-]+\.[\w-]+\.workers\.dev
  * @param {{
  *   url: string,
  *   build: BuildManifest,
- *   fetchImpl: (url: URL | string, init?: RequestInit) => Promise<Response>,
- *   sleep: (milliseconds: number) => Promise<unknown>,
+ *   fetchImpl: FetchRequest,
+ *   sleep: Sleep,
  *   attempts: number,
  *   logger: (line: string) => void,
  * }} options
@@ -168,8 +172,8 @@ export async function verifyHosting({ url, build, fetchImpl, sleep, attempts, lo
  *
  * @param {{
  *   deployment: Deployment,
- *   fetchImpl?: (url: URL | string, init?: RequestInit) => Promise<Response>,
- *   sleep?: (milliseconds: number) => Promise<unknown>,
+ *   fetchImpl?: FetchRequest,
+ *   sleep?: Sleep,
  *   attempts?: number,
  *   logger?: (line: string) => void,
  * }} options

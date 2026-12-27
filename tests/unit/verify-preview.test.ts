@@ -14,6 +14,7 @@ const DEPLOYMENT = "1799a6ff-4739-4b46-a984-ab561a8e6613";
 const PREVIEW_ID = "fa5e0fed124d4ef48d2e336f8274608e";
 const PREVIEW = "/workers/workers/holland-vip-preview";
 const PRODUCTION = "/workers/workers/holland-vip";
+const OTHER_PRODUCTION = "/workers/workers/caitlyn-holland-vip";
 const PAGES = "/pages/projects";
 const SOURCE = { pr: 12, headSha: "a".repeat(40), runId: "7012345678", runAttempt: 1 };
 const MANIFEST = {
@@ -219,6 +220,7 @@ describe("preview authority", () => {
     const statuses: Record<string, number> = {
       [PREVIEW]: 200,
       [PRODUCTION]: 403,
+      [OTHER_PRODUCTION]: 403,
       [PAGES]: 403,
       ...change,
     };
@@ -244,10 +246,11 @@ describe("preview authority", () => {
     );
   });
 
-  it("fails when the credentials reach the production Worker", async () => {
-    await expect(checkAuthority(token({ [PRODUCTION]: 200 }))).rejects.toThrow(
-      "must not reach holland-vip"
-    );
+  it.each([
+    ["the production Worker", PRODUCTION, "must not reach holland-vip"],
+    ["Caitlyn's, in the same account", OTHER_PRODUCTION, "must not reach caitlyn-holland-vip"],
+  ])("fails when the credentials reach %s", async (_, path, message) => {
+    await expect(checkAuthority(token({ [path]: 200 }))).rejects.toThrow(message);
   });
 
   it("does not take a missing Pages address for a refusal", async () => {
@@ -258,7 +261,10 @@ describe("preview authority", () => {
     await expect(checkAuthority(token({ [PREVIEW]: 403 }))).rejects.toThrow("HTTP 403");
   });
 
-  it.each([PRODUCTION, PAGES])("does not take an outage of %s for a refusal", async (path) => {
-    await expect(checkAuthority(token({ [path]: 503 }))).rejects.toThrow("HTTP 503");
-  });
+  it.each([PRODUCTION, OTHER_PRODUCTION, PAGES])(
+    "does not take an outage of %s for a refusal",
+    async (path) => {
+      await expect(checkAuthority(token({ [path]: 503 }))).rejects.toThrow("HTTP 503");
+    }
+  );
 });

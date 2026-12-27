@@ -8,8 +8,9 @@ name: Worker Preview
 #
 # Nothing from the pull request runs here. The workflow, its scripts, its dependencies and
 # wrangler.jsonc all come from main; the export is only checked and uploaded. So a pull request's own
-# change to wrangler.jsonc does not show in its preview, and one that changes the headers together with
-# the check for them, or adds a file type, fails here until the check is on main.
+# change to wrangler.jsonc does not show in its preview. One that changes the Content-Security-Policy,
+# which the check reads from main's public/_headers, or that adds a file type, fails here until it is
+# on main.
 #
 # Previews live on a Worker of their own, holland-vip-preview, because Cloudflare has no role that may
 # publish a Worker's previews but not deploy it. The `holland-vip-preview` environment holds a token

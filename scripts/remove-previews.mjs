@@ -15,14 +15,20 @@ import { removedReport, writeComment } from "./preview-comment.mjs";
 
 const PREVIEWS = `${workerPath(PREVIEW_WORKER)}/previews`;
 
-/** Deletes one preview, which may be gone already, then takes its links out of the comment. */
-async function removePreview({ cloudflare, github, name }) {
-  await cloudflare(`${PREVIEWS}/${encodeURIComponent(name)}`, {
-    method: "DELETE",
-    allow: [404],
-  });
+/** Deletes one preview, which may be gone already. */
+const deletePreview = (cloudflare, name) =>
+  cloudflare(`${PREVIEWS}/${encodeURIComponent(name)}`, { method: "DELETE", allow: [404] });
+
+/** Takes a deleted preview's links out of its pull request's comment. */
+async function clearComment(github, name) {
   const pr = Number(/^pr-([1-9]\d*)$/.exec(name)?.[1]);
-  if (pr) await writeComment({ github, pr, report: removedReport, create: false });
+  if (!pr) return;
+  try {
+    await writeComment({ github, pr, report: removedReport, create: false });
+  } catch (error) {
+    // No later run finds this preview, so its links stay until someone edits the comment.
+    throw new Error(`its comment still links to the removed preview: ${error.message}`);
+  }
 }
 
 /**
@@ -31,7 +37,9 @@ async function removePreview({ cloudflare, github, name }) {
  */
 export async function removeClosedPreview({ cloudflare, github, pr }) {
   const { state } = await github(`/pulls/${pr}`);
-  if (state === "closed") await removePreview({ cloudflare, github, name: previewName(pr) });
+  if (state !== "closed") return;
+  await deletePreview(cloudflare, previewName(pr));
+  await clearComment(github, previewName(pr));
 }
 
 /**
@@ -54,8 +62,9 @@ export async function removeOrphans({ cloudflare, github }) {
   for (const { name } of previews) {
     if (wanted.has(name)) continue;
     try {
-      await removePreview({ cloudflare, github, name });
+      await deletePreview(cloudflare, name);
       removed.push(name);
+      await clearComment(github, name);
     } catch (error) {
       failed.push(`${name}: ${error.message}`);
     }
@@ -81,11 +90,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       const { removed, failed } = await removeOrphans(apis);
       const summary = [
         `Orphaned previews removed: ${removed.join(", ") || "none"}.`,
-        ...failed.map((failure) => `Not removed: ${failure}`),
+        ...failed.map((failure) => `Failed: ${failure}`),
       ].join("\n\n");
       console.log(summary);
       if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, `${summary}\n`);
-      assert(failed.length === 0, "Some orphaned previews are still up");
+      assert(failed.length === 0, "The cleanup did not finish");
     }
   } catch (error) {
     console.error(`::error::${error instanceof Error ? error.message : String(error)}`);

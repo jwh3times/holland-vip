@@ -6,7 +6,7 @@ import { buffer } from "node:stream/consumers";
  * A GET that sends its headers as given and follows no redirect. fetch sets the browser's own
  * `Sec-Fetch-*` headers itself, over any the caller asks for.
  * @param {URL | string} url
- * @param {RequestInit} [options]
+ * @param {RequestInit} [options] only `headers` and `signal` count
  * @returns {Promise<Response>}
  */
 export async function plainRequest(url, { headers = {}, signal } = {}) {
