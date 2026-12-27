@@ -179,6 +179,11 @@ projects against `out/`. `tests/global-setup.ts` rejects a foreign server alread
   route, custom domain, binding or script, and keep Workers Builds disconnected. A new page needs its
   own set of rules in `public/_redirects`. See
   [Worker deployment](docs/architecture.md#worker-deployment).
+- `.github/workflows/worker-preview.yml` publishes a PR's CI export to the separate
+  `holland-vip-preview` Worker and links it in a PR comment; `worker-preview-cleanup.yml` removes it.
+  Both hold credentials, so never check out or run a PR's code in them. The Actions policy
+  `Worker Preview Cleanup triggers` must list every trigger of the cleanup workflow. See
+  [Worker previews](docs/architecture.md#worker-previews).
 
 ## Documentation ownership
 

@@ -22,7 +22,8 @@ Workflows run on pull requests: `ci.yml` (`Build & Lint`, `Playwright Tests`,
 `Unit Tests & Coverage`, `Changelog`, and the advisory `Lighthouse Budget (advisory)`),
 `dependency-review.yml` and `sync-agents.yml`. `cross-browser.yml`, `refresh.yml` and
 `smoke.yml` run on a schedule or by hand, `deploy-worker.yml` only by hand, and `version.yml` on a
-push to `main`.
+push to `main`. `worker-preview.yml` runs after CI or by hand, and `worker-preview-cleanup.yml` when a
+PR closes, daily or by hand; both run `main`'s copy, so a PR's bump is not tested in them.
 
 ## Where to look
 
@@ -40,8 +41,11 @@ push to `main`.
   `serve` in CI), `lighthouserc.cjs` and `scripts/lighthouse-puppeteer.cjs`.
 - Wrangler: `wrangler.jsonc`, `public/_redirects` and `tests/unit/worker-hosting.test.ts`, which
   serves them through its `createTestHarness`. `scripts/verify-worker.mjs` reads the output of
-  `wrangler deploy` and `wrangler deployments status --json`, which only `deploy-worker.yml` runs, so
-  no PR check catches a change in that output.
+  `wrangler deploy` and `wrangler deployments status --json`, which only `deploy-worker.yml` runs, and
+  `scripts/verify-preview.mjs` that of `wrangler preview`, which only `worker-preview.yml` runs, so no
+  PR check catches a change in that output.
+- `scripts/validate-preview-export.mjs`: the file types a preview may hold. A Next.js bump whose
+  export adds another fails its preview.
 - `overrides` in `package.json`, which pins transitive versions (postcss, lighthouse and others).
 
 ## Grounding facts
@@ -60,6 +64,9 @@ push to `main`.
 - Cloudflare Pages builds `main` and publishes `out/` (`docs/architecture.md`), and builds every
   PR's branch as a preview, reported as the `Cloudflare Pages` check. That deployment is
   independent of GitHub Actions.
+- A Dependabot PR gets a Worker preview only when a maintainer starts `worker-preview.yml` by hand
+  ([architecture](../architecture.md#worker-previews)). The preview shows the export the PR's CI
+  built, published with `main`'s Wrangler and actions, so it is no evidence for a bump of either.
 - Every workflow job runs on GitHub-hosted `ubuntu-latest`. CI installs Playwright's browsers on
   the runner (`npx playwright install --with-deps chromium`); there is no Playwright image pin.
 - `Changelog` passes a Dependabot PR, which adds no `changelog.d/` fragment, and `version.yml`
