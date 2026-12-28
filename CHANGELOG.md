@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.94] - 2026-12-28
+
+### Changed
+
+- chore(deps-dev): bump `@vitejs/plugin-react` from `6.3.1` to `6.4.0` in the minor-and-patch group (#429)
+
 ## [1.6.93] - 2026-12-27
 
 ### Changed
