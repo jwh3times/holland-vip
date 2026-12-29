@@ -1837,7 +1837,8 @@ export function parseGuardSettings(text, file = SETTINGS_FILE) {
       state.count += 1;
       return;
     }
-    if (last && /^\s+\S/.test(line)) {
+    // As in deliver's held paths, reject list items and patterns with a dash even when indented.
+    if (last && /^\s+(?![-*+]\s|\d+[.)]\s|`[^`]+`\s+(?:—|–|--?)\s)\S/.test(line)) {
       last.reason += ` ${line.trim()}`;
       return;
     }
