@@ -404,7 +404,7 @@ function readIssues(github, numbers) {
 // Markdown
 
 // The text under each `##` heading, by its lowercased name. Headings inside a code fence are text.
-function sectionsOf(text) {
+function sectionsOf(text, { keepIndent = false } = {}) {
   const sections = new Map();
   let name = null;
   let fence = null;
@@ -418,7 +418,10 @@ function sectionsOf(text) {
       if (!sections.has(name)) sections.set(name, []);
     } else if (name !== null) sections.get(name).push(line);
   }
-  return new Map([...sections].map(([key, lines]) => [key, lines.join("\n").trim()]));
+  return new Map([...sections].map(([key, lines]) => {
+    const value = lines.join("\n");
+    return [key, keepIndent ? value.trimEnd() : value.trim()];
+  }));
 }
 
 const isNone = (value) => /^`?none\b/i.test(value ?? "");
@@ -434,7 +437,7 @@ const HELD_LISTS = { unlessLifted: "Held paths", always: "Always held paths" };
 function parseHeldList(value, heading) {
   if (value === undefined) throw new DeliverError(`'## ${heading}' is missing`);
   if (value === "") throw new DeliverError(`'## ${heading}' has no value`);
-  if (/^`?none`?\.?$/i.test(value)) return [];
+  if (/^`?none`?\.?$/i.test(value.trim())) return [];
   const entries = [];
   for (const line of value.split("\n")) {
     const bullet = /^[-*][ \t]+`([^`]+)`[ \t]+(?:—|–|--?)[ \t]+(\S.*)$/.exec(line);
@@ -486,7 +489,7 @@ function ownLimits(guide) {
 }
 
 function readHeldPaths(text) {
-  const sections = sectionsOf(text);
+  const sections = sectionsOf(text, { keepIndent: true });
   const held = {};
   const problems = [];
   for (const [list, heading] of Object.entries(HELD_LISTS)) {
@@ -1000,7 +1003,8 @@ function hooksRefusal(cwd) {
   const clear = "Register each in `.codex/hooks.json` under `PreToolUse` too, for the same calls, and trust it (`/hooks`), or run this batch in Claude Code.";
   try {
     const inCodex = toolHooks(path.join(root, ".codex", "hooks.json"));
-    const onlyClaude = toolHooks(path.join(root, ".claude", "settings.json")).flatMap(({ name, matcher }) =>
+    const inClaude = ["settings.json", "settings.local.json"].flatMap((file) => toolHooks(path.join(root, ".claude", file)));
+    const onlyClaude = inClaude.flatMap(({ name, matcher }) =>
       callsMatching(matcher)
         .filter((calls) => !inCodex.some((hook) => hook.name === name && codexCovers(hook.matcher, calls)))
         .map((calls) => `${name} (${calls})`),
@@ -1008,7 +1012,7 @@ function hooksRefusal(cwd) {
     if (onlyClaude.length === 0) return null;
     return { id: "hooks", reason: `only Claude Code runs these before a tool call: ${[...new Set(onlyClaude)].join(", ")}`, clear };
   } catch (error) {
-    return { id: "hooks", reason: `the registered hooks could not be compared: ${error.message}`, clear: "Correct `.claude/settings.json` or `.codex/hooks.json`, then plan again." };
+    return { id: "hooks", reason: `the registered hooks could not be compared: ${error.message}`, clear: "Correct `.claude/settings.json`, `.claude/settings.local.json` or `.codex/hooks.json`, then plan again." };
   }
 }
 
@@ -1054,9 +1058,15 @@ function fenceEnd(text, { index, 0: opener, 1: indent, 2: bullets, 3: mark }) {
 // Whether the guide says so as a sentence of its own, in any paragraph or bullet, however it is
 // wrapped. Quoted, inside a longer sentence, in a code block or in a comment, it says nothing.
 function allowsRuns(guide) {
-  const text = shownText(guide.replaceAll("\r\n", "\n"));
+  // An ATX heading ends the paragraph even without a blank line. Indented lines
+  // immediately below it are code, and an unindented line can start fresh prose.
+  const text = shownText(guide.replaceAll("\r\n", "\n"))
+    .replace(/^ {0,3}#{1,6}(?: +.*)?$(?:\n {4}.*)*/gm, "\n");
   return text.split(/\n[ \t]*\n|\n(?=\s*(?:[-*+]|\d+[.)])\s)/).some((block) => {
-    const said = block.replace(LIST_ITEM, "").trim().replace(/\s+/g, " ").replaceAll("’", "'");
+    // Four spaces at the start of a block or after a list marker and its space introduce code.
+    const content = block.replace(LIST_ITEM, "");
+    if (/^(?: *\n)* {4}/.test(block) || content.startsWith("    ")) return false;
+    const said = content.trim().replace(/\s+/g, " ").replaceAll("’", "'");
     const at = said.indexOf(GRANT);
     return at >= 0 && /(?:^|[.!?][*_)"'”]*\s)[*_]*$/.test(said.slice(0, at));
   });
@@ -1633,7 +1643,7 @@ function rereadTicket(github, main, run, number, { ownPull, when = BEFORE_ITS_TU
   const issues = readIssues(github, [...new Set([...run.specs, ...inText])]);
   const specs = new Map(run.specs.map((spec) => [spec, (issues.get(spec)?.subIssues?.nodes ?? []).filter((ref) => ref.state === "OPEN")]));
   const stateHere = (ref) => (same(ref.repository.nameWithOwner, main.repo) ? run.tickets.find((entry) => entry.number === ref.number)?.state : undefined);
-  const blockers = openBlockers(issue, inText, { issues, specs, repo: main.repo }).filter((ref) => stateHere(ref) !== "landed");
+  const blockers = openBlockers(issue, inText, { issues, specs, repo: main.repo });
   const aside = blockers.filter((ref) => ASIDE.includes(stateHere(ref)));
   for (const ref of blockers.filter((entry) => !aside.includes(entry))) {
     reasons.push(same(ref.repository.nameWithOwner, main.repo) ? `it is blocked by #${ref.number}, which is open` : BLOCKED_ELSEWHERE);
@@ -1709,10 +1719,14 @@ const EVENTS = {
   green: {
     from: ["open", "landing"],
     needs: ["head"],
-    apply({ ticket, options, github }) {
+    apply(context) {
+      const { ticket, options, github } = context;
       checkSha(options.head);
       const pull = readPull(github, ticket.pr);
       checkOwnPull(pull, ticket, options.head);
+      if (knownHead(context, pull) === null) {
+        return parkChangedPull(context, pull);
+      }
       Object.assign(ticket, { state: "landing", head: pull.headRefOid });
     },
   },
@@ -1726,6 +1740,7 @@ const EVENTS = {
       const { run, ticket, options } = context;
       const { pull, text } = readPullAndHolds(context);
       if (pull.state !== "OPEN") throw new DeliverError(`pull request #${ticket.pr} is ${pull.state.toLowerCase()}, so it cannot be held`);
+      checkOwnPull(pull, ticket, ticket.head);
       const reasons = [...new Set([text, options.text].filter(Boolean))];
       if (reasons.length === 0) throw new DeliverError(`#${ticket.pr} changes no held path. When the merging guide leaves it to the user, say so with --text or --text-file`);
       Object.assign(ticket, { state: "held", reason: reasons.join("; ") });
@@ -1951,6 +1966,11 @@ function pullNotes(cwd, ticket, { number, headRefName, headRefOid, known }) {
   ];
 }
 
+function parkChangedPull(context, pull, reason) {
+  const detail = reason || `is at ${pull.headRefOid}, a commit that is not known to be this run's`;
+  return park(context, "pull-changed", `pull request #${pull.number} ${detail}`);
+}
+
 // Corrects what the record says of a ticket's pull request, and returns the one to go on with, with the
 // newest commit `known` to be the run's. None is returned when there is none, or when it decided what
 // becomes of the ticket.
@@ -1969,7 +1989,7 @@ function correctPull(context, main) {
   const changed = dropped ?? whyNotOwn(pull, ticket);
   const known = changed ? null : knownHead(context, pull);
   if (known === null) {
-    park(context, "pull-changed", `pull request #${number} ${changed || `is at ${pull.headRefOid}, a commit that is not known to be this run's`}`);
+    parkChangedPull(context, pull, changed);
     return null;
   }
   return { ...pull, known };
@@ -2116,7 +2136,8 @@ function resume(record, { values }, { cwd, now, graphql, rest, codexHome }) {
   const companion = companionState(cwd, main.settings.get("workspace.md"));
   const unfinished = [treeRefusal(cwd), companion.refusal].filter(Boolean).map(({ reason }) => `${reason}. It may be this run's unfinished work: look at it before discarding anything.`);
   const red = mainRefusal(main.branch, main.history);
-  notes.push(...unfinished, companion.note, red?.red && `${red.reason}. Look into it before going on: \`main-red\` halts the run.`);
+  notes.push(...unfinished, companion.note);
+  if (red?.red && !run.halted) halt({ run, now }, "main-red", `${main.branch} is red`, red.reason);
   const { saved, answered } = answerAndSave(record, run, { github, now, began });
   return { resumed: true, from, helper, run: saved, changes, notes: notes.filter(Boolean), ...answered };
 }

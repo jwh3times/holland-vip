@@ -167,6 +167,8 @@ merge is refused.
 
 - It merged: `event merged` at once, before the release.
 - The pull request is held: `event held`, with the `Guide`'s rule as `--text` when that is why.
+  If the head has changed since the last green report, repeat `check` for the run's own commit.
+  For someone else's push, go to step 5.
 - It stopped for anything else: step 5.
 
 ### `watch`
@@ -213,8 +215,9 @@ ends here. Take the first row that fits what came back:
   one comes back, use its name from `next.fixedBefore`.
 - **`event park` takes `--text <reason>`**: what stopped the ticket, and what the user has to decide or do.
 - **A denied command the ticket can do without** is `event denied`, and the work goes on.
-- **What blocks nothing** (a follow-up that could not be published, an issue still open after its
-  merge, a pull request opened while landing another) needs no event. Put it in the final report.
+- **What blocks nothing** (a follow-up that could not be published, a pull request opened while
+  landing another) needs no event. Include it in the final report, along with any issue still open
+  after its merge. The script checks for open blockers when each ticket starts.
 - **No outcome of a ticket:** GitHub or the network still out of reach after an hour, or a subagent
   whose guard was not on. Do no more work. Notify the user that the run is interrupted, why, and that
   `/deliver resume` continues it.
