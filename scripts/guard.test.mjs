@@ -1252,6 +1252,20 @@ test("a Git wrapper's first word is a program name: .exe and a path name the sam
   }
 });
 
+test("#281: an indented rule cannot become part of the preceding reason", () => {
+  for (const heading of ["Deny commands", "Ask commands", "Protected paths", "Git wrappers"]) {
+    const section = "## " + heading + "\n";
+    const first = section + "- `a` - b\n";
+    assert.throws(() => parseGuardSettings(section + "  orphan"), /guard\.md:2:/);
+    assert.throws(() => parseGuardSettings(first + "unindented prose"), /guard\.md:3:/);
+    for (const line of [" - `c` - d", "\t* item", "  + item", "  1. item", "  2) item", " `c` - d", " `c` -- d", " `c` – d", " `c` — d"]) {
+      assert.throws(() => parseGuardSettings(first + line), /guard\.md:3:/, heading + line);
+    }
+    const settings = parseGuardSettings(first + "  `c` --flag takes\n  -d or\n  --dry-run");
+    assert.equal(Object.values(settings).flat()[0].reason, "b `c` --flag takes -d or --dry-run");
+  }
+});
+
 test("a malformed guard.md throws, naming the line", () => {
   const bad = [
     ["## Deny commands\n\n- supabase db reset — no backticks\n", /guard\.md:3: expected `none` or a bullet/],
@@ -1725,6 +1739,17 @@ test("spawned: the guard applies the guard.md of the repository it sits in", () 
     const out = hookOutput(runGuard(root, payload));
     assert.equal(out?.permissionDecision, "deny");
     assert.match(out.permissionDecisionReason, /only this temporary repository/);
+  });
+});
+
+test("spawned: #281: --check names the line of a nested rule", () => {
+  withRepo((root) => {
+    mkdirSync(path.join(root, "docs", "agents"), { recursive: true });
+    const text = "## Deny commands\n\n- `tool one` — first\n  - `tool two` — second\n";
+    writeFileSync(path.join(root, "docs", "agents", "guard.md"), text);
+    const check = runGuard(root, "", ["--check"]);
+    assert.equal(check.status, 1);
+    assert.match(check.stderr, /guard\.md:4:/);
   });
 });
 
