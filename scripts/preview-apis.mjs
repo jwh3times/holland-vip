@@ -21,6 +21,13 @@ export const workerPath = (name) => `/workers/workers/${name}`;
 /** @param {number} pr */
 export const previewName = (pr) => `pr-${pr}`;
 
+export class PreviewApiError extends Error {
+  constructor(method, path, status) {
+    super(`${method} ${path} answered HTTP ${status}`);
+    this.status = status;
+  }
+}
+
 /**
  * @param {{ base: string, headers: Record<string, string>, fetchImpl: FetchRequest, sleep: Sleep }} options
  * @returns {Api}
@@ -42,7 +49,7 @@ function jsonApi({ base, headers, fetchImpl, sleep }) {
     );
     if (allow.includes(response.status)) return null;
     // The path alone: the base holds the Cloudflare account.
-    assert(response.ok, `${method} ${path} answered HTTP ${response.status}`);
+    if (!response.ok) throw new PreviewApiError(method, path, response.status);
     return response.status === 204 ? null : response.json();
   };
 }

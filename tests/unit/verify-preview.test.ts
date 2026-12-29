@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { plainRequest } from "@/scripts/plain-request.mjs";
+import { cloudflareApi } from "@/scripts/preview-apis.mjs";
 import { checkAuthority, readPreview, verifyPreview } from "@/scripts/verify-preview.mjs";
 import { asyncMock } from "./async-mock";
 import { declaredHeaders, NOT_FOUND, PAGES as SITE, type Page } from "./deployed-pages";
@@ -95,6 +96,60 @@ const verify = ({ preview = {}, api = cloudflare(), pages = {} } = {}) =>
   });
 
 describe("preview verification", () => {
+  it("waits for the newly published deployment record before checking the hosts", async () => {
+    const path = `${PREVIEW}/previews/${PREVIEW_ID}/deployments/${DEPLOYMENT}`;
+    const fetchImpl = vi
+      .fn<(url: URL) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(
+        Response.json({ result: { id: DEPLOYMENT, main_module: "no-op-worker.js" } })
+      );
+    const sleep = vi.fn(async (_ms: number) => {});
+    await verifyPreview({
+      preview: read(),
+      cloudflare: cloudflareApi({ accountId: "account", token: "test", fetchImpl }),
+      fetchImpl: hosts(),
+      sleep,
+      logger: () => {},
+    });
+    expect(fetchImpl.mock.calls.map(([url]) => url.pathname)).toEqual([
+      `/client/v4/accounts/account${path}`,
+      `/client/v4/accounts/account${path}`,
+    ]);
+    expect(sleep).toHaveBeenCalledWith(1000);
+  });
+
+  it("rejects an empty successful response without retrying it as a 404", async () => {
+    const fetchImpl = asyncMock(() => new Response(null, { status: 204 }));
+    await expect(
+      verifyPreview({
+        preview: read(),
+        cloudflare: cloudflareApi({ accountId: "account", token: "test", fetchImpl }),
+        sleep: vi.fn(async () => {}),
+      })
+    ).rejects.toThrow("missing deployment data");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("bounds missing deployment reads and never waits on denied access", async () => {
+    for (const status of [404, 403]) {
+      const fetchImpl = asyncMock(() => new Response(null, { status }));
+      const sleep = vi.fn(async (_ms: number) => {});
+      const pages = hosts();
+      await expect(
+        verifyPreview({
+          preview: read(),
+          cloudflare: cloudflareApi({ accountId: "account", token: "test", fetchImpl }),
+          fetchImpl: pages,
+          sleep,
+        })
+      ).rejects.toThrow(`HTTP ${status}`);
+      expect(fetchImpl).toHaveBeenCalledTimes(status === 404 ? 5 : 1);
+      expect(sleep.mock.calls.flat()).toEqual(status === 404 ? [1000, 2000, 4000, 8000] : []);
+      expect(pages).not.toHaveBeenCalled();
+    }
+  });
+
   it("ties the build and its pull request to the preview, before anything is checked", () => {
     expect(read({ worker_name: "another" })).toEqual({
       source: SOURCE,
