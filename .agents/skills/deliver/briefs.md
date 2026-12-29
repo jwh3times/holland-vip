@@ -68,9 +68,10 @@ the ticket's text again when it has changed.
 > <each name in `next.problems`, with its link and the evidence you found: the failing step and its
 > first error, the review finding, the conflicting files. Read them again where you no longer have them>
 >
-> 1. Check out `<branch>`, fetch, and fast-forward it to `origin/<branch>`: a merge of `main` found there
->    is the run's own catch-up. If it cannot be fast-forwarded, return that. Then find the cause of each
->    problem before changing anything.
+> 1. Switch to the existing local `<branch>` with `git switch --no-guess <branch>`. Fast-forward
+>    only to the verified commit with `git merge --ff-only <next.fixHead>`. Never pull or merge
+>    the remote ticket branch by name. If either command fails, stop and return the error.
+>    Then find the cause of each problem before changing anything.
 > 2. Fix it as the ticket settles it. For a conflict, merge `origin/main`; never rebase. A finding you
 >    can show to be wrong needs no change: return why.
 > 3. Have the new commits reviewed and their tests proven, as before.

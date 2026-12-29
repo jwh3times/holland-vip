@@ -80,9 +80,11 @@ may also lift a held path nothing asked about, as `lift:<its pattern>`.
 ## 3. Start
 
 ```bash
-node .agents/skills/deliver/deliver.mjs start <n>... --repo <Public repository> --harness <harness> <session options> --answers <file>
+node .agents/skills/deliver/deliver.mjs start <n>... --repo <Public repository> --harness <harness> <session options> --preview <ordered-numbers> --answers <file>
 ```
 
+- Pass the `order` from the plan you showed, joined with commas (for example `4,7,5`), as
+  `--preview`. If it no longer matches, return to step 2 and show the fresh plan before starting.
 - **Use the `helper` it returns for every later command.** The script in the checkout may be on the
   branch of a ticket that changes it. Below, `event …` stands for
   `node <helper> event … --session <id>`, with `--ticket <n>` for every event but `main-red`.
@@ -153,6 +155,12 @@ yourself, and send what it finds back as a problem.
    left goes through step 5, all of a round's problems in one event.
 
 ### `fix`
+
+When `next.pr` is set and `next.fixHead` is absent, fetch the pull request branch without advancing
+the local branch. Read the full commit SHA from `refs/remotes/origin/<branch>` and report
+`event prepare-fix --head <sha>`. If the head changed during the fetch, fetch and check again.
+An outside push parks the ticket. Follow the returned action and send a worker to fix that pull
+request only when the same ticket has a verified `next.fixHead`. Pass that SHA in the brief.
 
 Give `next.problems` to a subagent with the **Fix** brief from `.agents/skills/deliver/briefs.md`:
 the ticket's own subagent where the harness can continue it, otherwise a fresh one. When it returns,
