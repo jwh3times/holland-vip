@@ -14,6 +14,13 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.97] - 2026-12-29
+
+### Added
+
+- Maintainers can start a `/deliver` run to merge eligible pull requests for selected tickets.
+  Changes to workflows, hosting, credentials and database migrations always wait for review.
+
 ## [1.6.96] - 2026-12-29
 
 ### Changed
