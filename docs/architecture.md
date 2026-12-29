@@ -222,15 +222,16 @@ Hobby Projects section always renders all four cards: repository data only adds 
 rejected repository removes that line and never a card or the section.
 
 Contribution failures use the validated contribution snapshot. An invalid snapshot degrades to
-empty data. These fallbacks keep public, CI, and offline builds independent from credentials and
-GitHub uptime.
+empty data. These fallbacks let local builds and CI on pushes and pull requests succeed without
+credentials or a GitHub response. A manual CI run on `main` requests a
+[Worker refresh](#worker-deployment) and fails before uploading the export if either source falls back.
 
 The repository allowlist/normalizer and contribution query/normalizer live in plain `.mjs` modules
 so the standalone Node refresh script imports the production contracts without a TypeScript build
 step. `npm run refresh:github-snapshots`, run through the private process-scoped credential
 template, validates all upstream responses before replacing both committed snapshots. Review both
 JSON diffs and run the fallback tests before committing them. A scheduled Cloudflare rebuild keeps
-successfully fetched live data current between committed snapshot refreshes.
+the production site on Cloudflare Pages current between committed snapshot refreshes.
 
 The static homepage writes `data-github-data-source="live"` on its main element only when both
 repository and contribution requests succeed. If either request falls back—including when a
@@ -286,9 +287,7 @@ selected representative runs ranged as follows:
 The sample comprises runs `33764693002`, `33776404124`, `33776686492`, `33797707336`,
 `33856815187`, `33907264077`, `33907461839`, `33907891920`, `33908412143`, `34002630530`,
 `34003716243`, and `34030312479`. The range above records decision evidence; `lighthouserc.cjs`
-remains authoritative for budgets. For example, the
-[latest sampled run](https://github.com/jwh3times/holland-vip/actions/runs/34030312479)
-retains its report under the workflow's artifact retention policy.
+remains authoritative for budgets. CI retains Lighthouse reports for seven days.
 
 This is encouraging evidence, not an observed flaky gate: no sampled measurement failed. However,
 the sample covers only a short period and mostly maintenance changes. Across individual runs,
@@ -360,10 +359,14 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
   `holland-vip-production`. Its deployment branch policy must admit only `main`.
 - The whole publisher run, including preflight, shares one queue with monitoring. Before upload,
   the publisher rechecks CI, newer passed runs and the pause. A missing `publishing-paused` label
-  blocks publishing. Open an issue with that label to pause. While paused, use **Deploy Worker**
-  on `main` with **recover** and a retained CI run ID. Close the issue to resume, then use
+  blocks publishing. Open an issue with that label to pause. While paused, routine runs skip
+  publication and requests to refresh or redeploy fail. To restore a known good build, run
+  **Deploy Worker** on `main` with **recover** and set `ci-run` to its CI run ID. An empty
+  `ci-run` selects the newest successful build. Close the issue to resume, then use
   **redeploy** for the newest successful build. Closing the issue alone publishes nothing.
-- **Worker Monitor** checks the last publisher's `worker-deployment-record` daily and on demand.
+- **Worker Monitor** checks the newest retained `worker-deployment-record` from **Deploy Worker**
+  daily and on demand. Records expire after 90 days. If none remain, redeploy to create one.
+  If the CI export has also expired, run **CI** on `main` to build and publish a fresh export.
   The record pairs the manifest with the Worker version and deployment IDs even if verification
   fails. The publisher checks that Cloudflare sends all traffic to that version. The monitor
   has no Cloudflare credentials. It checks the served build against the record and cannot detect a
