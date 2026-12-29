@@ -119,6 +119,18 @@ describe("preview verification", () => {
     expect(sleep).toHaveBeenCalledWith(1000);
   });
 
+  it("rejects an empty successful response without retrying it as a 404", async () => {
+    const fetchImpl = asyncMock(() => new Response(null, { status: 204 }));
+    await expect(
+      verifyPreview({
+        preview: read(),
+        cloudflare: cloudflareApi({ accountId: "account", token: "test", fetchImpl }),
+        sleep: vi.fn(async () => {}),
+      })
+    ).rejects.toThrow("missing deployment data");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it("bounds missing deployment reads and never waits on denied access", async () => {
     for (const status of [404, 403]) {
       const fetchImpl = asyncMock(() => new Response(null, { status }));
