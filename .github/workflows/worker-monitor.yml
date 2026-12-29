@@ -1,0 +1,95 @@
+name: Worker Monitor
+
+# Checks, daily and by hand, that the Holland.VIP Worker still serves the build deploy-worker.yml published
+# last, and that it works over HTTP and in a browser. It holds no credentials and changes nothing.
+# smoke.yml checks holland.vip, so each has an alert of its own.
+
+on:
+  schedule:
+    # Avoid the top of the hour, when scheduled Actions runs are most likely to be delayed.
+    # GitHub may disable this schedule after 60 days without repository activity.
+    - cron: "43 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    name: Worker Identity, HTTP & Browser
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # A publication waits for this, so it may not take long. The steps that could hang have a limit of
+    # their own: a job that runs out of time is cancelled, and would not say what to do.
+    timeout-minutes: 28
+    # Never while deploy-worker.yml publishes: the build would change under the checks.
+    concurrency:
+      group: holland-vip-publish
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+      actions: read # the record of the last publication
+
+    steps:
+      - name: Checkout main
+        timeout-minutes: 2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        timeout-minutes: 2
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Find the last publication
+        timeout-minutes: 2
+        id: record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/worker-monitor.mjs find
+
+      - name: Download its record
+        timeout-minutes: 2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.record.outputs.artifact-id }}
+          path: ${{ runner.temp }}/record
+          run-id: ${{ steps.record.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Install dependencies
+        timeout-minutes: 3
+        run: npm ci
+
+      - name: Verify the Worker still serves it
+        id: monitor
+        timeout-minutes: 3
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+        run: node scripts/worker-monitor.mjs verify "$RUNNER_TEMP/record/deployment-record.json"
+
+      - name: Install Chromium
+        timeout-minutes: 3
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright against the Worker
+        id: monitor-tests
+        timeout-minutes: 5
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ vars.WORKER_URL }}
+        run: npm run test:e2e -- --project=chromium --project="Mobile Chrome"
+
+      - name: Check the production browser and Analytics contract once routed
+        id: domain-tests
+        if: steps.monitor.outputs.routed == 'true'
+        timeout-minutes: 3
+        run: npm run smoke:production:browser
+
+      - name: Say what failed and what to do
+        if: failure()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: node scripts/publish-report.mjs

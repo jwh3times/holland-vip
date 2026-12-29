@@ -177,11 +177,11 @@ projects against `out/`. `tests/global-setup.ts` rejects a foreign server alread
 - `.github/workflows/refresh.yml` triggers and verifies the Cloudflare Pages rebuild that refreshes
   baked GitHub data.
 - Cloudflare Pages deploys production directly from GitHub; no workflow here deploys it.
-- `.github/workflows/deploy-worker.yml`, started by hand on `main`, publishes the export to a
+- `.github/workflows/deploy-worker.yml` promotes a tested `main` CI export to a
   `workers.dev` address for the hosting migration (#363). Until the cutover, give `wrangler.jsonc` no
   route, custom domain, binding or script, and keep Workers Builds disconnected. A new page needs its
   own set of rules in `public/_redirects`. See
-  [Worker deployment](docs/architecture.md#worker-deployment).
+  [Worker deployment](docs/architecture.md#worker-deployment) for pauses, recovery and monitoring.
 - `.github/workflows/worker-preview.yml` publishes a PR's CI export to the separate
   `holland-vip-preview` Worker and links it in a PR comment; `worker-preview-cleanup.yml` removes it.
   Both hold credentials, so never check out or run a PR's code in them. The Actions policy
