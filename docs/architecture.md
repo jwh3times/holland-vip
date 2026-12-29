@@ -358,15 +358,17 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
   the workflow's trusted `main` tooling even for recovery, so the retained export must still match
   the hosting settings. Only deploy and status receive `CLOUDFLARE_WORKERS_API_TOKEN` from
   `holland-vip-production`. Its deployment branch policy must admit only `main`.
-- Selection, upload with verification, and monitoring share one queue. Immediately before upload,
+- The whole publisher run, including preflight, shares one queue with monitoring. Before upload,
   the publisher rechecks CI, newer passed runs and the pause. A missing `publishing-paused` label
   blocks publishing. Open an issue with that label to pause. While paused, use **Deploy Worker**
   on `main` with **recover** and a retained CI run ID. Close the issue to resume, then use
   **redeploy** for the newest successful build. Closing the issue alone publishes nothing.
 - **Worker Monitor** checks the last publisher's `worker-deployment-record` daily and on demand.
   The record pairs the manifest with the Worker version and deployment IDs even if verification
-  fails. Publication and monitoring require all traffic on that version, a stable build identity,
-  HTTP smoke and Playwright. The Worker address must send `noindex` and omit analytics. The live
+  fails. The publisher checks that Cloudflare sends all traffic to that version. The monitor
+  has no Cloudflare credentials. It checks the served build against the record and cannot detect a
+  later traffic change that serves identical bytes. Both workflows check identity, HTTP and
+  Playwright. The Worker address must send `noindex` and omit analytics. The live
   site must serve a different build until Wrangler reports the custom domain. Then both identities
   must match before smoke checks, including the production redirect and browser checks. A failure
   raises an Actions error with recovery instructions.

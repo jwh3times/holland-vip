@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     # A publication waits for this, so it may not take long. The steps that could hang have a limit of
     # their own: a job that runs out of time is cancelled, and would not say what to do.
-    timeout-minutes: 25
+    timeout-minutes: 28
     # Never while deploy-worker.yml publishes: the build would change under the checks.
     concurrency:
       group: holland-vip-publish
@@ -33,22 +33,26 @@ jobs:
 
     steps:
       - name: Checkout main
+        timeout-minutes: 2
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
+        timeout-minutes: 2
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
 
       - name: Find the last publication
+        timeout-minutes: 2
         id: record
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/worker-monitor.mjs find
 
       - name: Download its record
+        timeout-minutes: 2
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ steps.record.outputs.artifact-id }}

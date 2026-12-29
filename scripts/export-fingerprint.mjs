@@ -4,7 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
 
 /** The build's own identity, which scripts/build-manifest.mjs writes with the fingerprint in it. */
-const IDENTITY = "build.json";
+export const MANIFEST_FILE = "build.json";
 const NEXT_MANIFEST = /^_next\/static\/[^/]+\/_buildManifest\.js$/;
 
 /**
@@ -20,7 +20,7 @@ export async function fingerprintExport(exportRoot, configFile) {
   const files = (await readdir(exportRoot, { recursive: true, withFileTypes: true }))
     .filter((entry) => !entry.isDirectory())
     .map((entry) => relative(exportRoot, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
-    .filter((path) => path !== IDENTITY);
+    .filter((path) => path !== MANIFEST_FILE);
   const buildIds = files
     .filter((path) => NEXT_MANIFEST.test(path))
     .map((path) => basename(dirname(path)));

@@ -43,6 +43,13 @@ on:
 permissions:
   contents: read
 
+# Keep selection, preflight, upload and verification together. A slower recovery
+# must finish before the next one starts. The monitor waits in this queue too.
+concurrency:
+  group: holland-vip-publish
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   choose:
     name: Choose Build
@@ -54,13 +61,7 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # Not while another build is being uploaded: this one could match the build about to be replaced,
-    # and be skipped for it.
-    concurrency:
-      group: holland-vip-publish
-      cancel-in-progress: false
-      queue: max
+    timeout-minutes: 12
     permissions:
       contents: read
       actions: read # the CI run and its export
@@ -73,16 +74,19 @@ jobs:
 
     steps:
       - name: Checkout main
+        timeout-minutes: 2
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
+        timeout-minutes: 2
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
 
       - name: Choose the build
+        timeout-minutes: 2
         id: candidate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,6 +95,7 @@ jobs:
         run: node scripts/publish-gate.mjs choose
 
       - name: Download the export CI built
+        timeout-minutes: 2
         id: download
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -100,6 +105,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Decide whether to publish it
+        timeout-minutes: 2
         id: decision
         env:
           GH_TOKEN: ${{ github.token }}
@@ -119,7 +125,7 @@ jobs:
     needs: choose
     if: needs.choose.outputs.publish == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 28
     outputs:
       manifest: ${{ steps.export.outputs.manifest }}
     permissions:
@@ -128,11 +134,13 @@ jobs:
 
     steps:
       - name: Checkout trusted main tooling
+        timeout-minutes: 2
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
+        timeout-minutes: 2
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
@@ -142,6 +150,7 @@ jobs:
         run: npm ci
 
       - name: Download the export CI built
+        timeout-minutes: 2
         id: download
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -151,6 +160,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Check that it is CI's, unchanged
+        timeout-minutes: 2
         id: export
         env:
           CANDIDATE: ${{ needs.choose.outputs.candidate }}
@@ -172,6 +182,7 @@ jobs:
           npm run test:e2e -- --project=chromium --project="Mobile Chrome"
 
       - name: Upload the tested export
+        timeout-minutes: 2
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: worker-export
@@ -191,13 +202,7 @@ jobs:
     name: Publish & Verify
     needs: [choose, test]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    # One publication, with its checks, at a time, and never stop one halfway. worker-monitor.yml and
-    # the choice of a build take their turn too. All of them wait: by default a new run would replace a waiting recovery.
-    concurrency:
-      group: holland-vip-publish
-      cancel-in-progress: false
-      queue: max
+    timeout-minutes: 52
     environment:
       name: holland-vip-production
       url: ${{ steps.verify.outputs.url }}
@@ -208,11 +213,13 @@ jobs:
 
     steps:
       - name: Checkout trusted main tooling
+        timeout-minutes: 2
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
+        timeout-minutes: 2
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
@@ -226,6 +233,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Download the tested export
+        timeout-minutes: 2
         id: download
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -233,6 +241,7 @@ jobs:
           path: out/
 
       - name: Check that it is CI's, unchanged
+        timeout-minutes: 2
         id: export
         env:
           CANDIDATE: ${{ needs.choose.outputs.candidate }}
@@ -241,6 +250,7 @@ jobs:
 
       # Everything slow is done, so little time passes between this decision and the upload.
       - name: Decide again whether to publish it
+        timeout-minutes: 2
         id: decision
         env:
           GH_TOKEN: ${{ github.token }}
@@ -286,6 +296,7 @@ jobs:
 
       # A deployment that failed verification is live on workers.dev all the same.
       - name: Keep the deployment record
+        timeout-minutes: 2
         if: always() && steps.verify.outcome != 'skipped'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

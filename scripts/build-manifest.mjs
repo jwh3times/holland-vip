@@ -1,13 +1,13 @@
-import { fingerprintExport } from "./export-fingerprint.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { access, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { fingerprintExport, MANIFEST_FILE } from "./export-fingerprint.mjs";
 
 /** Where a deployment publishes its manifest, and the file's name in the export. */
-export const MANIFEST_FILE = "build.json";
+export { MANIFEST_FILE };
 /** The site a manifest from this repository names. */
 export const SITE = "holland-vip";
 
