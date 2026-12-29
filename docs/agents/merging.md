@@ -4,6 +4,13 @@ From an open pull request to a finished merge. How feature and Dependabot PRs ca
 is in [releases](releases.md#merging-into-main); this file holds the checks around it and what has
 gone wrong.
 
+## Delivery runs
+
+A delivery run's grant covers the pull requests it opens.
+
+Only the maintainer starts a run. The grant applies to the selected tickets for that run.
+Pull requests that match an active [path hold](./delivery.md) stay open for maintainer review.
+
 ## Before merging
 
 - **The maintainer works sessions in parallel**, from another agent session, an IDE or the web UI,
