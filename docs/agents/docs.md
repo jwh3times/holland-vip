@@ -2,6 +2,7 @@
 
 ## Doc map
 
+- `preview-check.md` — temporary instructions for verifying a fork preview. Remove on cleanup.
 - `README.md` — the human overview, setup, command index and deployment entry point. **When:** a
   prerequisite, setup step, npm script or deployment entry point changes.
 - `docs/architecture.md` — stable boundaries and non-obvious technical explanations. **When:** page
