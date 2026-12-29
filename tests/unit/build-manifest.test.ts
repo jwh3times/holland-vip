@@ -57,6 +57,37 @@ describe("build manifest", () => {
     expect(second.buildId).not.toBe(first.buildId);
   });
 
+  it("distinguishes changed data and settings from build noise while retaining an exact digest", async () => {
+    const config = join(checkout, "wrangler.jsonc");
+    await writeFile(config, "settings");
+    const meta = '<meta name="next-size-adjust" content=""/>';
+    async function build(id: string, data: string, after = false) {
+      const dir = join(out, "_next", "static", id);
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, "_buildManifest.js"), id);
+      await writeFile(
+        join(out, "sitemap.xml"),
+        `<lastmod>2026-12-${after ? "26" : "25"}</lastmod>`
+      );
+      await writeFile(
+        join(out, "index.html"),
+        `<head>${after ? "" : meta}<title>Portfolio</title>${after ? meta : ""}</head>${data}`
+      );
+      const result = await writeBuildManifest(out, RUN, config);
+      await rm(join(out, "build.json"));
+      await rm(dir, { recursive: true });
+      return result;
+    }
+    const first = await build("NextOne", "12 commits");
+    const repeat = await build("NextTwo", "12 commits", true);
+    expect(first.fingerprint).toMatch(/^[a-f0-9]{64}$/);
+    expect(repeat.fingerprint).toBe(first.fingerprint);
+    expect(repeat.digest).not.toBe(first.digest);
+    expect((await build("NextTwo", "13 commits")).fingerprint).not.toBe(first.fingerprint);
+    await writeFile(config, "new settings");
+    expect((await build("NextOne", "12 commits")).fingerprint).not.toBe(first.fingerprint);
+  });
+
   it("never gives an export a second identity", async () => {
     const first = await writeBuildManifest(out, RUN);
 

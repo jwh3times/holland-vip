@@ -96,7 +96,7 @@ The domain vocabulary is defined in [CONTEXT.md](CONTEXT.md).
 Cloudflare Pages builds `main` with `npm run build` and publishes `out/`. No GitHub Actions workflow
 deploys production. `public/_headers` is the source of truth for production security headers.
 
-The `Deploy Worker` workflow, started by hand, builds and tests the export, then publishes it to
+After CI passes on `main`, `Deploy Worker` promotes changed output from the tested export to
 Cloudflare Workers Static Assets at a `workers.dev` address only. See
 [Worker deployment](docs/architecture.md#worker-deployment).
 

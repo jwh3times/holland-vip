@@ -21,8 +21,9 @@ matches no dependency declared in `package.json`.
 Workflows run on pull requests: `ci.yml` (`Build & Lint`, `Playwright Tests`,
 `Unit Tests & Coverage`, `Changelog`, and the advisory `Lighthouse Budget (advisory)`),
 `dependency-review.yml` and `sync-agents.yml`. `cross-browser.yml`, `refresh.yml` and
-`smoke.yml` run on a schedule or by hand, `deploy-worker.yml` only by hand, and `version.yml` on a
-push to `main`. `worker-preview.yml` runs after CI or by hand, and `worker-preview-cleanup.yml` when a
+`smoke.yml` run on a schedule or by hand, as does `worker-monitor.yml`. `deploy-worker.yml` runs
+after successful CI on `main` or by hand. `version.yml` runs on a push to `main`.
+`worker-preview.yml` runs after CI or by hand, and `worker-preview-cleanup.yml` when a
 PR closes, daily or by hand; both run `main`'s copy, so a PR's bump is not tested in them.
 
 ## Where to look

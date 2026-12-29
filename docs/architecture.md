@@ -339,25 +339,37 @@ the static build artifact and invisible to the HTTP-only smoke assertions.
 
 ### Worker deployment
 
-`.github/workflows/deploy-worker.yml` publishes the export to Cloudflare Workers Static Assets for the
-hosting migration ([#363](https://github.com/jwh3times/holland-vip/issues/363)). It is started by hand
-on `main` and does not touch production: `wrangler.jsonc` gives the Worker no route, custom domain,
-binding or script, only its `workers.dev` address, and Workers Builds stays disconnected.
+For the [hosting migration](https://github.com/jwh3times/holland-vip/issues/363), Pages still serves
+`holland.vip`. Keep Workers Builds disconnected. The Worker has only its `workers.dev` address,
+named by the repository variable `WORKER_URL`. Keep routes, domains, bindings and scripts out of
+`wrangler.jsonc` until the approved cutover.
 
-- **Build & Test Export** builds once, with live GitHub data when GitHub answers and the committed
-  snapshots when it does not. `scripts/build-manifest.mjs` then writes the build's public identity to
-  `out/build.json`: site, checked-out commit, unique build ID, time, and workflow run and attempt.
-  Playwright tests that export in the local Workers runtime, which sends `public/_headers`, so the
-  pages run under the real Content-Security-Policy.
-- **Deploy & Verify** uploads the tested export unchanged, with the Cloudflare token of the
-  `holland-vip-production` environment (`CLOUDFLARE_WORKERS_API_TOKEN`). Its deployment-branch
-  policy must admit only `main`: the workflow's own `main` condition does not bind a copy of it on
-  another branch. `scripts/verify-worker.mjs` fails unless Wrangler published only to `workers.dev`,
-  all traffic goes to the new version, the deployment serves that exact build with `noindex` and
-  without analytics, it passes the production smoke check apart from the `www` redirect, and
-  `holland.vip` does not serve the build. The `worker-deployment-record` artifact keeps the Worker
-  version and deployment IDs beside the manifest, also when verification fails.
-- **Hosted Browser Checks** runs Playwright against the deployment.
+- **CI** builds once. On `main` it uses the read-only GitHub token for contributions and retains
+  `static-site` for 90 days. A push permits the usual snapshot fallback. Start CI by hand on `main`
+  for a refresh that requires live GitHub data and publishes even if the output matches.
+- **Deploy Worker** takes a successful push or manual CI run of this repository's `main`. A routine
+  publication skips unchanged output and reports the candidate and live identities. The public
+  `build.json` names the site, checked-out commit, build ID, time, CI run and attempt. Only builds
+  of `main` add a fingerprint and an exact digest. Both cover the export excluding the manifest
+  and include the hosting settings. The fingerprint ignores the Next build ID, sitemap timestamps
+  and font adjustment tag position. Changes to baked GitHub data count.
+- Playwright runs against that export under the Workers runtime and its real CSP before upload.
+  The publisher checks the exact bytes, including a separate hash of the tested manifest. It uses
+  the workflow's trusted `main` tooling even for recovery, so the retained export must still match
+  the hosting settings. Only deploy and status receive `CLOUDFLARE_WORKERS_API_TOKEN` from
+  `holland-vip-production`. Its deployment branch policy must admit only `main`.
+- Selection, upload with verification, and monitoring share one queue. Immediately before upload,
+  the publisher rechecks CI, newer passed runs and the pause. A missing `publishing-paused` label
+  blocks publishing. Open an issue with that label to pause. While paused, use **Deploy Worker**
+  on `main` with **recover** and a retained CI run ID. Close the issue to resume, then use
+  **redeploy** for the newest successful build. Closing the issue alone publishes nothing.
+- **Worker Monitor** checks the last publisher's `worker-deployment-record` daily and on demand.
+  The record pairs the manifest with the Worker version and deployment IDs even if verification
+  fails. Publication and monitoring require all traffic on that version, a stable build identity,
+  HTTP smoke and Playwright. The Worker address must send `noindex` and omit analytics. The live
+  site must serve a different build until Wrangler reports the custom domain. Then both identities
+  must match before smoke checks, including the production redirect and browser checks. A failure
+  raises an Actions error with recovery instructions.
 
 A green run is not parity with production: compare the deployment with the baseline as
 [Site parity](site-parity.md) says. The `noindex` rule in `public/_headers` names the `workers.dev`

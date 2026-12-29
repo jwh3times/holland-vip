@@ -1,65 +1,168 @@
 name: Deploy Worker
 
-# Publishes the static export to Workers Static Assets (#363). Started by hand only: Cloudflare Pages
-# still serves holland.vip, and wrangler.jsonc gives the Worker no route or custom domain, so a run
-# changes the workers.dev deployment and nothing a visitor sees.
+# Publishes the export CI built on main to Workers Static Assets (#363), by
+# itself once CI passes there, or by hand. Cloudflare Pages still serves holland.vip:
+# wrangler.jsonc gives the Worker no route or custom domain, so a run changes the workers.dev
+# deployment and nothing a visitor sees.
 #
-# The export is built and tested once without Cloudflare credentials, then uploaded unchanged. Only
-# the two Wrangler steps see those. The token is the CLOUDFLARE_WORKERS_API_TOKEN secret of the
-# `holland-vip-production` environment, whose deployment branches must be limited to main before it is
-# added: the `main` condition below is only as strong as the branch the workflow runs from. Its name
-# differs from the repository's CLOUDFLARE_API_TOKEN, which refresh.yml uses, so that a missing token
-# stops the deploy instead of falling back to that one.
+# By hand, `redeploy` publishes main's newest passed build again. `recover` publishes any passed
+# build of main, and only while publishing is paused.
+#
+# To pause, open an issue labelled `publishing-paused`. To resume, close it and redeploy: closing it
+# publishes nothing by itself. A pause holds automatic runs and redeploys, also those already waiting:
+# scripts/publish-gate.mjs asks again right before the upload. It also skips a build that a newer one
+# has overtaken, and an automatic run whose output the Worker already serves.
+#
+# CI keeps main's exports for 90 days. If none is left, run CI on main first.
+#
+# Long steps have a time limit of their own: a job that runs out of time is cancelled, and would not
+# say what to do.
+#
+# The export is uploaded unchanged. It is tested first without credentials: only the two Wrangler
+# steps see those. They belong in the `holland-vip-production` environment, whose deployment branches must
+# be limited to main: the `main` condition below is only as strong as the branch the workflow runs
+# from. The WORKER_URL variable names the Worker's workers.dev address.
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      purpose:
+        description: redeploy main's newest build, or recover an earlier one while publishing is paused
+        required: true
+        type: choice
+        options: [redeploy, recover]
+      ci-run:
+        description: To recover, the ID of the CI run whose build to publish (empty for the newest)
+        required: false
+        type: string
 
 permissions:
   contents: read
 
-# One deployment at a time, and never stop one halfway.
-concurrency:
-  group: deploy-worker
-  cancel-in-progress: false
-
 jobs:
-  build:
-    name: Build & Test Export
-    if: github.ref == 'refs/heads/main'
+  choose:
+    name: Choose Build
+    # A pull request from a fork may come from a branch called main too, so the event counts as well.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      ((github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    # Not while another build is being uploaded: this one could match the build about to be replaced,
+    # and be skipped for it.
+    concurrency:
+      group: holland-vip-publish
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+      actions: read # the CI run and its export
+      issues: read # the pause
+    outputs:
+      candidate: ${{ steps.candidate.outputs.candidate }}
+      commit: ${{ steps.candidate.outputs.commit }}
+      run-id: ${{ steps.candidate.outputs.run-id }}
+      publish: ${{ steps.decision.outputs.publish }}
 
     steps:
-      - name: Checkout repository
+      - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
-          cache: "npm"
+
+      - name: Choose the build
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PURPOSE: ${{ inputs.purpose || (github.event.workflow_run.event == 'workflow_dispatch' && 'refresh' || 'routine') }}
+          RUN_ID: ${{ inputs.ci-run || github.event.workflow_run.id }}
+        run: node scripts/publish-gate.mjs choose
+
+      - name: Download the export CI built
+        id: download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static-site
+          path: out/
+          run-id: ${{ steps.candidate.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Decide whether to publish it
+        id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ steps.candidate.outputs.candidate }}
+          WORKER_URL: ${{ vars.WORKER_URL }}
+        run: node scripts/publish-gate.mjs decide
+
+      - name: Say what failed and what to do
+        if: failure()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          PURPOSE: ${{ inputs.purpose }}
+        run: node scripts/publish-report.mjs
+
+  test:
+    name: Test Export
+    needs: choose
+    if: needs.choose.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      manifest: ${{ steps.export.outputs.manifest }}
+    permissions:
+      contents: read
+      actions: read # CI's export
+
+    steps:
+      - name: Checkout trusted main tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
 
       - name: Install dependencies
+        timeout-minutes: 3
         run: npm ci
 
-      # The run's own read-only token lets the contribution calendar come from GitHub. As in every
-      # build, data GitHub does not answer with comes from the committed snapshots instead.
-      - name: Build project
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          npm run build
-          grep -q 'data-github-data-source="live"' out/index.html \
-            || echo "::warning::Built from the committed GitHub snapshots, so the parity comparison will need review"
+      - name: Download the export CI built
+        id: download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static-site
+          path: out/
+          run-id: ${{ needs.choose.outputs.run-id }}
+          github-token: ${{ github.token }}
 
-      - name: Give the export its identity
-        run: node scripts/build-manifest.mjs
+      - name: Check that it is CI's, unchanged
+        id: export
+        env:
+          CANDIDATE: ${{ needs.choose.outputs.candidate }}
+        run: node scripts/publish-gate.mjs check
 
       - name: Install Chromium
+        timeout-minutes: 3
         run: npx playwright install --with-deps chromium
 
-      # Unlike `serve out`, this runtime sends _headers, so the pages run under the real CSP.
       - name: Run Playwright against the export in the Workers runtime
+        id: runtime
+        timeout-minutes: 8
         env:
           PLAYWRIGHT_BASE_URL: http://localhost:41801
         run: |
@@ -73,49 +176,97 @@ jobs:
         with:
           name: worker-export
           path: out/
-          # RFC 9116 requires the security contact at /.well-known/security.txt.
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 90
 
-  deploy:
-    name: Deploy & Verify
-    needs: build
+      - name: Say what failed and what to do
+        if: failure()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          PURPOSE: ${{ inputs.purpose }}
+        run: node scripts/publish-report.mjs
+
+  publish:
+    name: Publish & Verify
+    needs: [choose, test]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
+    # One publication, with its checks, at a time, and never stop one halfway. worker-monitor.yml and
+    # the choice of a build take their turn too. All of them wait: by default a new run would replace a waiting recovery.
+    concurrency:
+      group: holland-vip-publish
+      cancel-in-progress: false
+      queue: max
     environment:
       name: holland-vip-production
       url: ${{ steps.verify.outputs.url }}
-    outputs:
-      url: ${{ steps.verify.outputs.url }}
+    permissions:
+      contents: read
+      actions: read # newer CI runs
+      issues: read # the pause
 
     steps:
-      - name: Checkout repository
+      - name: Checkout trusted main tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
-          cache: "npm"
 
       - name: Install dependencies
+        timeout-minutes: 3
         run: npm ci
 
+      - name: Install Chromium
+        timeout-minutes: 3
+        run: npx playwright install --with-deps chromium
+
       - name: Download the tested export
+        id: download
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: worker-export
           path: out/
 
-      - name: Deploy to workers.dev
+      - name: Check that it is CI's, unchanged
+        id: export
+        env:
+          CANDIDATE: ${{ needs.choose.outputs.candidate }}
+          EXPECTED_MANIFEST: ${{ needs.test.outputs.manifest }}
+        run: node scripts/publish-gate.mjs check
+
+      # Everything slow is done, so little time passes between this decision and the upload.
+      - name: Decide again whether to publish it
+        id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.choose.outputs.candidate }}
+          WORKER_URL: ${{ vars.WORKER_URL }}
+        run: node scripts/publish-gate.mjs decide
+
+      - name: Publish the export
+        id: deploy
+        if: steps.decision.outputs.publish == 'true'
+        timeout-minutes: 5
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
-        run: npx wrangler deploy --strict --message "Actions run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+          COMMIT: ${{ needs.choose.outputs.commit }}
+          CI_RUN: ${{ needs.choose.outputs.run-id }}
+        run: >-
+          npx wrangler deploy --strict
+          --tag "$COMMIT"
+          --message "CI run $CI_RUN, published by run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
 
       - name: Read the active deployment
+        id: status
+        if: steps.decision.outputs.publish == 'true'
+        timeout-minutes: 2
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -123,6 +274,10 @@ jobs:
 
       - name: Verify the deployment serves this build
         id: verify
+        if: steps.decision.outputs.publish == 'true'
+        timeout-minutes: 8
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
         run: >-
           node scripts/verify-worker.mjs
           "$RUNNER_TEMP/wrangler-output.ndjson"
@@ -139,29 +294,23 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  browser:
-    name: Hosted Browser Checks
-    needs: deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: ".nvmrc"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
       - name: Run Playwright against the deployment
+        id: hosted-tests
+        if: steps.decision.outputs.publish == 'true'
+        timeout-minutes: 8
         env:
-          PLAYWRIGHT_BASE_URL: ${{ needs.deploy.outputs.url }}
+          PLAYWRIGHT_BASE_URL: ${{ steps.verify.outputs.url }}
         run: npm run test:e2e -- --project=chromium --project="Mobile Chrome"
+
+      - name: Check the production browser and Analytics contract once routed
+        id: domain-tests
+        if: steps.verify.outputs.routed == 'true'
+        timeout-minutes: 3
+        run: npm run smoke:production:browser
+
+      - name: Say what failed and what to do
+        if: failure()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          PURPOSE: ${{ inputs.purpose }}
+        run: node scripts/publish-report.mjs

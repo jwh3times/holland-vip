@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  # A manual run on main requests a fresh GitHub data build for the Worker.
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -8,7 +10,7 @@ on:
 
 # Cancel superseded runs on the same ref (e.g. rapid pushes to a PR).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -47,11 +49,19 @@ jobs:
           node scripts/check-docs.mjs
 
       - name: Build project
+        env:
+          GITHUB_TOKEN: ${{ github.ref == 'refs/heads/main' && github.token || '' }}
         run: npm run build
 
-      # worker-preview.yml publishes this export unchanged, and checks which build it is.
+      - name: Require fresh GitHub data for an explicit refresh
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          grep -q 'data-github-data-source="live"' out/index.html \
+            || { echo "::error::GitHub data was unavailable. The Worker was left unchanged. Run CI on main to retry."; exit 1; }
+
+      # PR previews keep their stricter, separate manifest format.
       - name: Give the export its identity
-        run: node scripts/build-manifest.mjs
+        run: node scripts/build-manifest.mjs ${{ github.ref == 'refs/heads/main' && 'wrangler.jsonc' || '' }}
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -60,7 +70,7 @@ jobs:
           path: out/
           # RFC 9116 requires the security contact at /.well-known/security.txt.
           include-hidden-files: true
-          retention-days: 7
+          retention-days: ${{ github.ref == 'refs/heads/main' && 90 || 7 }}
 
   test:
     name: Playwright Tests

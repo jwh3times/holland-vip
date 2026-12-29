@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { MANIFEST_FILE } from "./build-manifest.mjs";
+import { addSummary, setOutputs } from "./step-output.mjs";
+import { MANIFEST_FILE, SITE } from "./build-manifest.mjs";
 import {
   ANALYTICS_SCRIPT_URL,
   MISSING_PAGE,
@@ -115,9 +116,10 @@ export const isWorkersDev = (target) => /^https:\/\/[\w-]+\.[\w-]+\.workers\.dev
 /**
  * Verifies that an address keeps serving this exact build, hidden from search and without
  * production analytics, that it passes the production smoke check, and that the live site does not
- * serve the build.
+ * serve the build until routed.
  *
  * @param {{
+ *   routed?: boolean,
  *   url: string,
  *   build: BuildManifest,
  *   fetchImpl: FetchRequest,
@@ -126,7 +128,15 @@ export const isWorkersDev = (target) => /^https:\/\/[\w-]+\.[\w-]+\.workers\.dev
  *   logger: (line: string) => void,
  * }} options
  */
-export async function verifyHosting({ url, build, fetchImpl, sleep, attempts, logger }) {
+export async function verifyHosting({
+  url,
+  build,
+  fetchImpl,
+  sleep,
+  attempts,
+  logger,
+  routed = false,
+}) {
   const retryDelay = () => sleep(POLL_MS);
   const request = (path, origin) =>
     fetchWithRetry(
@@ -138,6 +148,15 @@ export async function verifyHosting({ url, build, fetchImpl, sleep, attempts, lo
     );
 
   await waitForBuild({ url, manifest: build, fetchImpl, sleep, attempts });
+  if (routed) {
+    await waitForBuild({ url: PRODUCTION_SITE_URL, manifest: build, fetchImpl, sleep, attempts });
+    await runProductionSmoke({ fetchImpl, logger, maxAttempts: REQUEST_ATTEMPTS, retryDelay });
+    const home = await request("/", PRODUCTION_SITE_URL);
+    assert(
+      !/\bnoindex\b/i.test(home.headers.get("x-robots-tag") ?? ""),
+      "The routed site must allow indexing"
+    );
+  }
   await runProductionSmoke({
     siteUrl: url,
     wwwUrl: null,
@@ -159,6 +178,7 @@ export async function verifyHosting({ url, build, fetchImpl, sleep, attempts, lo
       `${path} must not load production analytics`
     );
   }
+  if (routed) return;
   const live = await request(MANIFEST_FILE, PRODUCTION_SITE_URL);
   assert(
     !isBuild(live.status, await live.text(), build),
@@ -166,12 +186,16 @@ export async function verifyHosting({ url, build, fetchImpl, sleep, attempts, lo
   );
 }
 
+/** @param {Deployment} deployment */
+export const isRouted = ({ worker }) => worker.targets.includes("holland.vip (custom domain)");
+
 /**
  * Verifies that a finished deploy serves the build that was tested, hidden from search and without
- * production analytics, passes the production smoke check, and left the live site alone.
+ * production analytics, passes the production smoke check, and matches the configured targets.
  *
  * @param {{
  *   deployment: Deployment,
+ *   workerUrl: string | undefined,
  *   fetchImpl?: FetchRequest,
  *   sleep?: Sleep,
  *   attempts?: number,
@@ -180,26 +204,33 @@ export async function verifyHosting({ url, build, fetchImpl, sleep, attempts, lo
  * @returns {Promise<string>} the deployment's address
  */
 export async function verifyWorker({
-  deployment: { build, worker },
+  deployment,
+  workerUrl,
   fetchImpl = fetch,
   sleep = delay,
   attempts = 36,
   logger = console.log,
 }) {
+  const { build, worker } = deployment;
+  const routed = isRouted(deployment);
   const { versionId, deploymentId, traffic, targets } = worker;
   // These are the targets wrangler.jsonc asked for. A domain attached in the dashboard is not among
   // them, which is why the live site is asked as well.
   assert(
-    targets.length === 1 && isWorkersDev(targets[0]),
-    `The Worker must be published only on workers.dev, not on: ${targets.join(", ") || "nothing"}`
+    targets.length === (routed ? 2 : 1) && targets.some(isWorkersDev),
+    `The Worker must be published only on workers.dev and optionally holland.vip. Received ${targets.join(", ") || "nothing"}`
   );
   assert(
     traffic.length === 1 && traffic[0].versionId === versionId && traffic[0].percentage === 100,
     `Deployment ${deploymentId} does not send all traffic to version ${versionId}`
   );
 
-  const [url] = targets;
-  await verifyHosting({ url, build, fetchImpl, sleep, attempts, logger });
+  const url = targets.find(isWorkersDev);
+  assert(
+    worker.name === SITE && url === workerUrl,
+    "The deployment must match the Holland.VIP Worker and WORKER_URL"
+  );
+  await verifyHosting({ routed, url, build, fetchImpl, sleep, attempts, logger });
   return url;
 }
 
@@ -217,16 +248,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       return text;
     };
     console.log(await record(false));
-    const url = await verifyWorker({ deployment });
+    const url = await verifyWorker({ deployment, workerUrl: process.env.WORKER_URL });
     const text = await record(true);
     console.log(`Verified ${url}`);
-    if (process.env.GITHUB_STEP_SUMMARY) {
-      await appendFile(
-        process.env.GITHUB_STEP_SUMMARY,
-        `### Verified Worker deployment\n\n${url}\n\n\`\`\`json\n${text}\n\`\`\`\n`
-      );
-    }
-    if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `url=${url}\n`);
+    await addSummary(`### Verified Worker deployment\n\n${url}\n\n\`\`\`json\n${text}\n\`\`\`\n`);
+    await setOutputs({ url, routed: isRouted(deployment) });
   } catch (error) {
     console.error(`::error::${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;

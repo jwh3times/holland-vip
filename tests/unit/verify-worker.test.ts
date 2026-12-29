@@ -72,7 +72,13 @@ const read = (input: { output?: string; status?: string } = {}) =>
   readDeployment({ output: output(), status: status(), manifest: MANIFEST, ...input });
 
 const verify = (deployed = site(), input: { output?: string; status?: string } = {}) =>
-  verifyWorker({ deployment: read(input), attempts: 6, logger: () => {}, ...deployed });
+  verifyWorker({
+    workerUrl: URL_,
+    deployment: read(input),
+    attempts: 6,
+    logger: () => {},
+    ...deployed,
+  });
 
 const previous = { body: JSON.stringify({ ...MANIFEST, buildId: "previous" }) };
 const networkFailure = (): Page => {
@@ -179,6 +185,36 @@ describe("verifyWorker", () => {
     );
   });
 
+  it("requires the configured Worker address before making requests", async () => {
+    const deployed = site();
+    await expect(
+      verify(deployed, { output: output({ targets: ["https://holland-vip.other.workers.dev"] }) })
+    ).rejects.toThrow("WORKER_URL");
+    expect(deployed.fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("checks both identities before smoke and verifies the routed domain", async () => {
+    const input = { output: output({ targets: [URL_, "holland.vip (custom domain)"] }) };
+    const wrong = site({}, previous);
+    await expect(verify(wrong, input)).rejects.toThrow("does not serve build");
+    expect(
+      wrong.fetchImpl.mock.calls.every(([url]) => new URL(url).pathname === "/build.json")
+    ).toBe(true);
+    const deployed = site();
+    const routed = vi.fn(async (input: URL | string) => {
+      const url = new URL(input);
+      if (url.hostname === "www.holland.vip")
+        return new Response(null, { status: 301, headers: { location: LIVE + "/" } });
+      const response = await deployed.fetchImpl(url.href.replace(LIVE, URL_));
+      if (url.origin === LIVE) response.headers.delete("x-robots-tag");
+      return response;
+    });
+    await expect(verify({ ...deployed, fetchImpl: routed }, input)).resolves.toBe(URL_);
+    expect(routed.mock.calls.some(([url]) => new URL(url).href === LIVE + "/robots.txt")).toBe(
+      true
+    );
+  });
+
   it("passes when the live site has a build of its own", async () => {
     await expect(verify(site({}, previous))).resolves.toBe(URL_);
   });
@@ -219,7 +255,7 @@ describe("verifyWorker", () => {
   });
 
   it.each([
-    ["the custom domain", [URL_, "holland.vip (custom domain)"]],
+    ["another domain", [URL_, "different.vip (custom domain)"]],
     ["only the custom domain", ["holland.vip (custom domain)"]],
     ["a host that only starts like workers.dev", [`${URL_}.example.com`]],
     ["nothing", []],
