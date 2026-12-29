@@ -644,6 +644,27 @@ test("256 names from stdin and find and directories chosen by find are unknown",
   assert.deepEqual(rules(bash("find . -exec git reset --hard \\;", { git: DIRTY })), ["A4"]);
 });
 
+test("indirect checkout checks unknown file names against a dirty worktree", () => {
+  for (const command of ["xargs git checkout", "xargs -I X git checkout X", "find . -exec git checkout {} \\;"]) {
+    assert.deepEqual(rules(bash(command, { git: DIRTY })), ["A4"], command);
+    assert.equal(bash(command, { git: CLEAN }), null);
+  }
+  assert.equal(bash("find . -exec git checkout topic \\;", { git: DIRTY }), null);
+  assert.equal(bash("xargs -I X git -c user.name=X checkout topic", { git: DIRTY }), null);
+});
+
+test("the guard visits exactly eight levels of launched commands", () => {
+  const at = (depth) => splitCommands("xargs ".repeat(depth) + "git status");
+  assert.equal(at(8).at(-1).program, "git");
+  assert.throws(() => at(9), /commands nested too deeply/);
+});
+
+test("a substitution can mix a here-string and a quoted heredoc", () => {
+  const input = "x=$(cat <<<word; cat <<'END'\n)\nEND\n)";
+  assert.deepEqual(splitCommands(input).map((command) => command.program), ["cat", "cat"]);
+  assert.deepEqual(rules(bash(input + "\ngit push -f")), ["D5"]);
+});
+
 test("256 a multiline here-string in a substitution leaves later commands intact", () => {
   assert.equal(bash("$(<<<x\n)\ngit push", { git: CLEAN }), null);
   assert.equal(bash("x=$(cat <<< hi\n)\ngit push origin feat"), null);
