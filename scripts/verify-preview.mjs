@@ -118,9 +118,17 @@ export async function verifyPreview({
     `The preview must have one stable and one fixed workers.dev address, not: ${urls.join(", ")}`
   );
 
-  const { result } = await cloudflare(
-    `${workerPath(PREVIEW_WORKER)}/previews/${previewId}/deployments/${deploymentId}`
-  );
+  // Wrangler can finish before the new record is visible. Only this exact GET may wait on 404.
+  const path = `${workerPath(PREVIEW_WORKER)}/previews/${previewId}/deployments/${deploymentId}`;
+  const lookup = () => cloudflare(path, { allow: [404] });
+  let deployment = await lookup();
+  for (const wait of [1_000, 2_000, 4_000, 8_000]) {
+    if (deployment !== null) break;
+    await sleep(wait);
+    deployment = await lookup();
+  }
+  assert(deployment, `GET ${path} still answered HTTP 404`);
+  const { result } = deployment;
   const bindings = [
     ...Object.keys(result.env ?? {}),
     ...(result.bindings ?? []).map((binding) => binding.name),
