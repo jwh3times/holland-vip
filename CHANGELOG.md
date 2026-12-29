@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.100] - 2026-12-29
+
+### Fixed
+
+- Worker preview verification retries a newly published deployment record when Cloudflare returns
+  HTTP 404. The four retries add at most 15 seconds of waiting. Denied access or an empty response
+  still fails verification immediately (#371).
+
 ## [1.6.99] - 2026-12-29
 
 ### Changed

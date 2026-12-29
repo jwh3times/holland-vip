@@ -406,7 +406,9 @@ the address of that build alone, the tested commit and the result.
   publishing, `scripts/verify-preview.mjs --check-authority` stops the run if the token reaches a
   production Worker or Cloudflare Pages.
 - **Verification** requires a preview without bindings or a script of its own, and holds both addresses
-  to the hosting checks of the Worker deployment above. The `worker-preview-record` artifact keeps the
+  to the hosting checks of the Worker deployment above. If the newly created deployment record returns
+  404, the verifier retries that record after 1, 2, 4 and 8 seconds. A persistent 404 or denied access
+  fails verification before either address is checked. The `worker-preview-record` artifact keeps the
   result, also when verification fails.
 
 `.github/workflows/worker-preview-cleanup.yml` removes a pull request's preview when it closes and,

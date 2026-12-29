@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { MANIFEST_FILE } from "./build-manifest.mjs";
 import {
   cloudflareApi,
+  PreviewApiError,
   PREVIEW_WORKER,
   previewName,
   PRODUCTION_WORKERS,
@@ -118,9 +119,22 @@ export async function verifyPreview({
     `The preview must have one stable and one fixed workers.dev address, not: ${urls.join(", ")}`
   );
 
-  const { result } = await cloudflare(
-    `${workerPath(PREVIEW_WORKER)}/previews/${previewId}/deployments/${deploymentId}`
-  );
+  // Wrangler can finish before the new record is visible. Only this exact GET may wait on 404.
+  const path = `${workerPath(PREVIEW_WORKER)}/previews/${previewId}/deployments/${deploymentId}`;
+  const waits = [1_000, 2_000, 4_000, 8_000];
+  let deployment;
+  for (;;) {
+    try {
+      deployment = await cloudflare(path);
+      break;
+    } catch (error) {
+      const wait = waits.shift();
+      if (!(error instanceof PreviewApiError) || error.status !== 404 || !wait) throw error;
+      await sleep(wait);
+    }
+  }
+  assert(deployment?.result, `GET ${path} returned missing deployment data`);
+  const { result } = deployment;
   const bindings = [
     ...Object.keys(result.env ?? {}),
     ...(result.bindings ?? []).map((binding) => binding.name),
