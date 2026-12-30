@@ -174,8 +174,8 @@ projects against `out/`. `tests/global-setup.ts` rejects a foreign server alread
   ([ADR 0006](docs/adr/0006-stamp-changelog-on-tag.md)).
 - `.github/workflows/smoke.yml` checks the deployed site. Cloudflare Bot Fight Mode must stay off
   for GitHub-hosted runners to reach it.
-- `.github/workflows/refresh.yml` triggers and verifies the Cloudflare Pages rebuild that refreshes
-  baked GitHub data.
+- `.github/workflows/refresh.yml` refreshes baked GitHub data through Pages by default or dispatches
+  CI for the Worker when `REFRESH_HOST` selects it. See the cutover sequence in `docs/architecture.md`.
 - Cloudflare Pages deploys production directly from GitHub; no workflow here deploys it.
 - `.github/workflows/deploy-worker.yml` promotes a tested `main` CI export to a
   `workers.dev` address for the hosting migration (#363). Until the cutover, give `wrangler.jsonc` no

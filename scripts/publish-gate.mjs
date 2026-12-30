@@ -1,6 +1,6 @@
 import { MANIFEST_FILE, SITE } from "./build-manifest.mjs";
 import { fingerprintExport } from "./export-fingerprint.mjs";
-import { githubApi } from "./preview-apis.mjs";
+import { githubApi, readPages } from "./preview-apis.mjs";
 import { decisionReport, PAUSE_LABEL } from "./publish-report.mjs";
 import { addSummary, setOutputs } from "./step-output.mjs";
 import { isWorkersDev } from "./verify-worker.mjs";
@@ -156,11 +156,8 @@ export async function readIdentity(url, { fetchImpl = fetch } = {}) {
 export async function decidePublication({ github, candidate, build, live }) {
   const { purpose, runNumber } = candidate;
   // CI can be re-run while a publisher waits for the environment.
-  const current = validateRun(
-    await github(`/actions/runs/${candidate.runId}`),
-    purpose,
-    candidate.runId
-  );
+  const run = await github(`/actions/runs/${candidate.runId}`);
+  const current = validateRun(run, purpose, candidate.runId);
   assert(
     current.attempt === candidate.attempt && current.commit === candidate.commit,
     "CI changed after selection"
@@ -183,6 +180,14 @@ export async function decidePublication({ github, candidate, build, live }) {
   if (pause) reason = `publishing is paused by #${pause.number}`;
   // By number: GitHub may not list the run that just passed yet.
   else if (newest.run_number > runNumber) reason = `CI run ${newest.id} of main is newer`;
+  else if (purpose !== "redeploy") {
+    // A queued CI run can outlive the pause. Only an explicit redeploy may reuse it.
+    const closed = await readPages((paging) =>
+      github(`/issues?labels=${PAUSE_LABEL}&state=closed&${paging}`)
+    );
+    if (closed.some((issue) => issue.closed_at >= run.created_at))
+      reason = "CI began before a publishing pause ended. Start a new build";
+  }
   if (reason) {
     assert(purpose === "routine", `Skipped because ${reason}`);
     return { publish: false, reason };

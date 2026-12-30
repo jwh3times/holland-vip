@@ -193,6 +193,39 @@ describe("verifyWorker", () => {
     expect(deployed.fetchImpl).not.toHaveBeenCalled();
   });
 
+  it("requires live data on both refresh hosts even with matching manifests", async () => {
+    const manifest = { ...MANIFEST, refresh: true };
+    const deployment = readDeployment({
+      output: output({ targets: [URL_, "holland.vip (custom domain)"] }),
+      status: status(),
+      manifest,
+    });
+    const deployed = site({ "/build.json": { body: JSON.stringify(manifest) } });
+    const check = (stale?: string) =>
+      verifyWorker({
+        deployment,
+        workerUrl: URL_,
+        logger: () => {},
+        sleep: deployed.sleep,
+        fetchImpl: async (input) => {
+          const url = new URL(input);
+          if (url.hostname === "www.holland.vip")
+            return new Response(null, { status: 301, headers: { location: LIVE + "/" } });
+          const response = await deployed.fetchImpl(url.href.replace(LIVE, URL_));
+          if (url.origin === LIVE) response.headers.delete("x-robots-tag");
+          if (url.pathname !== "/") return response;
+          const source = url.origin === stale ? "fallback" : "live";
+          return new Response(
+            `${await response.text()}<main data-github-data-source="${source}"></main>`,
+            { headers: response.headers }
+          );
+        },
+      });
+    await expect(check()).resolves.toBe(URL_);
+    for (const origin of [URL_, LIVE])
+      await expect(check(origin)).rejects.toThrow(`${origin} did not report live GitHub data`);
+  });
+
   it("checks both identities before smoke and verifies the routed domain", async () => {
     const input = { output: output({ targets: [URL_, "holland.vip (custom domain)"] }) };
     const wrong = site({}, previous);

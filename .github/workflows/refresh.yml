@@ -1,9 +1,7 @@
 name: Refresh build (repo data)
 
-# The Open Source section bakes GitHub repo data (stars, descriptions, last-pushed)
-# into the static export at build time, so it only refreshes when something triggers
-# a Cloudflare Pages build. Without pushes that data goes stale. This workflow pings a
-# Cloudflare Pages *deploy hook* on a schedule to rebuild + redeploy with fresh data.
+# One schedule for both hosts. Drain Pages before selecting the Worker at cutover.
+# See docs/architecture.md#worker-deployment for the handover and rollback.
 #
 # Manual provisioning (one-time, by the repo owner):
 #   1. Cloudflare dashboard → Pages project → Settings → Builds & deployments →
@@ -23,8 +21,30 @@ permissions:
   contents: read
 
 jobs:
+  worker:
+    name: Request fresh Worker build
+    if: github.ref == 'refs/heads/main' && vars.REFRESH_HOST == 'worker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Start the same CI and Deploy Worker path as a manual refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  held:
+    if: github.ref != 'refs/heads/main' || (vars.REFRESH_HOST != '' && vars.REFRESH_HOST != 'pages' && vars.REFRESH_HOST != 'worker')
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Refresh held. Use main and check REFRESH_HOST before retrying."
+          exit 1
+
   refresh:
-    name: Rebuild and verify production
+    name: Rebuild and verify Pages
+    if: github.ref == 'refs/heads/main' && (vars.REFRESH_HOST == '' || vars.REFRESH_HOST == 'pages')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

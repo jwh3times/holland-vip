@@ -53,14 +53,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.ref == 'refs/heads/main' && github.token || '' }}
         run: npm run build
 
-      - name: Require fresh GitHub data for an explicit refresh
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-        run: |
-          grep -q 'data-github-data-source="live"' out/index.html \
-            || { echo "::error::GitHub data was unavailable. The Worker was left unchanged. Run CI on main to retry."; exit 1; }
-
       # PR previews keep their stricter, separate manifest format.
-      - name: Give the export its identity
+      - name: Check refresh data and give the export its identity
         run: node scripts/build-manifest.mjs ${{ github.ref == 'refs/heads/main' && 'wrangler.jsonc' || '' }}
 
       - name: Upload build artifacts

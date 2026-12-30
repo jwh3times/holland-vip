@@ -317,7 +317,7 @@ rather than testing for substrings is what lets the check see a response that ke
 `default-src 'self'` while opening `script-src`. The remaining headers are still substring
 assertions, which suits their fixed single values. The security.txt assertions cover the live
 `Contact`, `Canonical`, `Policy`, and an unexpired `Expires` — an expiry lapses with no deploy to
-notice it, so the daily run is what catches it. The refresh workflow
+notice it, so the daily run is what catches it. While Pages serves production, the refresh workflow
 calls the Cloudflare Pages deploy hook, polls the returned deployment ID through the Pages API until
 it succeeds or fails, then verifies both that deployment's URL and the production homepage report
 live GitHub data. Release tags and changelog sections follow
@@ -343,9 +343,21 @@ For the [hosting migration](https://github.com/jwh3times/holland-vip/issues/363)
 named by the repository variable `WORKER_URL`. Keep routes, domains, bindings and scripts out of
 `wrangler.jsonc` until the approved cutover.
 
+- **Refresh build (repo data)** runs Mondays at 08:00 UTC and manually on `main`. The repository
+  variable `REFRESH_HOST` selects one writer. Unset or `pages` uses the Pages hook. At approved
+  cutover set it to `hold` and drain refresh, CI and publisher runs before switching traffic.
+  Any unrecognized value including `hold` fails visibly without requesting a build. After routing
+  and verifying the Worker, set `worker`. Reverse the same hold and drain before returning to
+  Pages. Verify each variable change and keep the publishing pause in place during recovery.
+  The Worker job only dispatches **CI** on `main`. Follow **CI** and **Deploy Worker** for
+  completion. Neither dispatch pushes a commit or triggers **Version**.
 - **CI** builds once. On `main` it uses the read-only GitHub token for contributions and retains
   `static-site` for 90 days. A push permits the usual snapshot fallback. Start CI by hand on `main`
   for a refresh that requires live GitHub data and publishes even if the output matches.
+  A fallback raises an Actions error before artifact upload. Retry with a new CI run.
+  A successful refresh records `refresh: true` in the manifest. Deployment verification and
+  monitoring then require the live data marker on the Worker homepage and, once routed, on
+  `holland.vip` as well as matching build identities.
 - **Deploy Worker** takes a successful push or manual CI run of this repository's `main`. A routine
   publication skips unchanged output and reports the candidate and live identities. The public
   `build.json` names the site, checked-out commit, build ID, time, CI run and attempt. Only builds
@@ -363,7 +375,8 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
   publication and requests to refresh or redeploy fail. To restore a known good build, run
   **Deploy Worker** on `main` with **recover** and set `ci-run` to its CI run ID. An empty
   `ci-run` selects the newest successful build. Close the issue to resume, then use
-  **redeploy** for the newest successful build. Closing the issue alone publishes nothing.
+  **redeploy** for the newest successful build. Keep the label on closed pause issues. Routine
+  and refresh CI runs started at or before the last pause closed remain ineligible even on retry.
 - **Worker Monitor** checks the newest retained `worker-deployment-record` from **Deploy Worker**
   daily and on demand. Records expire after 90 days. If none remain, redeploy to create one.
   If the CI export has also expired, run **CI** on `main` to build and publish a fresh export.
