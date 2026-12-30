@@ -78,14 +78,25 @@ function inspect(repo) {
   };
 }
 
-export function capture(source, dir, records, download) {
+function checkRefs(source, info) {
+  if (
+    !isDeepStrictEqual(info.refs, references(source)) ||
+    !git(process.cwd(), ["ls-remote", "--symref", source, "HEAD"]).startsWith(
+      "ref: " + info.head + "\tHEAD"
+    )
+  )
+    throw Error("Live ref drift");
+}
+
+export function capture(source, dir, records, download, before) {
   mkdirSync(dir, { mode: 0o700 });
   const mirror = join(dir, "mirror.git");
   git(dir, ["clone", "--mirror", "--no-local", source, mirror]);
   const history = inspect(mirror);
   const reachable = new Set(history.objects);
   if (records.pulls.some((pr) => !reachable.has(pr.head.sha))) throw Error("Missing pull history");
-  if (!isDeepStrictEqual(history.refs, references(source))) throw Error("Capture ref drift");
+  if (before && (!isDeepStrictEqual(history.refs, before.refs) || history.head !== before.head))
+    throw Error("Capture ref drift");
   git(mirror, ["bundle", "create", join(dir, "history.bundle"), "--all"]);
   const files = {};
   function save(name, data) {
@@ -103,6 +114,7 @@ export function capture(source, dir, records, download) {
     }
   }
   const bundle = digest(readFileSync(join(dir, "history.bundle")));
+  checkRefs(source, history);
   const manifest = JSON.stringify({ source, ...history, files, bundle }, null, 2);
   writeFileSync(join(dir, "inventory.json"), manifest, { flag: "wx" });
   return digest(manifest);
@@ -139,27 +151,52 @@ export function restore(dir, receipt, kind, out) {
   return source;
 }
 
-export function compare(dir, receipt, source) {
+// Exclude incidental counters and the large, mutable repo summaries nested inside PRs.
+function stableRecords(records) {
+  const copy = structuredClone(records);
+  if (copy.repository) {
+    const { id, full_name, default_branch, visibility } = copy.repository;
+    copy.repository = { id, full_name, default_branch, visibility };
+  }
+  for (const pr of copy.pulls) {
+    for (const branch of [pr.head, pr.base]) {
+      if (branch?.repo) branch.repo = branch.repo.id;
+    }
+  }
+  for (const release of copy.releases) {
+    for (const asset of release.assets) delete asset.download_count;
+  }
+  return copy;
+}
+
+export function compare(dir, receipt, source, live) {
   const info = inventory(dir, receipt);
   if (info.source !== source) throw Error("Unexpected source");
+  const saved = readFileSync(join(dir, "records.json"));
   if (
-    !isDeepStrictEqual(info.refs, references(source)) ||
-    !git(process.cwd(), ["ls-remote", "--symref", source, "HEAD"]).startsWith(
-      "ref: " + info.head + "\tHEAD"
-    )
+    digest(saved) !== info.files["records.json"] ||
+    !isDeepStrictEqual(stableRecords(JSON.parse(saved.toString())), stableRecords(live.records))
   )
-    throw Error("Live ref drift");
+    throw Error("GitHub record drift");
+  for (const release of live.records.releases) {
+    for (const asset of release.assets) {
+      if (digest(live.download(asset.id)) !== info.files["asset-" + asset.id])
+        throw Error("Release asset drift");
+    }
+  }
+  checkRefs(source, info);
   return info;
 }
 
-// The import rehearsal owns publication. This plan only checks destination names.
+const refKey = (ref) => ref.normalize().toLowerCase();
+// This plan only checks destination names.
 export function destinations(holland, caitlyn) {
   const planned = {};
   const overlaps = [];
   const names = new Set(
     Object.keys(holland)
       .filter((ref) => ref.startsWith("refs/heads/"))
-      .map((ref) => ref.normalize().toLowerCase())
+      .map(refKey)
   );
   for (const [site, refs] of [
     ["holland", holland],
@@ -168,12 +205,17 @@ export function destinations(holland, caitlyn) {
     for (const [ref, oid] of Object.entries(refs)) {
       let target;
       if (ref.startsWith("refs/tags/")) {
-        target = site === "holland" ? ref : "refs/tags/caitlyn/" + ref.slice(10);
+        target =
+          site === "holland" ? ref : "refs/tags/history/caitlyn-holland-vip/" + ref.slice(10);
         if (site === "caitlyn" && Object.hasOwn(holland, ref)) overlaps.push(ref);
       } else if (ref.startsWith("refs/heads/")) {
-        target = "refs/heads/snapshots/" + site + "/" + ref.slice(11);
+        target =
+          "refs/heads/history/" +
+          (site === "holland" ? "holland-vip" : "caitlyn-holland-vip") +
+          "/" +
+          ref.slice(11);
       } else continue;
-      const key = target.normalize().toLowerCase();
+      const key = refKey(target);
       if (names.has(key)) throw Error("Destination collision");
       names.add(key);
       planned[target] = oid;
@@ -202,7 +244,46 @@ function outgoing(path) {
   }
 }
 
-function capturePublic(site, out) {
+// Page the outer connection in bulk. Fall back to REST pagination for long review threads.
+function readReviews(site, pages) {
+  const query = `query($site:String!, $endCursor:String){
+    repository(owner:"jwh3times",name:$site){
+      pullRequests(first:50,after:$endCursor){
+        pageInfo{hasNextPage endCursor}
+        nodes{number reviews(first:20){
+          pageInfo{hasNextPage}
+          nodes{id url state author{login} body submittedAt commit{oid}}
+        }}
+      }
+    }
+  }`;
+  const response = execFileSync(
+    "gh",
+    [
+      "api",
+      "--hostname",
+      "github.com",
+      "graphql",
+      "--paginate",
+      "--slurp",
+      "-f",
+      "query=" + query,
+      "-f",
+      "site=" + site,
+    ],
+    { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }
+  );
+  return JSON.parse(response).flatMap((page) =>
+    page.data.repository.pullRequests.nodes.map((pr) => ({
+      number: pr.number,
+      reviews: pr.reviews.pageInfo.hasNextPage
+        ? pages("pulls/" + pr.number + "/reviews")
+        : pr.reviews.nodes,
+    }))
+  );
+}
+
+function readPublic(site) {
   if (!sites.includes(site)) throw Error("Unknown site");
   const prefix = "repos/jwh3times/" + site;
   const api = (suffix, ...args) =>
@@ -228,11 +309,12 @@ function capturePublic(site, out) {
       throw Error("Duplicate GitHub records");
     return items;
   }
-  const before = references(url(site));
+  const before = { refs: references(url(site)), head: "refs/heads/" + repository.default_branch };
   const records = {
     repository,
     issues: pages("issues?state=all"),
     pulls: pages("pulls?state=all"),
+    reviews: readReviews(site, pages),
     comments: pages("issues/comments"),
     reviewComments: pages("pulls/comments"),
     commitComments: pages("comments"),
@@ -246,23 +328,35 @@ function capturePublic(site, out) {
     .sort();
   if (!isDeepStrictEqual(prs, records.pulls.map((pr) => pr.number).sort()))
     throw Error("Pull request inventory drift");
+  if (!isDeepStrictEqual(prs, records.reviews.map((pr) => pr.number).sort()))
+    throw Error("Review inventory drift");
   for (const release of records.releases) {
     if (release.assets.length) release.assets = pages("releases/" + release.id + "/assets");
   }
-  if (!isDeepStrictEqual(before, references(url(site))))
-    throw Error("Refs changed during record export");
-  return capture(url(site), out, records, (id) =>
-    api("/releases/assets/" + id, "-H", "Accept: application/octet-stream")
-  );
+  return {
+    records,
+    before,
+    download: (id) => api("/releases/assets/" + id, "-H", "Accept: application/octet-stream"),
+  };
 }
 
 function main(args) {
-  const [action, a, b, c, d, ...extra] = args;
-  if (action === "capture" && a && b && !c) return capturePublic(a, outgoing(b));
-  if (action === "restore" && d && !extra.length) return restore(resolve(a), b, c, outgoing(d));
-  if (action === "compare" && d && !extra.length) {
-    const first = compare(resolve(a), b, url(sites[0]));
-    const second = compare(resolve(c), d, url(sites[1]));
+  const [action, ...params] = args;
+  if (action === "capture" && params.length === 2) {
+    const [site, dir] = params;
+    const out = outgoing(dir);
+    const { records, download, before } = readPublic(site);
+    return capture(url(site), out, records, download, before);
+  }
+  if (action === "restore" && params.length === 4) {
+    const [dir, receipt, format, out] = params;
+    return restore(resolve(dir), receipt, format, outgoing(out));
+  }
+  if (action === "compare" && params.length === 4) {
+    const [holland, hReceipt, caitlyn, cReceipt] = params;
+    const [hLive, cLive] = sites.map(readPublic);
+    const first = compare(resolve(holland), hReceipt, url(sites[0]), hLive);
+    const second = compare(resolve(caitlyn), cReceipt, url(sites[1]), cLive);
     const plan = destinations(first.refs, second.refs);
     if ([first, second].some((info) => info.lfs.length || info.gitlinks.length))
       throw Error("External LFS or submodule recovery required");

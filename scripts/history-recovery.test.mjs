@@ -53,7 +53,7 @@ function fixture(t) {
     releases: [{ id: 3, assets: [{ id: 42, name: "../unsafe", size: 3 }] }],
   };
   const save = () => recovery.capture(source, backup, records, () => bytes);
-  return { root, source, backup, git, run, save, tip, pull };
+  return { root, source, backup, git, run, save, tip, pull, records };
 }
 
 test("capture inventories raw annotated tags, PR-only commits, special refs, LFS, gitlinks and assets", (t) => {
@@ -113,30 +113,60 @@ test("restore uses either backup offline and rejects missing objects, altered ex
 });
 
 test("compare separates source tags, blocks destination collisions and detects changed live tips", (t) => {
-  const { save, backup, run, pull, root, source } = fixture(t);
+  const { save, backup, run, pull, root, source, records } = fixture(t);
   const receipt = save();
-  const check = () => recovery.compare(backup, receipt, source);
+  const live = { records, download: () => bytes };
+  const check = () => recovery.compare(backup, receipt, source, live);
   const info = check();
   assert.equal(
-    recovery.destinations(info.refs, info.refs).planned["refs/tags/caitlyn/v1"],
+    recovery.destinations(info.refs, info.refs).planned["refs/heads/history/holland-vip/main"],
+    info.refs["refs/heads/main"]
+  );
+  assert.throws(
+    () =>
+      recovery.compare(backup, receipt, source, { ...live, records: { ...records, issues: [] } }),
+    /record drift/
+  );
+  assert.throws(
+    () => recovery.compare(backup, receipt, source, { records, download: () => Buffer.alloc(3) }),
+    /asset drift/
+  );
+  assert.equal(
+    recovery.destinations(info.refs, info.refs).planned["refs/tags/history/caitlyn-holland-vip/v1"],
     info.refs["refs/tags/v1"]
   );
   assert.throws(
-    () => recovery.destinations({ ...info.refs, "refs/heads/snapshots": pull }, info.refs),
+    () => recovery.destinations({ ...info.refs, "refs/heads/history": pull }, info.refs),
     /collision/
   );
   assert.deepEqual(recovery.destinations(info.refs, info.refs).overlaps, ["refs/tags/v1"]);
   assert.throws(
-    () => recovery.destinations({ ...info.refs, "refs/tags/caitlyn/v1": pull }, info.refs),
+    () =>
+      recovery.destinations(
+        { ...info.refs, "refs/tags/history/caitlyn-holland-vip/v1": pull },
+        info.refs
+      ),
     /collision/
   );
   assert.throws(
-    () => recovery.destinations({ ...info.refs, "refs/tags/Caitlyn": pull }, info.refs),
+    () => recovery.destinations({ ...info.refs, "refs/tags/History": pull }, info.refs),
     /collision/
   );
   assert.throws(() => recovery.compare(backup, receipt, root), /source/);
   run("update-ref", "refs/heads/main", pull);
   assert.throws(check, /drift/);
+  assert.throws(
+    () => recovery.capture(source, join(root, "stale"), records, live.download, info),
+    /Capture ref drift/
+  );
+  assert.throws(
+    () =>
+      recovery.capture(source, join(root, "moving"), records, () => {
+        run("update-ref", "refs/heads/main", info.refs["refs/heads/main"]);
+        return bytes;
+      }),
+    /drift/
+  );
 });
 
 test("capture rejects missing pull history and bad asset checksums before issuing a receipt", (t) => {
