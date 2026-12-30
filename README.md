@@ -1,4 +1,5 @@
 <!-- Temporary preview verification -->
+
 # Holland.VIP
 
 Jerry Holland's professional portfolio, built as a statically exported Next.js site and deployed
