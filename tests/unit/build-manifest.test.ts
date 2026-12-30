@@ -48,6 +48,39 @@ describe("build manifest", () => {
     expect(Math.abs(Date.now() - Date.parse(manifest.builtAt))).toBeLessThan(60_000);
   });
 
+  it("blocks fallback refreshes before upload but allows ordinary fallback builds", async () => {
+    const config = join(checkout, "wrangler.jsonc");
+    await writeFile(config, "settings");
+    const dir = join(out, "_next/static/buildA");
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "_buildManifest.js"), "buildA");
+    const home = join(out, "index.html");
+    const refresh = { ...RUN, GITHUB_EVENT_NAME: "workflow_dispatch" };
+    await writeFile(home, '<main data-github-data-source="fallback"></main>');
+    await expect(writeBuildManifest(out, refresh, config)).rejects.toThrow(
+      "Worker was left unchanged"
+    );
+    const ordinary = await writeBuildManifest(out, { ...RUN, GITHUB_EVENT_NAME: "push" }, config);
+    expect(ordinary).not.toHaveProperty("refresh");
+    await rm(join(out, "build.json"));
+    await writeFile(home, '<main data-github-data-source="live"></main>');
+    const requested = "2026-12-21T08:00:00Z";
+    await expect(
+      writeBuildManifest(out, { ...refresh, REFRESH_REQUESTED_AT: "invalid" }, config)
+    ).rejects.toThrow("Invalid refresh request time");
+    const fresh = await writeBuildManifest(
+      out,
+      { ...refresh, REFRESH_REQUESTED_AT: requested },
+      config
+    );
+    expect(fresh).toMatchObject({
+      refresh: true,
+      refreshRequestedAt: requested,
+      commit: ordinary.commit,
+    });
+    expect(fresh.buildId).not.toBe(ordinary.buildId);
+  });
+
   it("tells two builds of one commit apart", async () => {
     const first = await writeBuildManifest(out, RUN);
     await rm(join(out, "build.json"));

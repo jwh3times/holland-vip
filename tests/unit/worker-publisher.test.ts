@@ -5,6 +5,7 @@ const run = {
   id: 41,
   run_number: 12,
   run_attempt: 2,
+  created_at: "2026-12-25T00:00:00Z",
   head_sha: "a".repeat(40),
   head_branch: "main",
   head_repository: { id: 9 },
@@ -31,10 +32,12 @@ const candidate = {
 const respond = (answer: (path: string) => unknown) => (path: string) =>
   Promise.resolve(answer(path));
 
-function api({ selected = run, newest = run, paused = false, label = true } = {}) {
+function api({ selected = run, newest = run, paused = false, label = true, closed = "" } = {}) {
   return respond((path) => {
     if (path === "/actions/runs/41") return selected;
     if (path === "/labels/publishing-paused") return label ? {} : null;
+    if (path.startsWith("/issues?labels=publishing-paused&state=closed"))
+      return closed ? [{ number: 4, closed_at: closed }] : [];
     if (path.startsWith("/issues?labels=publishing-paused&state=open"))
       return paused ? [{ number: 4 }] : [];
     if (path.startsWith("/actions/workflows/ci.yml/runs?branch=main&event="))
@@ -99,6 +102,38 @@ it("rechecks eligibility and pause even for an already selected build", async ()
     (await decide(api({ selected: { ...run, event: "workflow_dispatch" } }), "refresh", build))
       .publish
   ).toBe(true);
+});
+
+it("holds queued refreshes through recovery until a new build starts", async () => {
+  const { decidePublication } = await import("@/scripts/publish-gate.mjs");
+  const selected = { ...run, event: "workflow_dispatch" };
+  const decide = (closed: string, paused = false) =>
+    decidePublication({
+      github: api({ selected, closed, paused }),
+      candidate: { ...candidate, purpose: "refresh" },
+      build,
+      live: build,
+    });
+  await expect(decide("", true)).rejects.toThrow("paused");
+  await expect(decide("2026-12-25T00:01:00Z")).rejects.toThrow("pause");
+  await expect(decide(run.created_at)).rejects.toThrow("pause");
+  await expect(decide("2026-12-24T23:59:59Z")).resolves.toEqual({ publish: true });
+});
+
+it("holds a refresh requested before recovery even if CI started after it", async () => {
+  const { decidePublication } = await import("@/scripts/publish-gate.mjs");
+  const selected = { ...run, event: "workflow_dispatch" };
+  const decide = (refreshRequestedAt: string, closed = "2026-12-24T23:59:58Z") =>
+    decidePublication({
+      github: api({ selected, closed }),
+      candidate: { ...candidate, purpose: "refresh" },
+      build: { ...build, refresh: true, refreshRequestedAt },
+      live: build,
+    });
+  await expect(decide("2026-12-24T23:59:57Z")).rejects.toThrow("pause");
+  await expect(decide("2026-12-24T23:59:58Z")).rejects.toThrow("pause");
+  await expect(decide("2026-12-25T00:00:01Z", run.created_at)).rejects.toThrow("pause");
+  await expect(decide("2026-12-24T23:59:59Z")).resolves.toEqual({ publish: true });
 });
 
 it("rejects byte drift even when the meaningful output is unchanged", async () => {

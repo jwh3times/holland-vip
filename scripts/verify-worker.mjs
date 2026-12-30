@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { addSummary, setOutputs } from "./step-output.mjs";
-import { MANIFEST_FILE, SITE } from "./build-manifest.mjs";
+import { hasLiveData, MANIFEST_FILE, SITE } from "./build-manifest.mjs";
 import {
   ANALYTICS_SCRIPT_URL,
   MISSING_PAGE,
@@ -148,10 +148,15 @@ export async function verifyHosting({
     );
 
   await waitForBuild({ url, manifest: build, fetchImpl, sleep, attempts });
+  const checkHome = (origin, html) => {
+    if (build.refresh)
+      assert(hasLiveData(html), `${new URL(origin).origin} did not report live GitHub data`);
+  };
   if (routed) {
     await waitForBuild({ url: PRODUCTION_SITE_URL, manifest: build, fetchImpl, sleep, attempts });
     await runProductionSmoke({ fetchImpl, logger, maxAttempts: REQUEST_ATTEMPTS, retryDelay });
     const home = await request("/", PRODUCTION_SITE_URL);
+    checkHome(PRODUCTION_SITE_URL, await home.text());
     assert(
       !/\bnoindex\b/i.test(home.headers.get("x-robots-tag") ?? ""),
       "The routed site must allow indexing"
@@ -173,10 +178,9 @@ export async function verifyHosting({
       robots.some((value) => value.trim() === "noindex"),
       `${path} must answer noindex`
     );
-    assert(
-      !(await response.text()).includes(ANALYTICS_SCRIPT_URL),
-      `${path} must not load production analytics`
-    );
+    const html = await response.text();
+    if (path === "/") checkHome(url, html);
+    assert(!html.includes(ANALYTICS_SCRIPT_URL), `${path} must not load production analytics`);
   }
   if (routed) return;
   const live = await request(MANIFEST_FILE, PRODUCTION_SITE_URL);

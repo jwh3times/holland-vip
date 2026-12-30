@@ -68,6 +68,14 @@ function site(pages: Record<string, Page | (() => Page)> = {}, live: Page = NOT_
   return { fetchImpl, sleep: vi.fn(() => Promise.resolve()) };
 }
 
+async function routedResponse(deployed: ReturnType<typeof site>, url: URL) {
+  if (url.hostname === "www.holland.vip")
+    return new Response(null, { status: 301, headers: { location: LIVE + "/" } });
+  const response = await deployed.fetchImpl(url.href.replace(LIVE, URL_));
+  if (url.origin === LIVE) response.headers.delete("x-robots-tag");
+  return response;
+}
+
 const read = (input: { output?: string; status?: string } = {}) =>
   readDeployment({ output: output(), status: status(), manifest: MANIFEST, ...input });
 
@@ -193,6 +201,36 @@ describe("verifyWorker", () => {
     expect(deployed.fetchImpl).not.toHaveBeenCalled();
   });
 
+  it("requires live data on both refresh hosts even with matching manifests", async () => {
+    const manifest = { ...MANIFEST, refresh: true };
+    const deployment = readDeployment({
+      output: output({ targets: [URL_, "holland.vip (custom domain)"] }),
+      status: status(),
+      manifest,
+    });
+    const deployed = site({ "/build.json": { body: JSON.stringify(manifest) } });
+    const check = (stale?: string) =>
+      verifyWorker({
+        deployment,
+        workerUrl: URL_,
+        logger: () => {},
+        sleep: deployed.sleep,
+        fetchImpl: async (input) => {
+          const url = new URL(input);
+          const response = await routedResponse(deployed, url);
+          if (!response.ok || url.pathname !== "/") return response;
+          const source = url.origin === stale ? "fallback" : "live";
+          return new Response(
+            `${await response.text()}<main data-github-data-source="${source}"></main>`,
+            { headers: response.headers }
+          );
+        },
+      });
+    await expect(check()).resolves.toBe(URL_);
+    for (const origin of [URL_, LIVE])
+      await expect(check(origin)).rejects.toThrow(`${origin} did not report live GitHub data`);
+  });
+
   it("checks both identities before smoke and verifies the routed domain", async () => {
     const input = { output: output({ targets: [URL_, "holland.vip (custom domain)"] }) };
     const wrong = site({}, previous);
@@ -201,14 +239,7 @@ describe("verifyWorker", () => {
       wrong.fetchImpl.mock.calls.every(([url]) => new URL(url).pathname === "/build.json")
     ).toBe(true);
     const deployed = site();
-    const routed = vi.fn(async (input: URL | string) => {
-      const url = new URL(input);
-      if (url.hostname === "www.holland.vip")
-        return new Response(null, { status: 301, headers: { location: LIVE + "/" } });
-      const response = await deployed.fetchImpl(url.href.replace(LIVE, URL_));
-      if (url.origin === LIVE) response.headers.delete("x-robots-tag");
-      return response;
-    });
+    const routed = vi.fn((input: URL | string) => routedResponse(deployed, new URL(input)));
     await expect(verify({ ...deployed, fetchImpl: routed }, input)).resolves.toBe(URL_);
     expect(routed.mock.calls.some(([url]) => new URL(url).href === LIVE + "/robots.txt")).toBe(
       true

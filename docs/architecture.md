@@ -223,15 +223,15 @@ rejected repository removes that line and never a card or the section.
 
 Contribution failures use the validated contribution snapshot. An invalid snapshot degrades to
 empty data. These fallbacks let local builds and CI on pushes and pull requests succeed without
-credentials or a GitHub response. A manual CI run on `main` requests a
+credentials or a GitHub response. A CI dispatch on `main` requests a
 [Worker refresh](#worker-deployment) and fails before uploading the export if either source falls back.
 
 The repository allowlist/normalizer and contribution query/normalizer live in plain `.mjs` modules
 so the standalone Node refresh script imports the production contracts without a TypeScript build
 step. `npm run refresh:github-snapshots`, run through the private process-scoped credential
 template, validates all upstream responses before replacing both committed snapshots. Review both
-JSON diffs and run the fallback tests before committing them. A scheduled Cloudflare rebuild keeps
-the production site on Cloudflare Pages current between committed snapshot refreshes.
+JSON diffs and run the fallback tests before committing them. The
+[weekly refresh](#worker-deployment) updates the deployed site between snapshot commits.
 
 The static homepage writes `data-github-data-source="live"` on its main element only when both
 repository and contribution requests succeed. If either request falls back—including when a
@@ -317,7 +317,7 @@ rather than testing for substrings is what lets the check see a response that ke
 `default-src 'self'` while opening `script-src`. The remaining headers are still substring
 assertions, which suits their fixed single values. The security.txt assertions cover the live
 `Contact`, `Canonical`, `Policy`, and an unexpired `Expires` — an expiry lapses with no deploy to
-notice it, so the daily run is what catches it. The refresh workflow
+notice it, so the daily run is what catches it. While Pages serves production, the refresh workflow
 calls the Cloudflare Pages deploy hook, polls the returned deployment ID through the Pages API until
 it succeeds or fails, then verifies both that deployment's URL and the production homepage report
 live GitHub data. Release tags and changelog sections follow
@@ -343,10 +343,26 @@ For the [hosting migration](https://github.com/jwh3times/holland-vip/issues/363)
 named by the repository variable `WORKER_URL`. Keep routes, domains, bindings and scripts out of
 `wrangler.jsonc` until the approved cutover.
 
+- **Refresh build (repo data)** runs Mondays at 08:00 UTC and manually on `main`. The repository
+  variable `REFRESH_HOST` selects one writer. Unset or `pages` uses the Pages hook. At approved
+  cutover set it to `hold` and drain refresh, CI and publisher runs before switching traffic.
+  Any unrecognized value including `hold` fails visibly without requesting a build. After routing
+  and verifying the Worker, set `worker`. Reverse the same hold and drain before returning to
+  Pages. Verify each variable change. The hold applies only to **Refresh build (repo data)**.
+  Use the publishing pause below to prevent pushes and direct CI dispatches from publishing
+  during recovery.
+  The Worker job only dispatches **CI** on `main`. Follow **CI** and **Deploy Worker** for
+  completion. Neither dispatch pushes a commit or triggers **Version**.
 - **CI** builds once. On `main` it uses the read-only GitHub token for contributions and retains
   `static-site` for 90 days. A push permits the usual snapshot fallback. Start CI by hand on `main`
-  for a refresh that requires live GitHub data and publishes even if the output matches.
-- **Deploy Worker** takes a successful push or manual CI run of this repository's `main`. A routine
+  with `requested` blank for a refresh that requires live GitHub data and publishes even if
+  the output matches.
+  A fallback raises an Actions error before artifact upload. Retry with a new CI run.
+  A successful refresh records `refresh: true` in the manifest. Deployment verification and
+  monitoring then require the live data marker on the Worker homepage and, once routed, on
+  `holland.vip` as well as matching build identities.
+- **Deploy Worker** takes successful CI runs from pushes and dispatches on this repository's
+  `main`. A routine
   publication skips unchanged output and reports the candidate and live identities. The public
   `build.json` names the site, checked-out commit, build ID, time, CI run and attempt. Only builds
   of `main` add a fingerprint and an exact digest. Both cover the export excluding the manifest
@@ -363,7 +379,9 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
   publication and requests to refresh or redeploy fail. To restore a known good build, run
   **Deploy Worker** on `main` with **recover** and set `ci-run` to its CI run ID. An empty
   `ci-run` selects the newest successful build. Close the issue to resume, then use
-  **redeploy** for the newest successful build. Closing the issue alone publishes nothing.
+  **redeploy** for the newest successful build. Keep the label on closed pause issues. Routine
+  and refresh CI runs started at or before the last pause closed remain ineligible even on retry.
+  For dispatched refreshes the publisher also checks the original request time in the manifest.
 - **Worker Monitor** checks the newest retained `worker-deployment-record` from **Deploy Worker**
   daily and on demand. Records expire after 90 days. If none remain, redeploy to create one.
   If the CI export has also expired, run **CI** on `main` to build and publish a fresh export.
