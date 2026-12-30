@@ -7,7 +7,7 @@
 //
 //   node .agents/skills/deliver/deliver.mjs prove-guard
 //   node .agents/skills/deliver/deliver.mjs plan  <n>... <options>
-//   node .agents/skills/deliver/deliver.mjs start <n>... <options> [--answers <file>]
+//   node .agents/skills/deliver/deliver.mjs start <n>... <options> --preview <ordered-numbers> [--answers <file>]
 //   node .agents/skills/deliver/deliver.mjs resume --harness claude|codex --session <id> --permission-mode <mode> --guarded <folder>
 //   node .agents/skills/deliver/deliver.mjs next
 //   node .agents/skills/deliver/deliver.mjs event <name> --session <id> [--ticket <n>] <its options>
@@ -33,7 +33,8 @@
 //   - `refusals`, each thing that stops the run, with how to clear it. `ready` is true with none;
 //   - `questions`, every one to ask, in one batch. Each has an `id`;
 //   - `notes`, what the user should hear that neither stops the run nor needs an answer.
-// `start` makes the same checks again and records the run. `--answers` is a JSON file mapping every
+// `start` repeats the checks and requires the displayed `order` joined by commas as `--preview`.
+// `--answers` is a JSON file mapping every
 // question's id to its answer: true or false for `lift:<pattern>` and `major:<n>`, the value for
 // `setting:<topic>/<name>`. It may also lift a held path no question named. `end --force` ends
 // another session's run or clears a record that cannot be read, and is for the user to decide.
@@ -71,7 +72,8 @@
 //              `opened --pr <n>`
 //   check      wait for the checks and reviews: `green --head <sha>`, the full sha of the commit whose
 //              checks passed, or `problem --problem <name>...`
-//   fix        fix `problems`, in round `round` of five, then `fixed --text <what was done>`
+//   fix        with a PR, fetch and report `prepare-fix --head <sha>` before advancing to `fixHead`.
+//              Fix `problems`, in round `round` of five, then `fixed --text <what was done>`
 //   land       merge it, if `grant` allows: `merged`, `held` or `merge-refused --text <what was said>`
 //   watch      wait for the merge's release and deploys: `settled`, or `release-failed` or
 //              `deploy-failed` with `--text <evidence>`
@@ -1306,6 +1308,9 @@ function start(record, args, context) {
   if (!planned.ready) {
     throw new DeliverError(`The run cannot start. ${sayRefusals(planned.refusals)}`);
   }
+  if (values.preview !== planned.order.join(",")) {
+    throw new DeliverError("The preview is missing or the ticket order changed. Run plan again, show the new preview and pass its order to start with --preview.");
+  }
   const answers = readAnswers(context.cwd, values.answers);
   checkAnswers(planned, answers);
   const always = new Set(planned.held.always.map((entry) => entry.pattern));
@@ -1376,13 +1381,14 @@ const MAX_ROUNDS = 5;
 const MAX_PARKS = 2;
 
 const STATES = ["waiting", "implementing", "open", "landing", "landed", "held", "parked", "left out"];
-const ACTIONS = { waiting: "start", implementing: "implement", fixing: "fix", open: "check", landing: "land", merged: "watch" };
+const ACTIONS = { waiting: "start", implementing: "implement", preparing: "fix", fixing: "fix", open: "check", landing: "land", merged: "watch" };
 
 // Where a ticket stands, when that decides more than its state does: a problem waits for its fix, or
 // its merge's release and deploys are not known to be good yet.
 function stageOf(ticket) {
   if (ticket.state === "landed" && !ticket.settled) return "merged";
-  return ticket.problems?.length > 0 ? "fixing" : ticket.state;
+  if (!ticket.problems?.length) return ticket.state;
+  return ticket.pr && !ticket.fixHead ? "preparing" : "fixing";
 }
 
 // The ticket whose merge is watched, or else the one being worked on, or else the next to start. Every
@@ -1410,7 +1416,7 @@ function nextAction(run) {
     route,
     pr,
     branch,
-    ...(stage === "fixing" ? { problems: ticket.problems, round: fixes.length + 1 } : {}),
+    ...(ACTIONS[stage] === "fix" ? { problems: ticket.problems, round: fixes.length + 1, fixHead: ticket.fixHead } : {}),
     // The names to use again if one of these comes back.
     ...(fixes.length > 0 ? { fixedBefore: [...new Set(fixes.flatMap((entry) => entry.problems))] } : {}),
     // oxlint-disable-next-line unicorn/no-thenable -- The documented next.then array of event names is never callable.
@@ -1651,7 +1657,7 @@ function rereadTicket(github, main, run, number, { ownPull, when = BEFORE_ITS_TU
   return { otherText, title, route, newestPull, reasons: [...new Set(reasons)], dependsOn: aside.map((ref) => run.tickets.find((entry) => entry.number === ref.number)) };
 }
 
-const UNMERGED = ["implementing", "fixing", "open", "landing"];
+const UNMERGED = ["implementing", "preparing", "fixing", "open", "landing"];
 const YES_NO = ["yes", "no"];
 
 // Each event: the stages it can happen at, the options it needs and those it may take, and what it
@@ -1706,10 +1712,20 @@ const EVENTS = {
       if (ticket.state === "landing") ticket.state = "open";
     },
   },
+  // Check before fast-forwarding. Afterwards the branch here would vouch for the incoming commit.
+  "prepare-fix": {
+    from: ["preparing"],
+    needs: ["head"],
+    apply(context) {
+      const pull = verifiedPull(context);
+      if (pull) context.ticket.fixHead = pull.headRefOid;
+    },
+  },
   fixed: {
     from: ["fixing"],
     needs: ["text"],
     apply({ ticket, entry }) {
+      delete ticket.fixHead;
       entry.problems = ticket.problems;
       ticket.problems = [];
     },
@@ -1720,14 +1736,8 @@ const EVENTS = {
     from: ["open", "landing"],
     needs: ["head"],
     apply(context) {
-      const { ticket, options, github } = context;
-      checkSha(options.head);
-      const pull = readPull(github, ticket.pr);
-      checkOwnPull(pull, ticket, options.head);
-      if (knownHead(context, pull) === null) {
-        return parkChangedPull(context, pull);
-      }
-      Object.assign(ticket, { state: "landing", head: pull.headRefOid });
+      const pull = verifiedPull(context);
+      if (pull) Object.assign(context.ticket, { state: "landing", head: pull.headRefOid });
     },
   },
   // Its checks are green and its comments dealt with, or it would not be landing.
@@ -1927,6 +1937,16 @@ function findPull({ ticket: { number, newestPull }, github, notes }, main) {
 // Whether a commit is in a branch or another commit, as far as this clone knows.
 const isIn = (cwd, commit, tip) => tryGit(cwd, "merge-base", "--is-ancestor", commit, tip) !== null;
 
+function verifiedPull(context) {
+  const { ticket, options, github } = context;
+  checkSha(options.head);
+  const pull = readPull(github, ticket.pr);
+  checkOwnPull(pull, ticket, options.head);
+  if (knownHead(context, pull) !== null) return pull;
+  parkChangedPull(context, pull);
+  return null;
+}
+
 // The newest commit of a pull request that the run is known to have made, when all that follows is
 // merges of `main`, or null. The run made a commit when its branch here holds it, or when it reported
 // it. A merge of `main` into such a commit is the only shape `land` takes for a catch-up (`judgeNewHead`
@@ -2018,6 +2038,7 @@ function correctTicket(context, main) {
     return null;
   }
   context.notes.push(...pullNotes(cwd, ticket, pull));
+  delete ticket.fixHead;
   // One that was ready to land is looked at again, since its checks or comments may have changed.
   ticket.state = "open";
   if (reported === undefined) return `has pull request #${pull.number}, opened but never reported`;
@@ -2193,7 +2214,7 @@ const SESSION = { harness: TEXT, session: TEXT, "permission-mode": TEXT, guarded
 const PREFLIGHT = { repo: TEXT, ...SESSION };
 const OPTIONS = {
   plan: PREFLIGHT,
-  start: { ...PREFLIGHT, answers: TEXT },
+  start: { ...PREFLIGHT, preview: TEXT, answers: TEXT },
   resume: SESSION,
   event: {
     session: TEXT, ticket: TEXT, pr: TEXT, head: TEXT, problem: { type: "string", multiple: true }, why: TEXT, "merge-refused": TEXT, level: TEXT,

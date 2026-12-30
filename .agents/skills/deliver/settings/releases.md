@@ -109,7 +109,8 @@ heading belong to this tag history.
 - **Read by:** open-pr
 - **Value:** `always` — confirm every major or minor bump with the user before editing the version
   file; or `when ambiguous` — state the decision and its evidence, and ask only when the evidence
-  supports two levels.
+  supports two levels. For the minor bump exception, see **In a delivery run** in the `open-pr`
+  skill.
 - **Default:** `none` with `Scheme: none`, where nothing is bumped. Otherwise there is none: the
   value records how closely the user reviews this repository's releases, so each repository
   writes its own.
