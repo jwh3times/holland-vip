@@ -22,6 +22,7 @@ export const hasLiveData = (html) => /<main\b[^>]*\sdata-github-data-source="liv
  * @property {string} [fingerprint] meaningful output of a main build
  * @property {string} [digest] exact export and hosting settings, excluding this manifest
  * @property {boolean} [refresh] require live GitHub data on every serving host
+ * @property {string} [refreshRequestedAt] creation time of the workflow that dispatched CI
  * @property {string} builtAt
  * @property {{ id: string, attempt: number }} run the GitHub Actions run
  */
@@ -41,6 +42,12 @@ export async function writeBuildManifest(exportRoot, env, configFile) {
   assert(/^[1-9]\d*$/.test(attempt), "GITHUB_RUN_ATTEMPT must number the attempt");
   const home = await readFile(join(exportRoot, "index.html"), "utf8");
   const refresh = configFile && env.GITHUB_EVENT_NAME === "workflow_dispatch";
+  const refreshRequestedAt = env.REFRESH_REQUESTED_AT || undefined;
+  if (refreshRequestedAt)
+    assert(
+      /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(refreshRequestedAt),
+      "Invalid refresh request time"
+    );
   if (refresh)
     assert(
       hasLiveData(home),
@@ -49,7 +56,7 @@ export async function writeBuildManifest(exportRoot, env, configFile) {
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: exportRoot, encoding: "utf8" });
   const manifest = {
     site: SITE,
-    ...(refresh ? { refresh: true } : {}),
+    ...(refresh ? { refresh: true, refreshRequestedAt } : {}),
     ...(configFile ? await fingerprintExport(exportRoot, configFile) : {}),
     commit: commit.trim(),
     buildId: randomUUID(),

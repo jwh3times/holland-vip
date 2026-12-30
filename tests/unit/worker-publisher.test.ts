@@ -120,6 +120,22 @@ it("holds queued refreshes through recovery until a new build starts", async () 
   await expect(decide("2026-12-24T23:59:59Z")).resolves.toEqual({ publish: true });
 });
 
+it("holds a refresh requested before recovery even if CI started after it", async () => {
+  const { decidePublication } = await import("@/scripts/publish-gate.mjs");
+  const selected = { ...run, event: "workflow_dispatch" };
+  const decide = (refreshRequestedAt: string, closed = "2026-12-24T23:59:58Z") =>
+    decidePublication({
+      github: api({ selected, closed }),
+      candidate: { ...candidate, purpose: "refresh" },
+      build: { ...build, refresh: true, refreshRequestedAt },
+      live: build,
+    });
+  await expect(decide("2026-12-24T23:59:57Z")).rejects.toThrow("pause");
+  await expect(decide("2026-12-24T23:59:58Z")).rejects.toThrow("pause");
+  await expect(decide("2026-12-25T00:00:01Z", run.created_at)).rejects.toThrow("pause");
+  await expect(decide("2026-12-24T23:59:59Z")).resolves.toEqual({ publish: true });
+});
+
 it("rejects byte drift even when the meaningful output is unchanged", async () => {
   const { checkBuild } = await import("@/scripts/publish-gate.mjs");
   const { fingerprintExport } = await import("@/scripts/export-fingerprint.mjs");

@@ -377,6 +377,7 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
   `ci-run` selects the newest successful build. Close the issue to resume, then use
   **redeploy** for the newest successful build. Keep the label on closed pause issues. Routine
   and refresh CI runs started at or before the last pause closed remain ineligible even on retry.
+  For dispatched refreshes the publisher also checks the original request time in the manifest.
 - **Worker Monitor** checks the newest retained `worker-deployment-record` from **Deploy Worker**
   daily and on demand. Records expire after 90 days. If none remain, redeploy to create one.
   If the CI export has also expired, run **CI** on `main` to build and publish a fresh export.

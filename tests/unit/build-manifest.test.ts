@@ -64,8 +64,20 @@ describe("build manifest", () => {
     expect(ordinary).not.toHaveProperty("refresh");
     await rm(join(out, "build.json"));
     await writeFile(home, '<main data-github-data-source="live"></main>');
-    const fresh = await writeBuildManifest(out, refresh, config);
-    expect(fresh).toMatchObject({ refresh: true, commit: ordinary.commit });
+    const requested = "2026-12-21T08:00:00Z";
+    await expect(
+      writeBuildManifest(out, { ...refresh, REFRESH_REQUESTED_AT: "invalid" }, config)
+    ).rejects.toThrow("Invalid refresh request time");
+    const fresh = await writeBuildManifest(
+      out,
+      { ...refresh, REFRESH_REQUESTED_AT: requested },
+      config
+    );
+    expect(fresh).toMatchObject({
+      refresh: true,
+      refreshRequestedAt: requested,
+      commit: ordinary.commit,
+    });
     expect(fresh.buildId).not.toBe(ordinary.buildId);
   });
 

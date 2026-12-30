@@ -32,7 +32,10 @@ jobs:
       - name: Start the same CI and Deploy Worker path as a manual refresh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: |
+          requested=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          test -n "$requested" && test "$requested" != null || exit 1
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main -f "requested=$requested"
 
   held:
     if: github.ref != 'refs/heads/main' || (vars.REFRESH_HOST != '' && vars.REFRESH_HOST != 'pages' && vars.REFRESH_HOST != 'worker')

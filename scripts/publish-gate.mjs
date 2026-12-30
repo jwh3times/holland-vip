@@ -185,8 +185,9 @@ export async function decidePublication({ github, candidate, build, live }) {
     const closed = await readPages((paging) =>
       github(`/issues?labels=${PAUSE_LABEL}&state=closed&${paging}`)
     );
-    if (closed.some((issue) => issue.closed_at >= run.created_at))
-      reason = "CI began before a publishing pause ended. Start a new build";
+    const requested = build.refreshRequestedAt ?? run.created_at;
+    if (closed.some((issue) => issue.closed_at >= run.created_at || issue.closed_at >= requested))
+      reason = "The request predates the end of a publishing pause. Start a new build";
   }
   if (reason) {
     assert(purpose === "routine", `Skipped because ${reason}`);

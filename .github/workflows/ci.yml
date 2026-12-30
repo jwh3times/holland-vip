@@ -3,6 +3,11 @@ name: CI
 on:
   # A manual run on main requests a fresh GitHub data build for the Worker.
   workflow_dispatch:
+    inputs:
+      requested:
+        description: Original refresh request time in UTC (leave blank for manual CI)
+        type: string
+        required: false
   push:
     branches: [main]
   pull_request:
@@ -55,6 +60,8 @@ jobs:
 
       # PR previews keep their stricter, separate manifest format.
       - name: Check refresh data and give the export its identity
+        env:
+          REFRESH_REQUESTED_AT: ${{ inputs.requested }}
         run: node scripts/build-manifest.mjs ${{ github.ref == 'refs/heads/main' && 'wrangler.jsonc' || '' }}
 
       - name: Upload build artifacts
