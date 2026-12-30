@@ -336,6 +336,12 @@ and missing RUM delivery. Cloudflare Pages owns the single Analytics injection; 
 does not embed a second beacon. This browser check covers edge transformations that are absent from
 the static build artifact and invisible to the HTTP-only smoke assertions.
 
+### Repository recovery
+
+The [history recovery procedure](history-recovery.md) covers read-only capture of both public
+repositories, offline restores, and live comparison before migration. CI exercises the procedure
+with local Git fixtures. Keep real backups and inventories outside the checkout.
+
 ### Worker deployment
 
 For the [hosting migration](https://github.com/jwh3times/holland-vip/issues/363), Pages still serves
