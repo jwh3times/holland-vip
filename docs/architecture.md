@@ -223,15 +223,15 @@ rejected repository removes that line and never a card or the section.
 
 Contribution failures use the validated contribution snapshot. An invalid snapshot degrades to
 empty data. These fallbacks let local builds and CI on pushes and pull requests succeed without
-credentials or a GitHub response. A manual CI run on `main` requests a
+credentials or a GitHub response. A CI dispatch on `main` requests a
 [Worker refresh](#worker-deployment) and fails before uploading the export if either source falls back.
 
 The repository allowlist/normalizer and contribution query/normalizer live in plain `.mjs` modules
 so the standalone Node refresh script imports the production contracts without a TypeScript build
 step. `npm run refresh:github-snapshots`, run through the private process-scoped credential
 template, validates all upstream responses before replacing both committed snapshots. Review both
-JSON diffs and run the fallback tests before committing them. A scheduled Cloudflare rebuild keeps
-the production site on Cloudflare Pages current between committed snapshot refreshes.
+JSON diffs and run the fallback tests before committing them. The
+[weekly refresh](#worker-deployment) updates the deployed site between snapshot commits.
 
 The static homepage writes `data-github-data-source="live"` on its main element only when both
 repository and contribution requests succeed. If either request falls back—including when a
@@ -348,17 +348,21 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
   cutover set it to `hold` and drain refresh, CI and publisher runs before switching traffic.
   Any unrecognized value including `hold` fails visibly without requesting a build. After routing
   and verifying the Worker, set `worker`. Reverse the same hold and drain before returning to
-  Pages. Verify each variable change and keep the publishing pause in place during recovery.
+  Pages. Verify each variable change. The hold applies only to **Refresh build (repo data)**.
+  Use the publishing pause below to prevent pushes and direct CI dispatches from publishing
+  during recovery.
   The Worker job only dispatches **CI** on `main`. Follow **CI** and **Deploy Worker** for
   completion. Neither dispatch pushes a commit or triggers **Version**.
 - **CI** builds once. On `main` it uses the read-only GitHub token for contributions and retains
   `static-site` for 90 days. A push permits the usual snapshot fallback. Start CI by hand on `main`
-  for a refresh that requires live GitHub data and publishes even if the output matches.
+  with `requested` blank for a refresh that requires live GitHub data and publishes even if
+  the output matches.
   A fallback raises an Actions error before artifact upload. Retry with a new CI run.
   A successful refresh records `refresh: true` in the manifest. Deployment verification and
   monitoring then require the live data marker on the Worker homepage and, once routed, on
   `holland.vip` as well as matching build identities.
-- **Deploy Worker** takes a successful push or manual CI run of this repository's `main`. A routine
+- **Deploy Worker** takes successful CI runs from pushes and dispatches on this repository's
+  `main`. A routine
   publication skips unchanged output and reports the candidate and live identities. The public
   `build.json` names the site, checked-out commit, build ID, time, CI run and attempt. Only builds
   of `main` add a fingerprint and an exact digest. Both cover the export excluding the manifest
