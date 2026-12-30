@@ -14,6 +14,18 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.105] - 2026-12-30
+
+### Changed
+
+- Monday and manual GitHub data refreshes can use the Worker publisher once Holland.VIP
+  switches hosts. Refreshes require live Hobby Project and Contribution Activity data before
+  publication and verify it on the Worker and the routed domain.
+
+### Fixed
+
+- Queued builds and refresh requests can no longer overwrite a recovery after publishing resumes.
+
 ## [1.6.104] - 2026-12-30
 
 ### Changed
