@@ -1,10 +1,11 @@
 // @vitest-environment node
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { writeBuildManifest } from "@/scripts/build-manifest.mjs";
+import { checkBuild } from "@/scripts/publish-gate.mjs";
 
 const RUN = { GITHUB_RUN_ID: "7012345678", GITHUB_RUN_ATTEMPT: "2" };
 
@@ -48,12 +49,17 @@ describe("build manifest", () => {
     expect(Math.abs(Date.now() - Date.parse(manifest.builtAt))).toBeLessThan(60_000);
   });
 
-  it("blocks fallback refreshes before upload but allows ordinary fallback builds", async () => {
+  async function prepareExport() {
     const config = join(checkout, "wrangler.jsonc");
     await writeFile(config, "settings");
     const dir = join(out, "_next/static/buildA");
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, "_buildManifest.js"), "buildA");
+    return config;
+  }
+
+  it("blocks fallback refreshes before upload but allows ordinary fallback builds", async () => {
+    const config = await prepareExport();
     const home = join(out, "index.html");
     const refresh = { ...RUN, GITHUB_EVENT_NAME: "workflow_dispatch" };
     await writeFile(home, '<main data-github-data-source="fallback"></main>');
@@ -79,6 +85,74 @@ describe("build manifest", () => {
       commit: ordinary.commit,
     });
     expect(fresh.buildId).not.toBe(ordinary.buildId);
+  });
+
+  it("alerts Actions and leaves no publishable manifest on a failed refresh", async () => {
+    await prepareExport();
+    await writeFile(join(out, "index.html"), '<main data-github-data-source="fallback"></main>');
+    const result = spawnSync(
+      process.execPath,
+      [resolve("scripts/build-manifest.mjs"), "wrangler.jsonc"],
+      {
+        cwd: checkout,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          ...RUN,
+          GITHUB_EVENT_NAME: "workflow_dispatch",
+          REFRESH_REQUESTED_AT: "",
+        },
+      }
+    );
+    expect(result.stderr).toContain(
+      "::error::GitHub data was unavailable. The Worker was left unchanged."
+    );
+    expect(result.status).toBe(1);
+    await expect(readManifest()).rejects.toThrow("ENOENT");
+  });
+
+  it("accepts distinct manual and scheduled refreshes of identical output on one commit", async () => {
+    const configFile = await prepareExport();
+    await writeFile(join(out, "index.html"), '<main data-github-data-source="live"></main>');
+    const refresh = async (runId: string, requested: string) => {
+      await writeBuildManifest(
+        out,
+        {
+          GITHUB_RUN_ID: runId,
+          GITHUB_RUN_ATTEMPT: "1",
+          GITHUB_EVENT_NAME: "workflow_dispatch",
+          REFRESH_REQUESTED_AT: requested,
+        },
+        configFile
+      );
+      return checkBuild({
+        exportRoot: out,
+        configFile,
+        candidate: {
+          purpose: "refresh",
+          runId,
+          runNumber: Number(runId),
+          attempt: 1,
+          commit: head,
+        },
+      });
+    };
+    const scheduled = await refresh("41", "2026-12-21T08:00:00Z");
+    await rm(join(out, "build.json"));
+    const manual = await refresh("42", "2026-12-21T08:15:00Z");
+    expect(scheduled).toMatchObject({
+      site: "holland-vip",
+      refresh: true,
+      refreshRequestedAt: "2026-12-21T08:00:00Z",
+    });
+    expect(manual).toMatchObject({
+      site: "holland-vip",
+      refresh: true,
+      refreshRequestedAt: "2026-12-21T08:15:00Z",
+      commit: scheduled.commit,
+      fingerprint: scheduled.fingerprint,
+    });
+    expect(manual.buildId).not.toBe(scheduled.buildId);
   });
 
   it("tells two builds of one commit apart", async () => {
