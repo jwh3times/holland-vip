@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.108] - 2026-12-30
+
+### Added
+
+- Maintainers can rehearse combining both sites in a disposable clone, build both apps from
+  one workspace lockfile, and restore Holland’s original files without rewriting history.
+  The rehearsal stops if source refs or checkpoints change.
+
 ## [1.6.107] - 2026-12-30
 
 ### Changed
