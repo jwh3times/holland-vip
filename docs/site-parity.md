@@ -36,6 +36,36 @@ A site is a profile in `scripts/parity/sites/`: its routes, variants, files, mas
 checks, plus any other addresses that must redirect to it. Adding one there and to `SITES` covers
 another site. The two are `caitlyn` and `holland-vip`.
 
+## Sample HTTPS continuity during recovery
+
+Run the probe from an external client. Use a successful Pages check to select a pinned
+deployment URL and its independently verified Next.js build ID. The Worker manifest's
+`buildId` is a different identifier. Use `caitlyn` or `holland-vip` for the site.
+
+```bash
+node scripts/probe-recovery.mjs --site caitlyn --fallback <pinned-pages-origin> --build <pages-next-id>
+```
+
+This reads the public homepage and fallback together three times, waiting five seconds
+between rounds. Both must serve the expected title and pinned build over HTTPS with status 200. A redirect, timeout, failed request or mismatch stops the probe. This checks the
+current Pages route without starting a recovery clock.
+
+For an authorized isolated routing rehearsal, use a separate HTTPS origin that initially
+serves the approved starting build. Supply the actual owner authorization time in UTC
+and choose enough samples to cover the transition and at least two observations afterward.
+
+```bash
+node scripts/probe-recovery.mjs --site caitlyn --target <isolated-origin> --fallback <pinned-pages-origin> --build <pages-next-id> --from <starting-next-id> --authorized-at <YYYY-MM-DDTHH:mm:ssZ> --samples 60
+```
+
+The probe only reads. It never switches traffic or pauses publishing. The target must start
+on the named build, reach the pin and stay there. The fallback must stay pinned throughout.
+The last sample must finish within 15 minutes of authorization. Keep the timestamped JSON
+lines, exit status and separate verification results with the rehearsal evidence. A nonzero
+exit or incomplete run cannot establish continuity. Sampling cannot exclude outages between
+requests or prove writer suspension, backup restoration, emergency access or browser behavior.
+Include those checks in the full recovery time before accepting readiness.
+
 ## What each result means
 
 | Severity   | Meaning                                                                                                          |

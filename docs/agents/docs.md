@@ -11,8 +11,9 @@
   **When:** `scripts/history-recovery.mjs` or `scripts/rehearse-import.mjs` changes commands,
   inventory, recovery checks or the disposable import procedure.
 - `docs/site-parity.md` — how a deployment is captured and compared with its baseline, and which
-  checks only the live domain answers. **When:** `scripts/site-parity.mjs`, `scripts/parity/` or a
-  baseline in `docs/baselines/` changes.
+  checks only the live domain answers. It also covers HTTPS sampling during recovery.
+  **When:** `scripts/site-parity.mjs`, `scripts/probe-recovery.mjs`, `scripts/parity/` or a baseline
+  in `docs/baselines/` changes.
 - `AGENTS.md` — the authoritative agent rules and context pointers; keep always-loaded guidance
   short. **When:** a rule every coding agent must follow changes, a verification command changes,
   or a CI, release or agent-artifact contract it summarizes changes.

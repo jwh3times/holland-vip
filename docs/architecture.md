@@ -482,6 +482,9 @@ repository's settings, must list each of the workflow's triggers, so a new one i
 it with a recorded baseline, for the hosting migration. [Site parity](site-parity.md) covers its use,
 thresholds and the checks only the live domain can answer.
 
+During recovery, `scripts/probe-recovery.mjs` [samples HTTPS continuity](site-parity.md#sample-https-continuity-during-recovery)
+between a target and a pinned Pages deployment. CI simulates the transition with local fixtures.
+
 ## Agent and private-workspace boundaries
 
 Agent skill and subagent artifacts follow [ADR 0002](adr/0002-agent-artifact-sync.md), and
