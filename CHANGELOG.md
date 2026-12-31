@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.114] - 2026-12-31
+
+### Fixed
+
+- The Worker publisher now rejects a GitHub data refresh unless the manifest identifies it
+  as a refresh and the exported homepage reports live data. Ordinary builds can still use
+  the committed snapshots.
+
 ## [1.6.113] - 2026-12-31
 
 ### Changed
