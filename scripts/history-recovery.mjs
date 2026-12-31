@@ -340,6 +340,10 @@ function readPublic(site) {
   };
 }
 
+export function comparePublic(site, dir, receipt) {
+  return compare(dir, receipt, url(site), readPublic(site));
+}
+
 function main(args) {
   const [action, ...params] = args;
   if (action === "capture" && params.length === 2) {
