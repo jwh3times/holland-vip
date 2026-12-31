@@ -58,9 +58,10 @@ before import and again before publication. Resolve any omission or drift before
 ## Rehearse import and reversal
 
 After both independent restores pass, use the same four inputs from a trusted checkout.
-Run on a disposable development machine with a private temporary directory, GitHub read
-access, Node 26, npm 11 or 12 and access to the npm registry. Review both source revisions
-first. The rehearsal runs their build scripts. It needs no deployment credentials.
+Run on a disposable development machine with GitHub read access, Node 26, npm 11 or 12 and
+access to the npm registry. The system temporary directory must be private and outside any
+Git checkout. Both source repositories must use `main` as their default branch. Review both
+source revisions first. The rehearsal runs their build scripts. It needs no deployment credentials.
 
 ```powershell
 node scripts/rehearse-import.mjs $h $hReceipt $c $cReceipt
@@ -97,6 +98,9 @@ creation to the authorized import, review any bypass explicitly, and exclude the
 release selection, deployment and cleanup. Verify the effective rules independently.
 
 The rehearsal creates each checkpoint once and verifies its target again from the fresh clone.
+When advancing `main` to the workspace or corrective commit, Git verifies all expected refs
+in the same transaction. If a checkpoint has moved, the transaction fails and leaves `main`
+unchanged.
 The `migration/` tags are `holland-vip/pre-import`, `caitlyn-holland-vip/pre-import`,
 `histories-connected` and `workspaces-established`. Reserve `automation-consolidated` until
 automation actually moves. Local checks neither install rulesets nor authorize a freeze or import.
