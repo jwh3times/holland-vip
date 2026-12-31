@@ -399,8 +399,9 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
   A fallback raises an Actions error before artifact upload. Retry with a new CI run.
   A successful refresh records `refresh: true` in the manifest. Before publishing a refresh,
   the publisher checks both that flag and the live data marker on the exported homepage.
-  Deployment verification and monitoring then require matching build identities and live
-  data markers on the Worker homepage and, once routed, on `holland.vip`.
+  Deployment verification and monitoring check the build identity on `workers.dev` and,
+  once routed, on `holland.vip`. For a refresh, each host must also return HTTP 200 and the
+  live data marker in the same homepage response after its smoke check.
 - **Deploy Worker** takes successful CI runs from pushes and dispatches on this repository's
   `main`. A routine
   publication skips unchanged output and reports the candidate and live identities. The public
