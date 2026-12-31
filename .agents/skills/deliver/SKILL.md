@@ -138,20 +138,24 @@ read `next` again.
 `event problem`, `event park`, `event held` and `event denied` also need `--merge-refused yes|no`: did
 the harness refuse a merge? Write longer text to a file and pass `--text-file`.
 
-**Refusals come first.** Read **Refusals** in `.agents/skills/deliver/briefs.md` and follow it
-yourself. Include that block and `next.denied` in every assignment. Include **Shell** with
-`next.shell` in every assignment too, including reviews, proof, delegated checks and replacement
-workers after resume. Supply the owner's D7 session and guarded folder. Verify each worker's
-match before accepting work. Match refused operations and targets across different launchers.
+**Refusals come first.** Follow `.agents/skills/deliver/briefs.md` yourself. Embed **Shell**,
+**Refusals** and the applicable task brief in full. Include `next.denied` in every assignment,
+even when empty. Supply `next.shell` in every assignment with the verified routes and evidence,
+the owner's D7 session and guarded folder. This includes reviews, proof, delegated checks,
+continued workers and replacements after resume. Never send a worker to read a file to learn
+how to start. Verify each worker's match before accepting work. Match refused operations and
+targets across different launchers.
 Check every return against the history before reporting progress, dispatching again or landing.
 If the report is missing or ambiguous, interrupt for human review. Never assume no retry.
 
 1. Report a refused merge immediately (step 5). Otherwise report any repeated attempt first with
    `event denied --retried yes`, even if it worked. Follow the halt immediately. Include any PR
    and other refusals in the evidence. Leave the checkout and PR intact for human review.
-2. For each other refusal, even without a PR, give `--retried no`. Use `event denied` for skipped
-   work, then `event park --why denied` for essential work before merge. After merge record the
-   refusal and follow step 5. Only continue when the returned action permits it. If an essential
+2. For a worker initialization refusal after D7, follow **No outcome of a ticket** in step 5
+   before considering a park. For each other refusal, even without a PR, give `--retried no`.
+   Use `event denied` for skipped work, then `event park --why denied` for essential work
+   before merge. After merge record the refusal and follow step 5. Only continue when the
+   returned action permits it. If an essential
    refusal left an open PR, record its number and head in the park evidence. Keep that PR open.
 3. For both events use `--retried yes|no` and `--text` with sanitized operation, target, source,
    disposition and any repeat outcome. Never copy credentials or private text. Treat an unavailable
@@ -280,8 +284,15 @@ ends here. Take the first row that fits what came back:
   landing another) needs no event. Include it in the final report, along with any issue still open
   after its merge. The script checks for open blockers when each ticket starts.
 - **No outcome of a ticket:** GitHub or the network still out of reach after an hour, or a subagent
-  whose guard proof or shell verification failed. Do no more work. Notify the user why the run
-  is interrupted and that `/deliver resume` continues it.
+  whose guard proof or shell verification failed. Stop dispatching work. For a confirmed
+  permission refusal during worker initialization after a matching D7 proof, apply step 4's
+  merge and retry halts first. Only when the worker confirms no retry and no refused merge,
+  record the refusal exactly once before interrupting. If absent from the saved history, use
+  `event denied --merge-refused no --retried no` with sanitized `--text` as in step 4.
+  Verify the entry in `next.denied`. Leave the ticket in place, without parking or acting on
+  the next action. If evidence is incomplete or the write is uncertain, interrupt for human
+  review without guessing or repeating the event. Notify the user why the run is interrupted
+  and that `/deliver resume` continues it.
 
 **After each event that leaves its ticket behind**, read `node <helper> report`. The script parks
 tickets by itself too, when a limit is reached. For each entry in `parked` whose issue has no comment
