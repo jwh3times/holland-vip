@@ -7,6 +7,8 @@
 - `docs/architecture.md` — stable boundaries and non-obvious technical explanations. **When:** page
   composition, content ownership, theme architecture, the application icons or their generator,
   GitHub build data, test topology, deployment, releases or agent artifact generation change.
+- `docs/history-recovery.md` — offline recovery and live comparison for both public repositories.
+  **When:** `scripts/history-recovery.mjs` changes its commands, inventory or recovery checks.
 - `docs/site-parity.md` — how a deployment is captured and compared with its baseline, and which
   checks only the live domain answers. **When:** `scripts/site-parity.mjs`, `scripts/parity/` or a
   baseline in `docs/baselines/` changes.

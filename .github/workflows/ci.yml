@@ -53,6 +53,9 @@ jobs:
           npm run lint:agents
           node scripts/check-docs.mjs
 
+      - name: Rehearse offline history recovery
+        run: node --test scripts/history-recovery.test.mjs
+
       - name: Build project
         env:
           GITHUB_TOKEN: ${{ github.ref == 'refs/heads/main' && github.token || '' }}
