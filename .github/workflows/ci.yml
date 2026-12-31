@@ -54,7 +54,7 @@ jobs:
           node scripts/check-docs.mjs
 
       - name: Rehearse offline history recovery
-        run: node --test scripts/history-recovery.test.mjs
+        run: node --test scripts/history-recovery.test.mjs scripts/rehearse-import.test.mjs
 
       - name: Build project
         env:

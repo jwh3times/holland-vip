@@ -339,7 +339,7 @@ the static build artifact and invisible to the HTTP-only smoke assertions.
 ### Repository recovery
 
 The [history recovery procedure](history-recovery.md) covers read-only capture of both public
-repositories, offline restores, and live comparison before migration. CI exercises the procedure
+repositories, offline restores, live comparison and a disposable import and reversal. CI exercises the procedure
 with local Git fixtures. Keep real backups and inventories outside the checkout.
 
 ### Worker deployment

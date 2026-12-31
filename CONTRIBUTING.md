@@ -21,7 +21,7 @@ Follow the [Getting started](./README.md#getting-started) section of the README
 
    ```bash
    npm run lint && npm run format:check   # Build & Lint job (with npm run build)
-   node --test scripts/history-recovery.test.mjs  # Offline Git fixtures
+   node --test scripts/history-recovery.test.mjs scripts/rehearse-import.test.mjs  # Local fixtures
    npm run build
    npm run test:unit:coverage             # Unit Tests & Coverage job (95% gate)
    npm test                               # Playwright E2E (CI runs Chromium projects)

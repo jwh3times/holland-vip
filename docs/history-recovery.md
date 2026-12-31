@@ -54,3 +54,53 @@ Destination conflicts, changed refs, LFS or gitlinks
 stop the check. The output is a rehearsal only. GitHub records can change independently of Git.
 Refresh both captures and repeat both restores and comparison under the publication freeze,
 before import and again before publication. Resolve any omission or drift before continuing.
+
+## Rehearse import and reversal
+
+After both independent restores pass, use the same four inputs from a trusted checkout.
+Run on a disposable development machine with GitHub read access, Node 26, npm 11 or 12 and
+access to the npm registry. The system temporary directory must be private and outside any
+Git checkout. Both source repositories must use `main` as their default branch. Review both
+source revisions first. The rehearsal runs their build scripts. It needs no deployment credentials.
+
+```powershell
+node scripts/rehearse-import.mjs $h $hReceipt $c $cReceipt
+```
+
+The command compares each inventory with GitHub, restores both bundles, then works in a
+temporary bare repository. It uses Holland as the first parent and Caitlyn as the second,
+keeping Holland's original tree in the connecting commit. A separate move commit nests the
+two untouched trees under `apps/<source-repo>`. Temporary `refs/archive/` refs keep every
+advertised object reachable, including PR-only history. Never push that namespace.
+
+The workspace commit gives both apps private scoped names, moves overrides to the private root
+and generates a single lockfile. Two path repairs are confined to this experiment. Turbopack
+needs the workspace root to resolve hoisted packages in both applications. Holland's local
+Geist Mono path must reach the root copy of `geist`. Keep both existing CSS integrations.
+Review the generated dependency choices and verify font loading independently before adopting
+these changes in the real conversion.
+
+A fresh full mirror clone without local object sharing verifies the exact ref set, object
+coverage, first-parent chain, source trees and Git integrity. Its detached checkout runs
+`npm ci` and each workspace build. Both must produce `out/index.html`. A new corrective
+commit then restores Holland's starting tree on top of the workspace commit and repeats
+history verification. This simulates a reviewed correction after publication without
+rewriting ancestry. The command checks live sources again and returns JSON. Keep diagnostics
+private. On failure stop, discard partial results, resolve the cause and refresh stale
+captures. The temporary clone is removed on success or failure. No branch is published.
+
+### Checkpoint protection before publication
+
+Use the [approved mapping](https://github.com/jwh3times/holland-vip/issues/352#issuecomment-7925968315).
+Before any real publication, require rulesets preventing updates and deletion of the original
+Holland tags, `history/**` tags and branches, and `migration/**` checkpoint tags. Restrict
+creation to the authorized import, review any bypass explicitly, and exclude these refs from
+release selection, deployment and cleanup. Verify the effective rules independently.
+
+The rehearsal creates each checkpoint once and verifies its target again from the fresh clone.
+When advancing `main` to the workspace or corrective commit, Git verifies all expected refs
+in the same transaction. If a checkpoint has moved, the transaction fails and leaves `main`
+unchanged.
+The `migration/` tags are `holland-vip/pre-import`, `caitlyn-holland-vip/pre-import`,
+`histories-connected` and `workspaces-established`. Reserve `automation-consolidated` until
+automation actually moves. Local checks neither install rulesets nor authorize a freeze or import.

@@ -231,10 +231,10 @@ export function destinations(holland, caitlyn) {
   return { planned, overlaps };
 }
 
-const sites = ["holland-vip", "caitlyn-holland-vip"];
+export const sites = Object.freeze(["holland-vip", "caitlyn-holland-vip"]);
 const url = (site) => "https://github.com/jwh3times/" + site + ".git";
 
-function outgoing(path) {
+export function outgoing(path) {
   const out = resolve(path);
   let parent = realpathSync(dirname(out));
   for (;;) {
@@ -338,6 +338,10 @@ function readPublic(site) {
     before,
     download: (id) => api("/releases/assets/" + id, "-H", "Accept: application/octet-stream"),
   };
+}
+
+export function comparePublic(site, dir, receipt) {
+  return compare(dir, receipt, url(site), readPublic(site));
 }
 
 function main(args) {
