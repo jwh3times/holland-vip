@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.112] - 2026-12-31
+
+### Added
+
+- Added regression tests for scheduled and manual Worker refreshes. They check that two
+  refreshes of the same commit get distinct build IDs and that fallback data triggers an
+  Actions error before the build can be published.
+
 ## [1.6.111] - 2026-12-31
 
 ### Changed
