@@ -336,6 +336,28 @@ and missing RUM delivery. Cloudflare Pages owns the single Analytics injection; 
 does not embed a second beacon. This browser check covers edge transformations that are absent from
 the static build artifact and invisible to the HTTP-only smoke assertions.
 
+### Workspace release rehearsal
+
+The [release tooling fixtures](https://github.com/jwh3times/skills/blob/2e5013da0416c14eeb47df290a6ad27491aceb4f/scripts/stamp-changelog.test.mjs)
+exercise the proposed workspace layout separately from this site's release workflow. In a
+disposable consumer, the local skills installer copied the release skills from that revision
+and upstream `consumer-sync.mjs` copied the three canonical release scripts and their tests.
+The installed scripts matched the checkout byte for byte. The fixtures cover the following cases.
+
+| Input                                                                                                   | Observed result                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Root `Product directory` set to `apps`, Alpha tagged at `1.1.5`                                         | Alpha predicts `1.1.6` and Beta starts at its declared `2.1.0`.                                                                        |
+| Alpha fragment and dated root note                                                                      | Beta still needs its own fragment. Invalid dates and root version headings fail.                                                       |
+| Development update, then a root lockfile update approved for Alpha, then a shared production dependency | No tag, then `alpha/v1.1.0`, then `alpha/v1.1.1` and `beta/v2.1.0`.                                                                    |
+| Two baselines and a shared merge                                                                        | An invalid second baseline leaves the tree clean. Valid baselines produce one stamp commit. Repeating the batch leaves HEAD unchanged. |
+
+Run `node --test scripts/next-version.test.mjs scripts/check-changelog.test.mjs scripts/stamp-changelog.test.mjs`
+in the installed fixture to cover these cases, the default `products/` layout and single-product
+releases. The [land fixture](https://github.com/jwh3times/skills/blob/2e5013da0416c14eeb47df290a6ad27491aceb4f/scripts/land.test.mjs)
+uses simulated GitHub responses to verify that another product's tag on the same merge cannot
+satisfy a release check. The trusted workflow must verify Dependabot identity and select each
+affected app before passing a dependency merge. A shared lockfile alone cannot identify consumers.
+
 ### Repository recovery
 
 The [history recovery procedure](history-recovery.md) covers read-only capture of both public
