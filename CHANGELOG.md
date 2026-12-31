@@ -14,6 +14,13 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.109] - 2026-12-30
+
+### Added
+
+- Documented how to verify separate app releases in a disposable workspace, including which
+  apps receive tags for shared dependency updates and how to check a combined release.
+
 ## [1.6.108] - 2026-12-30
 
 ### Added
