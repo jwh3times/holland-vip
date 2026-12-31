@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.106] - 2026-12-30
+
+### Added
+
+- Maintainers can capture both public repositories, restore each from a Git mirror or portable
+  bundle, and check for changed history, GitHub records, release assets and conflicting names
+  before an import.
+
 ## [1.6.105] - 2026-12-30
 
 ### Changed
