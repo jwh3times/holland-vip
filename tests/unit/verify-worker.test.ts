@@ -201,6 +201,24 @@ describe("verifyWorker", () => {
     expect(deployed.fetchImpl).not.toHaveBeenCalled();
   });
 
+  it("rejects a failed Worker refresh response carrying live data before cutover", async () => {
+    const manifest = { ...MANIFEST, refresh: true };
+    const deployment = readDeployment({ output: output(), status: status(), manifest });
+    const check = (status: number, source = "live") => {
+      const body = PAGES["/"].body + `<main data-github-data-source="${source}"></main>`;
+      // Smoke succeeds, then the freshness request and its retries see the new status.
+      let requests = 0;
+      const deployed = site({
+        "/build.json": { body: JSON.stringify(manifest) },
+        "/": () => ({ body, status: ++requests === 1 ? 200 : status }),
+      });
+      return verifyWorker({ deployment, workerUrl: URL_, ...deployed, logger: () => {} });
+    };
+    await expect(check(200)).resolves.toBe(URL_);
+    await expect(check(200, "fallback")).rejects.toThrow("did not report live GitHub data");
+    await expect(check(503)).rejects.toThrow(`${URL_} refresh homepage returned HTTP 503`);
+  });
+
   it("requires live data on both refresh hosts even with matching manifests", async () => {
     const manifest = { ...MANIFEST, refresh: true };
     const deployment = readDeployment({

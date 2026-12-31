@@ -148,15 +148,17 @@ export async function verifyHosting({
     );
 
   await waitForBuild({ url, manifest: build, fetchImpl, sleep, attempts });
-  const checkHome = (origin, html) => {
-    if (build.refresh)
-      assert(hasLiveData(html), `${new URL(origin).origin} did not report live GitHub data`);
+  const checkHome = (origin, status, html) => {
+    if (!build.refresh) return;
+    const host = new URL(origin).origin;
+    assert.equal(status, 200, `${host} refresh homepage returned HTTP ${status}`);
+    assert(hasLiveData(html), `${host} did not report live GitHub data`);
   };
   if (routed) {
     await waitForBuild({ url: PRODUCTION_SITE_URL, manifest: build, fetchImpl, sleep, attempts });
     await runProductionSmoke({ fetchImpl, logger, maxAttempts: REQUEST_ATTEMPTS, retryDelay });
     const home = await request("/", PRODUCTION_SITE_URL);
-    checkHome(PRODUCTION_SITE_URL, await home.text());
+    checkHome(PRODUCTION_SITE_URL, home.status, await home.text());
     assert(
       !/\bnoindex\b/i.test(home.headers.get("x-robots-tag") ?? ""),
       "The routed site must allow indexing"
@@ -179,7 +181,7 @@ export async function verifyHosting({
       `${path} must answer noindex`
     );
     const html = await response.text();
-    if (path === "/") checkHome(url, html);
+    if (path === "/") checkHome(url, response.status, html);
     assert(!html.includes(ANALYTICS_SCRIPT_URL), `${path} must not load production analytics`);
   }
   if (routed) return;
