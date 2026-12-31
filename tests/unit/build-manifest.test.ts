@@ -87,6 +87,34 @@ describe("build manifest", () => {
     expect(fresh.buildId).not.toBe(ordinary.buildId);
   });
 
+  function preflight(configFile: string, purpose: "routine" | "refresh") {
+    return checkBuild({
+      exportRoot: out,
+      configFile,
+      candidate: { purpose, runId: RUN.GITHUB_RUN_ID, runNumber: 42, attempt: 2, commit: head },
+    });
+  }
+
+  it("rejects an ordinary export offered as a refresh even with live data", async () => {
+    const config = await prepareExport();
+    await writeFile(join(out, "index.html"), '<main data-github-data-source="live"></main>');
+    const build = await writeBuildManifest(out, { ...RUN, GITHUB_EVENT_NAME: "push" }, config);
+    await expect(preflight(config, "routine")).resolves.toEqual(build);
+    await expect(preflight(config, "refresh")).rejects.toThrow("requires a refresh manifest");
+    await writeFile(join(out, "build.json"), JSON.stringify({ ...build, refresh: "true" }));
+    await expect(preflight(config, "refresh")).rejects.toThrow("requires a refresh manifest");
+  });
+
+  it("refuses fallback HTML at publication despite a matching digest and refresh flag", async () => {
+    const config = await prepareExport();
+    await writeFile(join(out, "index.html"), '<main data-github-data-source="fallback"></main>');
+    const build = await writeBuildManifest(out, { ...RUN, GITHUB_EVENT_NAME: "push" }, config);
+    await expect(preflight(config, "routine")).resolves.toEqual(build);
+    // The export digest deliberately excludes build.json.
+    await writeFile(join(out, "build.json"), JSON.stringify({ ...build, refresh: true }));
+    await expect(preflight(config, "refresh")).rejects.toThrow("requires live GitHub data");
+  });
+
   it("alerts Actions and leaves no publishable manifest on a failed refresh", async () => {
     await prepareExport();
     await writeFile(join(out, "index.html"), '<main data-github-data-source="fallback"></main>');

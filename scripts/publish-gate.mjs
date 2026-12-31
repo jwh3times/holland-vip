@@ -1,4 +1,4 @@
-import { MANIFEST_FILE, SITE } from "./build-manifest.mjs";
+import { hasLiveData, MANIFEST_FILE, SITE } from "./build-manifest.mjs";
 import { fingerprintExport } from "./export-fingerprint.mjs";
 import { githubApi, readPages } from "./preview-apis.mjs";
 import { decisionReport, PAUSE_LABEL } from "./publish-report.mjs";
@@ -118,6 +118,11 @@ export async function checkBuild({ exportRoot, configFile, candidate, expectedMa
     build.fingerprint === fingerprint && build.digest === digest,
     "The export or its hosting settings changed since CI built it"
   );
+  if (candidate.purpose === "refresh") {
+    assert(build.refresh === true, "A refresh requires a refresh manifest");
+    const home = await readFile(join(exportRoot, "index.html"), "utf8");
+    assert(hasLiveData(home), "A refresh requires live GitHub data on the exported homepage");
+  }
   return build;
 }
 
