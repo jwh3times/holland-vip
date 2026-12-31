@@ -338,6 +338,17 @@ the static build artifact and invisible to the HTTP-only smoke assertions.
 
 ### Workspace release rehearsal
 
+Run `node --test scripts/rehearse-releases.test.mjs` to repeat the offline CI rehearsal.
+It imports two disposable repositories and verifies each final standalone tag against its
+source tip. The first-parent baseline prevents replay. Until an app has a scoped tag, its
+declared version is the first release, so the fixture seeds it with the next patch after
+the verified tag.
+
+The rehearsal races a second merge against an atomic push, then retries from a fresh clone.
+It reconstructs release titles, notes and source links from the annotated tags and stamped
+changelogs. GitHub Releases and deployments use local stand-ins. The fixture supplies dependency
+consumers and compares synthetic outputs. It leaves the live single-site workflow unchanged.
+
 The [release tooling fixtures](https://github.com/jwh3times/skills/blob/2e5013da0416c14eeb47df290a6ad27491aceb4f/scripts/stamp-changelog.test.mjs)
 exercise the proposed workspace layout separately from this site's release workflow. In a
 disposable consumer, the local skills installer copied the release skills from that revision
