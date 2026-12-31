@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as rehearsal from "./rehearse-import.mjs";
+import { fileURLToPath } from "node:url";
 
 function fixture(t, broken = false) {
   const root = mkdtempSync(join(tmpdir(), "imp-"));
@@ -148,6 +149,28 @@ test("independent verification rejects lost objects, changed checkpoints and dif
   git(copy, "update-ref", "refs/tags/migration/histories-connected", plan.tips[1]);
   assert.throws(verify, /ref drift/);
   assert.equal(git(sources[1].repo, "rev-parse", "HEAD"), plan.tips[1]);
+});
+
+test("checkpoint drift prevents advancing the workspace branch and tag", (t) => {
+  const { root, git, target, prepare } = fixture(t);
+  const plan = prepare();
+  git(target, "update-ref", "refs/tags/migration/histories-connected", plan.tips[1]);
+  assert.throws(() => rehearsal.workspace(target, root, plan), /ref drift|update-ref/);
+  assert.equal(git(target, "rev-parse", "HEAD"), plan.moved);
+  assert.equal(git(target, "tag", "-l", "migration/workspaces-established"), "");
+});
+
+test("refuses a temporary directory inside a checkout before reading captures", () => {
+  const here = process.cwd();
+  const cli = fileURLToPath(new URL("./rehearse-import.mjs", import.meta.url));
+  assert.throws(
+    () =>
+      execFileSync(process.execPath, [cli, "a", "b", "c", "d"], {
+        stdio: "pipe",
+        env: { ...process.env, PATH: "", TEMP: here, TMP: here, TMPDIR: here },
+      }),
+    /outside Git checkouts/
+  );
 });
 
 test("aborts on missing exports without a corrective commit or a publication remote", (t) => {

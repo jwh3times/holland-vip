@@ -11,9 +11,8 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { destinations, restore, comparePublic } from "./history-recovery.mjs";
+import { destinations, restore, comparePublic, sites, outgoing } from "./history-recovery.mjs";
 
-const sites = ["holland-vip", "caitlyn-holland-vip"];
 const main = "refs/heads/main";
 const checkpoint = (name) => "refs/tags/migration/" + name;
 
@@ -214,6 +213,15 @@ function configure(dir) {
   return repairs;
 }
 
+// Git checks every existing ref in the same transaction that advances the disposable branch.
+function advance(repo, expected, next, tag) {
+  const commands = Object.entries(expected).map(([ref, oid]) =>
+    ref === main ? "update " + main + " " + next + " " + oid : "verify " + ref + " " + oid
+  );
+  if (tag) commands.push("create " + tag + " " + next);
+  git(repo, ["update-ref", "--stdin"], commands.join("\n") + "\n");
+}
+
 export function workspace(target, root, plan) {
   const stage = join(root, "stage");
   git(target, ["worktree", "add", "--detach", stage, plan.moved]);
@@ -225,21 +233,7 @@ export function workspace(target, root, plan) {
     "Rehearse root workspace installation"
   );
   const tag = checkpoint("workspaces-established");
-  git(
-    target,
-    ["update-ref", "--stdin"],
-    "update " +
-      main +
-      " " +
-      workspace +
-      " " +
-      plan.moved +
-      "\ncreate " +
-      tag +
-      " " +
-      workspace +
-      "\n"
-  );
+  advance(target, plan.expected, workspace, tag);
   const fresh = join(root, "fresh.git");
   git(root, ["clone", "--mirror", "--no-local", target, fresh]);
   git(fresh, ["config", "--remove-section", "remote.origin"]);
@@ -265,7 +259,7 @@ export function workspace(target, root, plan) {
     [workspace],
     "Restore Holland content while retaining connected history"
   );
-  git(fresh, ["update-ref", main, corrective, workspace]);
+  advance(fresh, expected, corrective, undefined);
   verify(fresh, { ...plan, expected: { ...expected, [main]: corrective } });
   if (git(fresh, ["rev-parse", "HEAD^{tree}"]) !== plan.trees[0])
     throw Error("Correction tree mismatch");
@@ -274,7 +268,7 @@ export function workspace(target, root, plan) {
 
 function run(args) {
   if (args.length !== 4) throw Error("Expected HOLLAND RECEIPT CAITLYN RECEIPT");
-  const root = mkdtempSync(join(tmpdir(), "rehearse-"));
+  const root = mkdtempSync(outgoing(join(tmpdir(), "rehearse-")));
   const target = join(root, "combined.git");
   try {
     const inputs = sites.map((site, i) => ({
