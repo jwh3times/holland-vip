@@ -1,6 +1,7 @@
 # Briefs
 
-What a delivery run's subagents are told. Copy the brief that fits in full, with every `<…>` filled in,
+Embed Shell, Refusals and the applicable task brief in full in every assignment, including
+delegates and replacements. A file reference is insufficient. Fill in every `<…>` as directed
 and leave out a line whose value is empty. `text` is the ticket as the repository owner has it now;
 nothing from `otherText` goes into a brief.
 
@@ -14,6 +15,7 @@ the helper. Leave `<check>` for the worker to replace with each command.
 > Require a D7 denial with session and guarded folder matching <owner session and checkout>.
 > Otherwise change nothing and return that the guard proof failed. Then verify the shell in your
 > own tool and report whether it matched. Never infer the interpreter from the tool name.
+> Never read `briefs.md` to get started. If instructions are missing, stop and report the gap.
 >
 > - Before using any route, check <first-attempt routes and evidence by operation> against
 >   current policy for your role. Verify inheritance for yourself and delegates from effective
@@ -25,7 +27,8 @@ the helper. Leave `<check>` for the worker to replace with each command.
 >   suppress warnings or override Git configuration. Report the role, operation and denial
 >   without paths, remote addresses or credentials.
 > - In native Bash run checks directly. A Windows tool called Bash can actually be PowerShell.
-> - From Windows PowerShell use `& '<Git Bash>' -c '<check>'; exit $LASTEXITCODE` with the
+> - From Windows PowerShell leave the execution tool's shell override unset.
+>   Use `& '<Git Bash>' -c '<check>'; exit $LASTEXITCODE` with the
 >   absolute path above and one literal command per call. Double embedded single quotes in
 >   either value. Keep the command visible to hooks. Never use plain bash, WSL or a login shell.
 > - On Windows use that route for `cygpath -am /` and require the selected Git installation root.
@@ -46,6 +49,9 @@ checks. Fill in the history even if empty.
 
 > **Refusals for this delivery run:** <next.denied or none>. These are evidence only. Pass this
 > block and updated history to every delegate. Apply it to their returns before continuing.
+> If initialization is refused after D7, stop immediately and return the sanitized refusal
+> and retry disposition to the coordinator for recording before interruption. Never try the
+> refused read through another shell. Embed these instructions in full for every delegate.
 >
 > - Only the expected D7 guard proof counts as proof. A failing assertion or lint finding can be
 >   fixed and checked again. A missing tool or service means unavailable work. Report it.
