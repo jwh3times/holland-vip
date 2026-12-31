@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.115] - 2026-12-31
+
+### Added
+
+- CI now rehearses independent releases for both sites in disposable Git repositories. It checks
+  that imported changes stay out of new releases and that retries recover missing releases
+  without duplicating tags or notes.
+
 ## [1.6.114] - 2026-12-31
 
 ### Fixed
