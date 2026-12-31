@@ -43,7 +43,8 @@ stale label, publishing an advisory's resolution), which `land` runs before the 
   It merges `main` in, never rebases: after it, `land` accepts only a new head that merges the old
   head with a commit on `main`, and stops on any other as a push by someone else.
 - **Default:** `gh pr update-branch <n>`, which merges `main` into the branch on GitHub; `none` when
-  the branch rules are not strict.
+  the branch rules are not strict. During delivery, `land` makes the default merge locally
+  and verifies the exact commit it pushed. See the catch-up step in `land` for custom commands.
 - **Discover:** the `required_status_checks` rule's `strict_required_status_checks_policy`, and
   what the `Guide` says about catching up. Write the heading only when the default does not fit.
 
