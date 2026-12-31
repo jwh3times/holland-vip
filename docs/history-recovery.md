@@ -49,7 +49,8 @@ Comparison rereads live Git refs, exported records and asset bytes. It compares 
 visibility and default branch, ignoring embedded repository statistics and asset download counts.
 It checks proposed branch snapshots under
 `history/<source-repo>/`, keeps Holland tags and prefixes Caitlyn tags with `history/caitlyn-holland-vip/`.
-Overlapping source names are counted. Destination conflicts, changed refs, LFS or gitlinks
+The overlap count includes only identical tag names shared by both sources.
+Destination conflicts, changed refs, LFS or gitlinks
 stop the check. The output is a rehearsal only. GitHub records can change independently of Git.
 Refresh both captures and repeat both restores and comparison under the publication freeze,
 before import and again before publication. Resolve any omission or drift before continuing.
