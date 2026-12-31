@@ -25,6 +25,7 @@ async function chooseTheme(page, url, theme) {
 /** What a baseline of caitlyn.holland.vip covers, and how to exercise the site in a browser. */
 export const caitlyn = {
   liveUrl: "https://caitlyn.holland.vip",
+  homeTitle: "Caitlyn Holland",
   repository: "jwh3times/caitlyn-holland-vip",
 
   pages: ["/", "/404", "/_not-found"],
