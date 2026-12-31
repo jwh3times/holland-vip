@@ -172,28 +172,7 @@ function reconcile(repo, releases, create) {
   for (const [tag, release] of missing) create(tag, release);
 }
 
-function rehearseRepair(repo, expected) {
-  const releases = new Map();
-  const create = (tag, release) => {
-    assert.ok(!releases.has(tag), `Duplicate ${tag}`);
-    releases.set(tag, release);
-  };
-  assert.throws(
-    () =>
-      reconcile(repo, releases, (tag, record) => {
-        create(tag, record);
-        throw new Error("Lost response");
-      }),
-    /Lost response/
-  );
-  assert.equal(releases.size, 1);
-  const conflict = expected.at(-1)[0];
-  releases.set(conflict, { title: "Unrelated release" });
-  assert.throws(() => reconcile(repo, releases, create), /Conflicting release/);
-  assert.equal(releases.size, 2);
-  releases.delete(conflict);
-  reconcile(repo, releases, create);
-  reconcile(repo, releases, create);
+function assertReleases(releases, expected) {
   assert.deepEqual(
     releases,
     new Map(
@@ -206,10 +185,9 @@ function rehearseRepair(repo, expected) {
       ])
     )
   );
-  return releases;
 }
 
-async function rehearseDeployments(repo, expected, first, second, shared, prod) {
+async function rehearseDeployments(repo, expected, { portfolioMerge, galleryMerge, shared, prod }) {
   // The fixture exports just a page and the shared policy. The dependency update
   // is release-worthy even though it changes neither file.
   const build = (site, commit) => ({
@@ -227,8 +205,8 @@ async function rehearseDeployments(repo, expected, first, second, shared, prod) 
     ),
   });
   const live = new Map([
-    [holland, build(holland, first)],
-    [caitlyn, build(caitlyn, second)],
+    [holland, build(holland, portfolioMerge)],
+    [caitlyn, build(caitlyn, galleryMerge)],
   ]);
   async function deploy(candidate, unavailable = false) {
     const prior = live.get(candidate.site);
@@ -237,9 +215,16 @@ async function rehearseDeployments(repo, expected, first, second, shared, prod) 
     live.set(candidate.site, candidate);
     return { candidate, live: candidate };
   }
+  const releases = new Map();
+  const record = () =>
+    reconcile(repo, releases, (tag, release) => {
+      assert.ok(!releases.has(tag), `Duplicate ${tag}`);
+      releases.set(tag, release);
+      if (releases.size === 1) throw new Error("Lost response");
+    });
   // Only merges schedule recording. A rejected job must not cancel its siblings.
   const dispatch = (event, jobs) => {
-    if (event === "merge") jobs.push(Promise.resolve().then(() => rehearseRepair(repo, expected)));
+    if (event === "merge") jobs.push(Promise.resolve().then(record));
     return Promise.allSettled(jobs);
   };
   const [portfolio, gallery, recording] = await dispatch("merge", [
@@ -249,12 +234,26 @@ async function rehearseDeployments(repo, expected, first, second, shared, prod) 
   assert.equal(portfolio.status, "fulfilled");
   assert.equal(gallery.status, "rejected");
   assert.match(gallery.reason.message, /caitlyn-holland-vip unavailable/);
-  if (recording.status === "rejected") throw recording.reason;
-  assert.equal(live.get(caitlyn).id, second);
-  const unchanged = await deploy(build(holland, prod));
-  assert.equal(unchanged.candidate.id, prod);
-  assert.equal(unchanged.live.id, shared);
-  assert.ok(recording.value.has("holland-vip/v1.6.12"));
+  assert.equal(recording.status, "rejected");
+  assert.match(recording.reason.message, /Lost response/);
+  assert.equal(live.get(caitlyn).id, galleryMerge);
+  assert.equal(releases.size, 1);
+
+  // A late conflict must stop the retry before any missing record is created.
+  const conflict = "caitlyn-holland-vip/v2.3.6";
+  releases.set(conflict, { title: "Unrelated release" });
+  assert.throws(record, /Conflicting release/);
+  assert.equal(releases.size, 2);
+  releases.delete(conflict);
+
+  assert.equal(releases.has("holland-vip/v1.6.12"), false);
+  const [unchanged, repair] = await dispatch("merge", [deploy(build(holland, prod))]);
+  assert.equal(unchanged.status, "fulfilled");
+  assert.equal(unchanged.value.candidate.id, prod);
+  assert.equal(unchanged.value.live.id, shared);
+  assertReleases(releases, expected);
+  assert.equal(repair.status, "fulfilled");
+  record();
 
   const previous = live.get(holland);
   const refreshed = await dispatch("refresh", [
@@ -275,8 +274,8 @@ async function rehearseDeployments(repo, expected, first, second, shared, prod) 
     ["fulfilled"]
   );
   assert.equal(live.get(holland).id, shared);
-  assert.equal(live.get(caitlyn).id, second);
-  assert.equal(recording.value.size, expected.length);
+  assert.equal(live.get(caitlyn).id, galleryMerge);
+  assertReleases(releases, expected);
 }
 
 test("resumes both histories and publishes only eligible workspace merges", async (t) => {
@@ -378,7 +377,12 @@ test("resumes both histories and publishes only eligible workspace merges", asyn
     expected.map(([tag]) => "refs/tags/" + tag).sort()
   );
   const retry = clone("retry");
-  await rehearseDeployments(retry, expected, first, second, shared, prod);
+  await rehearseDeployments(retry, expected, {
+    portfolioMerge: first,
+    galleryMerge: second,
+    shared,
+    prod,
+  });
   assert.equal(stamp(retry, approved), "");
   assert.equal(tags(retry), published);
   assert.equal(head(retry), head(remote));
