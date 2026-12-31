@@ -14,6 +14,14 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.117] - 2026-12-31
+
+### Added
+
+- Maintainers can now sample either site's homepage alongside a pinned Pages deployment over
+  HTTPS. During a recovery rehearsal, the probe flags unexpected builds, failed requests and
+  transitions that exceed 15 minutes.
+
 ## [1.6.116] - 2026-12-31
 
 ### Fixed
