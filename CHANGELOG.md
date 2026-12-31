@@ -14,6 +14,13 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.116] - 2026-12-31
+
+### Fixed
+
+- Worker refresh verification now requires HTTP 200 and live GitHub data in the same homepage
+  response. An error page carrying the live-data marker can no longer pass verification.
+
 ## [1.6.115] - 2026-12-31
 
 ### Added
