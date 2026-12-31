@@ -15,6 +15,15 @@ the helper. Leave `<check>` for the worker to replace with each command.
 > Otherwise change nothing and return that the guard proof failed. Then verify the shell in your
 > own tool and report whether it matched. Never infer the interpreter from the tool name.
 >
+> - Before using any route, check <first-attempt routes and evidence by operation> against
+>   current policy for your role. Verify inheritance for yourself and delegates from effective
+>   settings or an explicit harness rule without overrides. Otherwise require independent
+>   evidence. Explicit access rules suffice. A prior successful run or attended fixture without
+>   denials can establish access on an authorized route if operation, scope, environment and policy
+>   still match. Discard conflicting or stale evidence. Stop if required access remains uncertain.
+>   This permits one attempt and does not guarantee automatic approval. Never retry a refusal,
+>   suppress warnings or override Git configuration. Report the role, operation and denial
+>   without paths, remote addresses or credentials.
 > - In native Bash run checks directly. A Windows tool called Bash can actually be PowerShell.
 > - From Windows PowerShell use `& '<Git Bash>' -c '<check>'; exit $LASTEXITCODE` with the
 >   absolute path above and one literal command per call. Double embedded single quotes in

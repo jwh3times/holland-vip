@@ -25,7 +25,10 @@
 // not a path behind a variable or another program.
 //
 // `plan` takes a spec (its open child tickets, or itself when it has none), tickets, or both. A spec
-// whose child tickets have all closed is left out as done. It changes nothing, and returns:
+// whose child tickets have all closed is left out as done. It changes nothing. A Git permission
+// denial stops the checks immediately, even on exit zero. The plan then returns only `ready: false`,
+// the single `git-permission` refusal in `refusals`, an empty `leftOut` and a null `order`. The same
+// denial during `start` or `resume` is an error and leaves the record unchanged. Otherwise plan returns:
 //   - `shell` for repository checks, repeated in each assignment and rediscovered on resume;
 //   - `tickets` in the order to do them, each with its `route` (the skill that works it), its text
 //     and the held paths it is likely to touch. Only the repository owner's text is in there;
@@ -130,7 +133,7 @@
 // also names the record's path and reads `session` from it: change both.
 // Every command prints one JSON object, and exits 1 with `{ "error": ... }` on failure.
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -149,25 +152,34 @@ export class DeliverError extends Error {}
 // ---------------------------------------------------------------------------------------------
 // The checkout
 
-function git(cwd, ...args) {
-  return execFileSync("git", args, {
+class GitPermissionError extends DeliverError {}
+
+// A denied config or ignore file can leave status successful but incomplete.
+// Only the role and fixed subcommand may leave this boundary.
+function readGit(cwd, role, args) {
+  const result = spawnSync("git", args, {
     cwd,
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
+    stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
     // Without the second, `git status` may rewrite the index, which another command could be using.
     env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_OPTIONAL_LOCKS: "0" },
   });
+  const denial = /\b(?:permission denied|insufficient permissions?|access (?:is )?denied|operation not permitted|EACCES|EPERM)\b/i;
+  if (["EACCES", "EPERM"].includes(result.error?.code) || denial.test(result.stderr)) {
+    throw new GitPermissionError(`${role} git ${args[0]} reported a permission denial. Stop and report it without retrying.`);
+  }
+  return result.error || result.status !== 0 ? null : result.stdout;
 }
 
-// What git prints, or null when it fails.
-function tryGit(cwd, ...args) {
-  try {
-    return git(cwd, ...args).trim();
-  } catch {
-    return null;
-  }
+function git(cwd, ...args) {
+  const output = readGit(cwd, "repository", args);
+  if (output === null) throw new DeliverError(`git ${args[0]} failed`);
+  return output;
 }
+
+// Only ordinary failures can stand for an absent ref or unavailable comparison.
+const tryGit = (cwd, ...args) => readGit(cwd, "repository", args)?.trim() ?? null;
 
 const topFolder = (cwd) => git(cwd, "rev-parse", "--show-toplevel").trim();
 
@@ -194,6 +206,7 @@ function recordPath(cwd) {
   try {
     return path.join(sharedGitDir(cwd), "deliver", "run.json");
   } catch (error) {
+    if (error instanceof GitPermissionError) throw error;
     throw new DeliverError(`${cwd} is not in a Git repository, or git failed there`, { cause: error });
   }
 }
@@ -924,10 +937,13 @@ function companionState(cwd, workspace) {
   }
   const dir = path.join(topFolder(cwd), folder);
   if (!existsSync(path.join(dir, ".git"))) return { note: `The companion at ${folder} is not checked out here, so the run cannot commit to it.` };
-  if (tryGit(dir, "status", "--porcelain") !== "") return refuse(`the companion at ${folder} has uncommitted changes`, "Commit or discard them there, then plan again.");
-  const branch = tryGit(dir, "symbolic-ref", "--short", "HEAD");
-  const remote = branch && tryGit(dir, "ls-remote", "origin", `refs/heads/${branch}`)?.split(/\s/)[0];
-  if (!remote || remote !== tryGit(dir, "rev-parse", "HEAD")) {
+  const read = (...args) => readGit(dir, "companion", args)?.trim() ?? null;
+  const status = read("status", "--porcelain");
+  if (status === null) throw new DeliverError("companion git status failed");
+  if (status !== "") return refuse(`the companion at ${folder} has uncommitted changes`, "Commit or discard them there, then plan again.");
+  const branch = read("symbolic-ref", "--short", "HEAD");
+  const remote = branch && read("ls-remote", "origin", `refs/heads/${branch}`)?.split(/\s/)[0];
+  if (!remote || remote !== read("rev-parse", "HEAD")) {
     return refuse(`the companion at ${folder} is not at the same commit as its remote branch, or the two could not be compared`, "Pull or push it there, then plan again.");
   }
   return {};
@@ -2330,8 +2346,14 @@ export function runCommand(
     throw new DeliverError(`Expected one of: ${Object.keys(COMMANDS).join(", ")}`);
   }
   const parsed = parseArgs({ args, options: OPTIONS[name] ?? {}, allowPositionals: ["plan", "start", "event"].includes(name) });
-  const record = name === "prove-guard" ? null : recordPath(cwd);
-  return COMMANDS[name](record, parsed, { cwd, now, graphql, rest, codexHome });
+  try {
+    const record = name === "prove-guard" ? null : recordPath(cwd);
+    return COMMANDS[name](record, parsed, { cwd, now, graphql, rest, codexHome });
+  } catch (error) {
+    if (name !== "plan" || !(error instanceof GitPermissionError)) throw error;
+    const refusal = { id: "git-permission", reason: error.message, clear: "Have the user review the required access." };
+    return { ready: false, refusals: [refusal], leftOut: [], order: null };
+  }
 }
 
 function cli() {

@@ -62,6 +62,20 @@ test by writing or expand permissions. If required access is missing or uncertai
 sandbox recovery would require retrying a refusal, stop before starting or resuming. Skip optional
 diagnostics without a verified route. Give each worker the approved route for its first attempt.
 
+For each role and operation, identify the route allowed by current policy and the resources it
+covers, including Git configuration for both checkouts. Explicit access rules covering those
+resources suffice. Where access depends on the environment, a prior successful run or attended
+fixture without denials also establishes the route if operation, scope, environment and policy
+still match. Discard stale or conflicting evidence. History cannot authorize a route or erase a
+refusal. An established route permits one attempt and does not guarantee automatic approval.
+
+Verify inheritance from the harness's effective worker settings or an explicit inheritance rule
+with no conflicting overrides, including for delegates. Otherwise require independent evidence
+for that role. Pass the route and evidence in the Shell block. Never retry a refusal, suppress
+warnings or override Git configuration. Report the role, operation and denial without paths,
+remote addresses or credentials, even on exit zero. A permission refusal from the helper stops
+preflight immediately, before shell verification or further diagnostics.
+
 Then plan. The harness is `claude` or `codex`. Read `Public repository` from
 `docs/agents/issue-tracker.md` as `.agents/skills/deliver/settings/README.md` says; where it is missing,
 use what its definition's **Discover** line finds, and tell the user:
@@ -312,7 +326,8 @@ Run `git rev-parse --path-format=absolute --git-common-dir` directly. The saved 
 `deliver/deliver.mjs` under that directory. When `node <helper> status` shows `run.halted`,
 the run stays halted: give the final report of step 6, end nothing, and ask whether to
 end it (step 8). Otherwise prove the guard and check capabilities as in step 2. If the saved
-helper lacks shell selection or `--retried`, stop for human review. Never replace it during a run. Then:
+helper lacks shell selection, `--retried` or Git permission warning detection, stop for human
+review. Never replace it during a run. Then:
 
 ```bash
 node <helper> resume --harness <harness> <session options>
