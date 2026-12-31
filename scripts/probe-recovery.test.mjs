@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { probe } from "./probe-recovery.mjs";
 
@@ -10,6 +11,18 @@ const start = Date.parse("2026-12-30T10:00:00Z");
 
 test("times the transition from authorization through the last verified sample", async () => {
   const recovery = { from: "original", authorizedAt: "2026-12-30T09:45:10Z" };
+  const recovering = (url, i) => (url === live && i === 0 ? { id: "original" } : {});
+  await assert.rejects(
+    rehearsal(recovering, (ms) => (ms === 10000 ? 4000 : ms)).run(recovery),
+    /clock moved backwards/
+  );
+  await assert.rejects(
+    rehearsal(recovering, (ms) => ms / 2).run({
+      ...recovery,
+      authorizedAt: "2026-12-30T09:45:09Z",
+    }),
+    /15 minutes/
+  );
   const transition = rehearsal((url, i) => (url === isolated && i === 0 ? { id: "original" } : {}));
   await transition.run({ ...recovery, target: isolated });
   assert.equal(transition.records[0].isolated, true);
@@ -43,6 +56,11 @@ test("times the transition from authorization through the last verified sample",
 });
 
 test("rejects a single interruption, wrong site or changed pin", async () => {
+  const malformed = spawnSync(process.execPath, ["scripts/probe-recovery.mjs", "private-value"], {
+    encoding: "utf8",
+  });
+  assert.equal(malformed.status, 1);
+  assert.equal(JSON.parse(malformed.stderr).error, "Invalid probe arguments");
   for (const [target, response, message] of [
     [live, { status: 503 }, /public HTTP 503/],
     [fallback, { status: 302 }, /fallback HTTP 302/],
@@ -75,11 +93,12 @@ test("rejects a single interruption, wrong site or changed pin", async () => {
   }
 });
 
-function rehearsal(answer) {
+function rehearsal(answer, wall = (ms) => ms) {
   const records = [];
   let now = start;
   const client = {
-    now: () => now,
+    now: () => start + wall(now - start),
+    monotonic: () => now - start,
     wait: async (ms) => {
       now += ms;
     },

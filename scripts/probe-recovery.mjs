@@ -4,17 +4,20 @@ import { parseArgs } from "node:util";
 import { readPage } from "./parity/page-content.mjs";
 import { SITES } from "./parity/sites/index.mjs";
 
+const isBuildId = (value) => typeof value === "string" && /^[\w-]+$/.test(value);
+
 export async function probe(
   { site, fallback, build, samples, from, authorizedAt, target },
   {
     request = fetch,
     now = Date.now,
+    monotonic = () => performance.now(),
     wait = delay,
     report = (record) => console.log(JSON.stringify(record)),
   } = {}
 ) {
   assert(Object.hasOwn(SITES, site), "Invalid site");
-  const { liveUrl, repository } = SITES[site];
+  const { liveUrl, repository, homeTitle } = SITES[site];
   const origin = target ?? liveUrl;
   assert(
     /^https:\/\/[a-z0-9.-]+$/.test(origin) &&
@@ -29,17 +32,19 @@ export async function probe(
     "Invalid pinned Pages URL"
   );
   assert(Number.isSafeInteger(samples) && samples >= 2, "Invalid sample count");
-  assert(typeof build === "string" && /^[\w-]+$/.test(build), "Invalid build ID");
+  assert(isBuildId(build), "Invalid build ID");
+  const tick = monotonic();
+  const initial = now();
+  let previous = initial;
   const timed = authorizedAt !== undefined || from !== undefined;
   const start = Date.parse(authorizedAt);
   if (timed) {
-    assert(from && /^[\w-]+$/.test(from) && from !== build, "Invalid starting build");
+    assert(isBuildId(from) && from !== build, "Invalid starting build");
     assert(
-      start <= now() && new Date(start).toISOString().replace(".000Z", "Z") === authorizedAt,
+      start <= initial && new Date(start).toISOString().replace(".000Z", "Z") === authorizedAt,
       "Invalid authorization time"
     );
   }
-  const title = site === "caitlyn" ? "Caitlyn Holland" : "Jerry Holland | Senior Software Engineer";
   async function sample(url, role) {
     let status, page;
     try {
@@ -54,7 +59,7 @@ export async function probe(
       throw new Error(`${role} HTTPS request failed`);
     }
     assert.equal(status, 200, `${role} HTTP ${status}`);
-    assert.equal(page.metadata.title, title, `${role} site mismatch`);
+    assert.equal(page.metadata.title, homeTitle, `${role} site mismatch`);
     return page.buildId;
   }
   let confirmations = 0;
@@ -69,12 +74,14 @@ export async function probe(
     if (publicBuild === build) confirmations++;
     else assert(timed && confirmations === 0 && publicBuild === from, "Unexpected public build");
     const end = now();
-    const elapsedMs = timed ? end - start : undefined;
-    if (timed)
-      assert(
-        elapsedMs >= 0 && elapsedMs <= 15 * 60_000,
-        "Recovery exceeded 15 minutes or clock moved backwards"
-      );
+    assert(end >= previous, "Probe clock moved backwards");
+    previous = end;
+    let elapsedMs;
+    if (timed) {
+      // A slow wall clock cannot shorten the interval observed by this process.
+      elapsedMs = Math.max(end - start, initial - start + Math.ceil(monotonic() - tick));
+      assert(elapsedMs <= 15 * 60_000, "Recovery exceeded 15 minutes");
+    }
     report({
       site,
       isolated: origin !== liveUrl,
@@ -107,7 +114,10 @@ if (import.meta.main) {
       authorizedAt: values["authorized-at"],
     });
   } catch (error) {
-    console.error(JSON.stringify({ at: new Date().toISOString(), error: error.message }));
+    const message = error.code?.startsWith("ERR_PARSE_ARGS")
+      ? "Invalid probe arguments"
+      : error.message;
+    console.error(JSON.stringify({ at: new Date().toISOString(), error: message }));
     process.exitCode = 1;
   }
 }

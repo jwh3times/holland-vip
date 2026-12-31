@@ -178,6 +178,7 @@ async function agreeWithBuildDate({ page, url }) {
 /** What a baseline of holland.vip covers, and how to exercise the site in a browser. */
 export const hollandVip = {
   liveUrl: "https://holland.vip",
+  homeTitle: "Jerry Holland | Senior Software Engineer",
   repository: "jwh3times/holland-vip",
   /** Other addresses that must lead to the same path on the live domain. */
   aliases: [
