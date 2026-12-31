@@ -47,9 +47,9 @@
 // script (`helper`, below). First it corrects the record to what is true now:
 //   - The pull request of the ticket under way. One merged meanwhile has landed, and its release and
 //     deploys are watched next. One closed, changed, or at a commit this run did not make parks the
-//     ticket. A commit is the run's own when the branch here holds it, when it was the last one
-//     reported, or when it only merges `main` into such a commit, as a catch-up on GitHub does. One
-//     older than the last reported is not. One opened but never reported is taken up when its branch is
+//     ticket. A commit is the run's own when the branch here holds it or it was the last one
+//     reported. Catch-ups are made locally too. A commit older than the last reported is not.
+//     One opened but never reported is taken up when its branch is
 //     the ticket's (`<type>/<n>-...`).
 //   - That ticket itself. Closed, it is left out, or parked when its pull request is still open. No
 //     longer ready, it is parked, and set aside when it now waits on a parked or held one.
@@ -131,7 +131,7 @@
 // Every command prints one JSON object, and exits 1 with `{ "error": ... }` on failure.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -264,7 +264,7 @@ function saveRun(record, run, began) {
   if (JSON.stringify(current) !== began) {
     throw new DeliverError(`Nothing was changed: the run's record changed meanwhile. ${current ? `It belongs to session ${current.session}. If that is this one, ask \`next\` first` : "The run has ended"}.`);
   }
-  writeFileSync(`${record}.new`, `${JSON.stringify(run, null, 2)}\n`);
+  writeFileSync(`${record}.new`, `${JSON.stringify(run, null, 2)}\n`, { flag: "wx" });
   renameSync(`${record}.new`, record);
 }
 
@@ -1403,22 +1403,35 @@ function start(record, args, context) {
   };
   const helper = helperPath(record);
   try {
-    mkdirSync(path.dirname(record), { recursive: true });
-    // `wx` fails when the file exists, so two sessions starting at once cannot both succeed.
-    writeFileSync(record, `${JSON.stringify(run, null, 2)}\n`, { flag: "wx" });
+    mkdirSync(path.dirname(record));
   } catch (error) {
     const other = readRun(record);
     if (!other.active) throw error;
     throw new DeliverError(alreadyActive(other), { cause: error });
   }
-  // Only now is the folder this run's own: before, the copy could replace that of a run that got in first.
   try {
-    copyFileSync(fileURLToPath(import.meta.url), helper);
+    writeFileSync(record, `${JSON.stringify(run, null, 2)}\n`, { flag: "wx" });
   } catch (error) {
-    rmSync(path.dirname(record), { recursive: true });
+    removeEmptyDirectory(path.dirname(record));
+    throw error;
+  }
+  try {
+    copyFileSync(fileURLToPath(import.meta.url), helper, constants.COPYFILE_EXCL);
+  } catch (error) {
+    unlinkSync(record);
+    removeEmptyDirectory(path.dirname(record));
     throw error;
   }
   return { started: true, helper, run, stillHeld: [...always].filter(lifted), notes: planned.notes, next: nextAction(run) };
+}
+
+// A file added during the run belongs to someone else. Leave it and its directory alone.
+function removeEmptyDirectory(dir) {
+  try {
+    rmdirSync(dir);
+  } catch (error) {
+    if (!["ENOTEMPTY", "EEXIST"].includes(error.code)) throw error;
+  }
 }
 
 function end(record, { values: { session, force } }) {
@@ -1432,8 +1445,16 @@ function end(record, { values: { session, force } }) {
     }
   }
   const facts = isWhole(run) ? factsOf(run) : null;
-  // The folder holds nothing of anyone else's, and removing it clears whatever stands in the record's place.
-  rmSync(path.dirname(record), { recursive: true });
+  const dir = path.dirname(record);
+  // Force can clear a damaged record, never follow a link into another directory.
+  if (!lstatSync(dir).isDirectory()) {
+    unlinkSync(dir);
+  } else {
+    if (isWhole(run) && !isMissing(helperPath(record))) unlinkSync(helperPath(record));
+    if (lstatSync(record).isDirectory()) rmdirSync(record);
+    else unlinkSync(record);
+    removeEmptyDirectory(dir);
+  }
   return { ended: true, run, report: facts };
 }
 
@@ -2033,22 +2054,12 @@ function verifiedPull(context) {
   return null;
 }
 
-// The newest commit of a pull request that the run is known to have made, when all that follows is
-// merges of `main`, or null. The run made a commit when its branch here holds it, or when it reported
-// it. A merge of `main` into such a commit is the only shape `land` takes for a catch-up (`judgeNewHead`
-// in `land.mjs`: change both), which GitHub makes, so it is not here. A head from before the last one
-// reported was put back by someone.
-function knownHead({ run, ticket, rest, cwd }, pull) {
-  let head = pull.headRefOid;
-  if (!same(head, ticket.head ?? "") && ticket.head && isIn(cwd, head, ticket.head)) return null;
-  for (;;) {
-    if (same(head, ticket.head ?? "") || isIn(cwd, head, `refs/heads/${pull.headRefName}`)) return head;
-    const parents = rest(`repos/${run.repository}/git/commits/${head}`).parents.map(({ sha }) => sha);
-    if (parents.length !== 2) return null;
-    const { status } = rest(`repos/${run.repository}/compare/${encodeURIComponent(pull.main)}...${parents[1]}?per_page=1`);
-    if (!["behind", "identical"].includes(status)) return null;
-    head = parents[0];
-  }
+// A remote merge has the same parents whether the run or a teammate resolved it.
+// Only the previously reported head or work on the run's local branch can vouch for it.
+function knownHead({ ticket, cwd }, { headRefOid: head, headRefName }) {
+  if (ticket.head && same(head, ticket.head)) return head;
+  if (ticket.head && isIn(cwd, head, ticket.head)) return null;
+  return isIn(cwd, head, `refs/heads/${headRefName}`) ? head : null;
 }
 
 // The branch a ticket was being worked on: the one checked out, or the newest with work of its own that
@@ -2067,7 +2078,7 @@ function branchOf(cwd, main, { number, oldBranches }) {
 function pullNotes(cwd, ticket, { number, headRefName, headRefOid, known }) {
   const ahead = tryGit(cwd, "rev-list", "--count", `${known}..refs/heads/${headRefName}`);
   return [
-    ticket.head && !same(ticket.head, headRefOid) && `Pull request #${number} is at ${headRefOid}, and this run last reported ${ticket.head}. What came since is on its branch here or only merges main, so it counts as the run's: review it like the rest.`,
+    ticket.head && !same(ticket.head, headRefOid) && `Pull request #${number} is at ${headRefOid}, and this run last reported ${ticket.head}. What came since is on its branch here, so it counts as the run's: review it like the rest.`,
     Number(ahead) > 0 && `${headRefName} here holds commits that pull request #${number} does not. Push them if they belong to it.`,
   ];
 }
