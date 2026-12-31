@@ -7,14 +7,23 @@ import { expect, it } from "vitest";
 const workflow = (name: string) =>
   readFileSync(`.github/workflows/${name}.yml`, "utf8").replaceAll("\r\n", "\n");
 
+function job(source: string, name: string) {
+  const body = source.split(`\n  ${name}:\n`)[1]?.split(/\n {2}\S/)[0];
+  if (!body) throw new Error(`Missing job ${name}`);
+  const condition = body.match(/^ {4}if: (.*(?:\n {6}.+)*)/m)?.[1];
+  return { body, condition: condition?.replace(/^>-\n/, "").trim().replace(/\s+/g, " ") };
+}
+
 it("dispatches only this site's CI for Monday and manual Worker refreshes", () => {
   const refresh = workflow("refresh");
   expect(refresh).toMatch(/^ {2}schedule:\n(?: {4}#.*\n)* {4}- cron: "00 8 \* \* 1"$/m);
   expect(refresh).toContain("\n  workflow_dispatch:\n");
-  const worker = refresh.match(/^ {2}worker:\n((?: {4}.*\n)+)/m)?.[1];
-  expect(worker).toContain("if: github.ref == 'refs/heads/main' && vars.REFRESH_HOST == 'worker'");
-  expect(refresh).toContain("(vars.REFRESH_HOST == '' || vars.REFRESH_HOST == 'pages')");
-  const script = worker?.split("        run: |\n")[1];
+  const worker = job(refresh, "worker");
+  expect(worker.condition).toBe("github.ref == 'refs/heads/main' && vars.REFRESH_HOST == 'worker'");
+  expect(job(refresh, "refresh").condition).toBe(
+    "github.ref == 'refs/heads/main' && (vars.REFRESH_HOST == '' || vars.REFRESH_HOST == 'pages')"
+  );
+  const script = worker.body.split("        run: |\n")[1];
   if (!script) throw new Error("Missing Worker dispatch step");
 
   // Omit credentials and clear PATH so gh resolves to the local stand-in.
@@ -73,15 +82,21 @@ ${script}`,
 });
 
 it("requires successful refresh CI before Worker publication and leaves versioning on push", () => {
-  const ci = workflow("ci");
+  const ci = job(workflow("ci"), "build").body;
   expect(ci).toContain("REFRESH_REQUESTED_AT: ${{ inputs.requested }}");
   expect(ci).toMatch(
-    /run: node scripts\/build-manifest\.mjs .*'wrangler\.jsonc'.*\n\s*- name: Upload build artifacts/
+    /run: node scripts\/build-manifest\.mjs .*'wrangler\.jsonc'.*\n\s*- name: .*\n\s*uses: actions\/upload-artifact@/
   );
-  const publisher = workflow("deploy-worker");
-  expect(publisher).toContain("github.event.workflow_run.conclusion == 'success'");
-  expect(publisher).toContain(
+  const publisher = job(workflow("deploy-worker"), "choose");
+  expect(publisher.condition).toBe(
+    "github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || " +
+      "((github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') && " +
+      "github.event.workflow_run.head_repository.full_name == github.repository && " +
+      "github.event.workflow_run.conclusion == 'success'))"
+  );
+  expect(publisher.body).toContain(
     "github.event.workflow_run.event == 'workflow_dispatch' && 'refresh'"
   );
-  expect(workflow("version")).toContain("\non:\n  push:\n    branches: [main]\n\npermissions:");
+  const triggers = workflow("version").split("\non:\n")[1]?.split(/\n\S/)[0];
+  expect(triggers?.trim()).toBe("push:\n    branches: [main]");
 });
