@@ -47,7 +47,10 @@ PR closes, daily or by hand; both run `main`'s copy, so a PR's bump is not teste
   PR check catches a change in that output.
 - `scripts/validate-preview-export.mjs`: the file types a preview may hold. A Next.js bump whose
   export adds another fails its preview.
-- `overrides` in `package.json`, which pins transitive versions (postcss, lighthouse and others).
+- `overrides` in `package.json` constrains transitive dependencies. Keep the PostCSS override as
+  `$postcss` so it follows `devDependencies.postcss` when Dependabot requests an exact version.
+  A separate range can trigger npm's `EOVERRIDE` even if it includes that version.
+  `tests/unit/postcss-update.test.ts` checks this with npm's offline resolver.
 
 ## Grounding facts
 
