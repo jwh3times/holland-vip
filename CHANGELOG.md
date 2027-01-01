@@ -14,6 +14,13 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.122] - 2027-01-01
+
+### Fixed
+
+- Worker verification now retries stale deployment status after upload so a delayed traffic
+  update can settle. Verification still fails unless the new version receives all traffic.
+
 ## [1.6.121] - 2027-01-01
 
 ### Fixed
