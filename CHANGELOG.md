@@ -14,6 +14,13 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.123] - 2027-01-01
+
+### Fixed
+
+- The local PR checklist now runs unit coverage for every change, including updates to
+  workflows, configuration, public assets and documentation that the tests read.
+
 ## [1.6.122] - 2027-01-01
 
 ### Fixed
