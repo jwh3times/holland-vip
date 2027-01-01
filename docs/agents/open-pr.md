@@ -19,5 +19,5 @@ before its build.
 Run the **Unit Tests & Coverage** command for every PR. Unit tests also read workflows,
 configuration, public assets and documentation, so even a docs-only change can affect them.
 
-CI runs the production build, **Playwright Tests** against the static build, the advisory
-**Lighthouse Budget** and **CodeQL**.
+The production build, **Playwright Tests** against the static build, the advisory
+**Lighthouse Budget** and **CodeQL** are CI-only checks.
