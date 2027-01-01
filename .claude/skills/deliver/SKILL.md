@@ -62,6 +62,12 @@ test by writing or expand permissions. If required access is missing or uncertai
 sandbox recovery would require retrying a refusal, stop before starting or resuming. Skip optional
 diagnostics without a verified route. Give each worker the approved route for its first attempt.
 
+Trace required checks from repository settings through npm scripts and Node helpers to any Git
+diagnostics they run. For example, `node scripts/check-docs.mjs` calls `git ls-files` with
+`--exclude-standard`, which can read the global ignore file. For each role verify that the
+authorized route covers the enclosing command and its subprocesses. Approval for Git alone
+does not authorize a wrapper. If coverage is uncertain, stop before planning or resuming.
+
 For each role and operation, identify the route allowed by current policy and the resources it
 covers, including Git configuration for both checkouts. Explicit access rules covering those
 resources suffice. Where access depends on the environment, a prior successful run or attended
@@ -71,8 +77,9 @@ refusal. An established route permits one attempt and does not guarantee automat
 
 Verify inheritance from the harness's effective worker settings or an explicit inheritance rule
 with no conflicting overrides, including for delegates. Otherwise require independent evidence
-for that role. Pass the route and evidence in the Shell block. Never retry a refusal, suppress
-warnings or override Git configuration. Report the role, operation and denial without paths,
+for that role. Pass each check's route and evidence in the Shell block along with those for
+other operations. Never retry a refusal, suppress warnings or override Git configuration.
+Report the role, operation and denial without paths,
 remote addresses or credentials, even on exit zero. A permission refusal from the helper stops
 preflight immediately, before shell verification or further diagnostics.
 
