@@ -60,19 +60,50 @@ export const readWranglerOutput = (output, wanted) =>
  * @returns {Deployment}
  */
 export function readDeployment({ output, status, manifest }) {
+  return { build: manifest, worker: readWorker(output, status) };
+}
+
+/**
+ * @param {string} output
+ * @param {string} status
+ * @returns {Deployment["worker"]}
+ */
+function readWorker(output, status) {
   const deploy = readWranglerOutput(output, "deploy");
   assert(deploy?.version_id, "Wrangler recorded no deployment");
   const { id: deploymentId, versions } = JSON.parse(status);
+  assert(deploymentId, "Wrangler recorded no deployment ID");
   return {
-    build: manifest,
-    worker: {
-      name: deploy.worker_name,
-      versionId: deploy.version_id,
-      deploymentId,
-      traffic: versions.map(({ version_id: versionId, percentage }) => ({ versionId, percentage })),
-      targets: deploy.targets,
-    },
+    name: deploy.worker_name,
+    versionId: deploy.version_id,
+    deploymentId,
+    traffic: versions.map(({ version_id: versionId, percentage }) => ({ versionId, percentage })),
+    targets: deploy.targets,
   };
+}
+
+/** @param {Deployment["worker"]} worker */
+function hasAllTraffic({ versionId, traffic }) {
+  return (
+    traffic.length === 1 && traffic[0].versionId === versionId && traffic[0].percentage === 100
+  );
+}
+
+/**
+ * The status API can still report the previous deployment just after a publish.
+ * Hand the final snapshot to verification even on timeout so it records the mismatch.
+ * @param {string} output
+ * @param {() => string} readStatus
+ * @param {Sleep} [sleep]
+ */
+export async function pollDeploymentStatus(output, readStatus, sleep = delay) {
+  let status = readStatus();
+  for (let attempt = 1; attempt < 6; attempt += 1) {
+    if (hasAllTraffic(readWorker(output, status))) break;
+    await sleep(POLL_MS);
+    status = readStatus();
+  }
+  return status;
 }
 
 /** Whether a manifest response is this exact build's. */
@@ -219,7 +250,7 @@ export async function verifyWorker({
 }) {
   const { build, worker } = deployment;
   const routed = isRouted(deployment);
-  const { versionId, deploymentId, traffic, targets } = worker;
+  const { versionId, deploymentId, targets } = worker;
   // These are the targets wrangler.jsonc asked for. A domain attached in the dashboard is not among
   // them, which is why the live site is asked as well.
   assert(
@@ -227,7 +258,7 @@ export async function verifyWorker({
     `The Worker must be published only on workers.dev and optionally holland.vip. Received ${targets.join(", ") || "nothing"}`
   );
   assert(
-    traffic.length === 1 && traffic[0].versionId === versionId && traffic[0].percentage === 100,
+    hasAllTraffic(worker),
     `Deployment ${deploymentId} does not send all traffic to version ${versionId}`
   );
 

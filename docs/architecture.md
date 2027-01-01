@@ -427,7 +427,10 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
   daily and on demand. Records expire after 90 days. If none remain, redeploy to create one.
   If the CI export has also expired, run **CI** on `main` to build and publish a fresh export.
   The record pairs the manifest with the Worker version and deployment IDs even if verification
-  fails. The publisher checks that Cloudflare sends all traffic to that version. The monitor
+  fails. After upload, the publisher reads deployment status up to six times, five seconds
+  apart, because the first read can still show the previous deployment. Verification records
+  the last response and requires the new version alone to receive 100% of traffic before
+  checking the served build. The monitor
   has no Cloudflare credentials. It checks the served build against the record and cannot detect a
   later traffic change that serves identical bytes. Both workflows check identity, HTTP and
   Playwright. The Worker address must send `noindex` and omit analytics. The live
