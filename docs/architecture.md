@@ -426,13 +426,14 @@ named by the repository variable `WORKER_URL`. Keep routes, domains, bindings an
 - **Worker Monitor** checks the newest retained `worker-deployment-record` from **Deploy Worker**
   daily and on demand. Records expire after 90 days. If none remain, redeploy to create one.
   If the CI export has also expired, run **CI** on `main` to build and publish a fresh export.
-  The record pairs the manifest with the Worker version and deployment IDs even if verification
-  fails. After upload, the publisher reads deployment status up to six times, five seconds
-  apart, because the first read can still show the previous deployment. Verification records
-  the last response and requires the new version alone to receive 100% of traffic before
-  checking the served build. The monitor
-  has no Cloudflare credentials. It checks the served build against the record and cannot detect a
-  later traffic change that serves identical bytes. Both workflows check identity, HTTP and
+  After upload, the publisher reads deployment status up to six times, waiting five seconds
+  between reads because the first can still show the previous deployment. Verification records
+  the build, published version, last observed deployment ID and traffic allocation even if
+  the allocation never settles. The publisher checks the served build only when the status
+  lists exactly one version, the published one, with 100% of traffic. A failed status command
+  can leave no new record. The monitor has no Cloudflare credentials. It checks the served
+  build against the record and cannot detect a later traffic change that serves identical
+  bytes. Both workflows check identity, HTTP and
   Playwright. The Worker address must send `noindex` and omit analytics. The live
   site must serve a different build until Wrangler reports the custom domain. Then both identities
   must match before smoke checks, including the production redirect and browser checks. A failure

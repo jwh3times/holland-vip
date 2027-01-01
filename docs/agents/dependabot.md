@@ -41,10 +41,12 @@ PR closes, daily or by hand; both run `main`'s copy, so a PR's bump is not teste
 - Tests: `vitest.config.ts` and `vitest.setup.ts`, `playwright.config.ts` (it serves `out/` with
   `serve` in CI), `lighthouserc.cjs` and `scripts/lighthouse-puppeteer.cjs`.
 - Wrangler: `wrangler.jsonc`, `public/_redirects` and `tests/unit/worker-hosting.test.ts`, which
-  serves them through its `createTestHarness`. `scripts/verify-worker.mjs` reads the output of
-  `wrangler deploy` and `wrangler deployments status --json`, which only `deploy-worker.yml` runs, and
-  `scripts/verify-preview.mjs` that of `wrangler preview`, which only `worker-preview.yml` runs, so no
-  PR check catches a change in that output.
+  serves them through its `createTestHarness`. Check that the package still ships
+  `bin/wrangler.js` because `scripts/read-worker-status.mjs` invokes it directly.
+  `scripts/verify-worker.mjs` reads the output of `wrangler deploy` and
+  `wrangler deployments status --json` in `deploy-worker.yml`. `scripts/verify-preview.mjs`
+  reads the output of `wrangler preview` in `worker-preview.yml`. PR checks do not exercise
+  these commands against Cloudflare.
 - `scripts/validate-preview-export.mjs`: the file types a preview may hold. A Next.js bump whose
   export adds another fails its preview.
 - `overrides` in `package.json` constrains transitive dependencies. Keep the PostCSS override as
