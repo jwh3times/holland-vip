@@ -14,9 +14,10 @@ before its build.
 - `node scripts/check-docs.mjs`
 - `node scripts/check-skills.mjs`
 - only when `scripts/` changed: `node --test "scripts/*.test.mjs"`
-- only when `app/`, `components/`, `lib/`, `tests/unit/` or `vitest.config.ts` changed:
-  `npm run test:unit:coverage` — the 95% thresholds in `vitest.config.ts`
+- `npm run test:unit:coverage` — the 95% thresholds in `vitest.config.ts`
 
-The unit entry is the **Unit Tests & Coverage** job's command, run here only when its paths
-changed. CI-only: the production build, **Playwright Tests** (a browser against the static build),
-the advisory **Lighthouse Budget** and **CodeQL**.
+Run the **Unit Tests & Coverage** command for every PR. Unit tests also read workflows,
+configuration, public assets and documentation, so even a docs-only change can affect them.
+
+CI runs the production build, **Playwright Tests** against the static build, the advisory
+**Lighthouse Budget** and **CodeQL**.
