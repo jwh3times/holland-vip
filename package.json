@@ -41,7 +41,7 @@
     "node": "26.x"
   },
   "overrides": {
-    "postcss": "^8.5.15",
+    "postcss": "$postcss",
     "lighthouse": "^13.4.1",
     "inquirer": "^8.2.7",
     "qs": "^6.17.0",
