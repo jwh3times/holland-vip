@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.120] - 2027-01-01
+
+### Changed
+
+- chore(deps-dev): bump `oxlint` from `1.99.0` to `1.100.0` in the minor-and-patch group (#459)
+
 ## [1.6.119] - 2027-01-01
 
 ### Changed
