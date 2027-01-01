@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { readDeployment, verifyWorker } from "@/scripts/verify-worker.mjs";
+import { pollDeploymentStatus, readDeployment, verifyWorker } from "@/scripts/verify-worker.mjs";
 import { declaredHeaders, NOT_FOUND, PAGES, type Page } from "./deployed-pages";
 
 const URL_ = "https://holland-vip.example.workers.dev";
@@ -120,6 +120,57 @@ describe("readDeployment", () => {
     ["a deployment without a version", output({ version_id: null })],
   ])("fails when Wrangler recorded %s", (_, recorded) => {
     expect(() => read({ output: recorded })).toThrow("recorded no deployment");
+  });
+});
+
+describe("pollDeploymentStatus", () => {
+  const stale = status([{ version_id: "previous", percentage: 100 }], { id: "old" });
+  const split = status([
+    { version_id: VERSION, percentage: 90 },
+    { version_id: "previous", percentage: 10 },
+  ]);
+
+  it("waits for exclusive traffic and stops on the first matching deployment", async () => {
+    const sleep = vi.fn(async () => {});
+    const readStatus = vi
+      .fn()
+      .mockReturnValueOnce(stale)
+      .mockReturnValueOnce(split)
+      .mockReturnValueOnce(status([{ version_id: VERSION, percentage: 50 }]))
+      .mockReturnValueOnce(
+        status([
+          { version_id: VERSION, percentage: 100 },
+          { version_id: "old", percentage: 0 },
+        ])
+      )
+      .mockReturnValue(status());
+    const observed = await pollDeploymentStatus(output(), readStatus, sleep);
+    expect(readStatus).toHaveBeenCalledTimes(5);
+    expect(sleep.mock.calls).toEqual([[5000], [5000], [5000], [5000]]);
+    await expect(verify(site(), { status: observed })).resolves.toBe(URL_);
+  });
+
+  it("rejects a missing deployment ID without retrying malformed status", async () => {
+    const sleep = vi.fn(async () => {});
+    const readStatus = vi.fn().mockReturnValue(status(undefined, { id: null }));
+    await expect(pollDeploymentStatus(output(), readStatus, sleep)).rejects.toThrow(
+      "Wrangler recorded no deployment ID"
+    );
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
+  it("keeps the final wrong deployment for the failure record without probing HTTP", async () => {
+    const sleep = vi.fn(async () => {});
+    const readStatus = vi.fn().mockReturnValueOnce(split).mockReturnValue(stale);
+    const observed = await pollDeploymentStatus(output(), readStatus, sleep);
+    expect(readStatus).toHaveBeenCalledTimes(6);
+    expect(sleep).toHaveBeenCalledTimes(5);
+    expect(read({ status: observed }).worker.deploymentId).toBe("old");
+    const deployed = site();
+    await expect(verify(deployed, { status: observed })).rejects.toThrow(
+      "does not send all traffic"
+    );
+    expect(deployed.fetchImpl).not.toHaveBeenCalled();
   });
 });
 
