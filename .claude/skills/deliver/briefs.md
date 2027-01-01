@@ -41,6 +41,11 @@ the helper. Leave `<check>` for the worker to replace with each command.
 >   user configuration from existing evidence before the first call. Use the host only if
 >   required and already authorized. Shell selection grants no access. Stop and report if
 >   required access is uncertain or missing. Skip optional diagnostics without a verified route.
+> - Verify the supplied route and evidence for each required check before the first invocation.
+>   Follow npm scripts and Node helpers to nested Git calls. For example, `node scripts/check-docs.mjs`
+>   runs `git ls-files` with `--exclude-standard` and can read the global ignore file. Confirm
+>   coverage for the enclosing command and its subprocesses for your role and each delegate.
+>   Stop and report any gap before running the check.
 
 ## Refusals
 
@@ -57,6 +62,8 @@ checks. Fill in the history even if empty.
 >   fixed and checked again. A missing tool or service means unavailable work. Report it.
 > - A permission denial in a warning counts as a refusal even with exit code 0. Preserve the
 >   warning in redacted form. Never silence it, override Git configuration or probe the file.
+>   Report both the enclosing check and the refused subprocess when known so later workers
+>   can recognize the same operation under another wrapper.
 >   A CLI argument error confirmed before any write and without a refusal can be corrected.
 > - A hook, harness, sandbox or OS policy refusal ends that operation. This includes an unsigned
 >   script or permission denial. Never repeat it through another launcher (including npm.cmd after
