@@ -14,6 +14,13 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.121] - 2027-01-01
+
+### Fixed
+
+- Dependabot can update PostCSS without an npm override conflict. Transitive dependencies
+  now follow the version range declared for PostCSS in the project.
+
 ## [1.6.120] - 2027-01-01
 
 ### Changed
