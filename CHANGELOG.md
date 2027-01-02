@@ -14,6 +14,12 @@ _Releases before 1.1.0 used a legacy 4-part `v1.0.0.x` tag scheme and predate th
 
 No unreleased changes.
 
+## [1.6.124] - 2027-01-01
+
+### Changed
+
+- Take the latest shared skills and scripts from `jwh3times/skills` (#464)
+
 ## [1.6.123] - 2027-01-01
 
 ### Fixed
